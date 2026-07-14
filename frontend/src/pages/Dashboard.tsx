@@ -1,0 +1,1142 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { useSession } from '../contexts/SessionContext';
+import { useVoice } from '../contexts/VoiceContext';
+import type { ViewMode } from '../contexts/VoiceContext';
+import { WelcomeBanner } from '../components/common/WelcomeBanner';
+import { api } from '../services/api';
+import {
+  Mic,
+  MicOff,
+  Award,
+  Sparkles,
+  FileText,
+  User,
+  ArrowRight,
+  ArrowLeft,
+  Compass,
+  FileCheck,
+  ZoomIn,
+  RefreshCw,
+  Sun,
+  Moon
+} from 'lucide-react';
+
+const FileThumbnail: React.FC<{ name: string; isActive: boolean }> = ({ name, isActive }) => {
+  const ext = name.split('.').pop()?.toLowerCase();
+
+  if (ext === 'pdf') {
+    return (
+      <div className={`w-full aspect-[4/3] rounded bg-red-950/15 border border-red-500/20 flex flex-col items-center justify-center relative transition-all duration-300 group-hover:bg-red-950/25 group-hover:border-red-500/40 ${isActive ? 'bg-red-500/10 border-red-500' : ''}`}>
+        <svg className="w-12 h-12 text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.3)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 0 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
+        </svg>
+        <span className="absolute bottom-2 right-2 text-[8px] font-extrabold bg-red-600 text-white px-1.5 py-0.5 rounded tracking-wider">PDF</span>
+      </div>
+    );
+  }
+
+  if (ext === 'docx' || ext === 'doc') {
+    return (
+      <div className={`w-full aspect-[4/3] rounded bg-blue-950/15 border border-blue-500/20 flex flex-col items-center justify-center relative transition-all duration-300 group-hover:bg-blue-950/25 group-hover:border-blue-500/40 ${isActive ? 'bg-blue-500/10 border-blue-500' : ''}`}>
+        <svg className="w-12 h-12 text-blue-500 drop-shadow-[0_0_8px_rgba(59,130,246,0.3)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 0 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
+        </svg>
+        <span className="absolute bottom-2 right-2 text-[8px] font-extrabold bg-blue-600 text-white px-1.5 py-0.5 rounded tracking-wider">DOCX</span>
+      </div>
+    );
+  }
+
+  // Default to text file or other format
+  return (
+    <div className={`w-full aspect-[4/3] rounded bg-zinc-900 border border-zinc-800 flex flex-col items-center justify-center relative transition-all duration-300 group-hover:bg-zinc-850 group-hover:border-zinc-700 ${isActive ? 'bg-zinc-800 border-zinc-700' : ''}`}>
+      <svg className="w-12 h-12 text-zinc-400 drop-shadow-[0_0_8px_rgba(255,255,255,0.05)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 0 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5-3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
+      </svg>
+      <span className="absolute bottom-2 right-2 text-[8px] font-extrabold bg-zinc-700 text-white px-1.5 py-0.5 rounded tracking-wider">TXT</span>
+    </div>
+  );
+};
+
+const getGradeColor = (grade: string) => {
+  switch (grade?.toUpperCase()) {
+    case 'O': return '#ffd700';
+    case 'A': return '#2e7d32';
+    case 'B': return '#1565c0';
+    case 'C': return '#f57c00';
+    case 'D': return '#e65100';
+    case 'F': return '#c62828';
+    default: return '#5a5a7a';
+  }
+};
+
+const TerminalPanel: React.FC<{
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+  headerRight?: React.ReactNode;
+  style?: React.CSSProperties;
+  titleBg?: string;
+}> = ({ title, children, className = "", headerRight, style, titleBg }) => (
+  <div
+    style={style}
+    className={`relative border border-zinc-700 bg-zinc-950/40 backdrop-blur-md p-5 rounded-md flex flex-col shadow-lg shadow-black/50 ${className}`}
+  >
+    <div
+      style={titleBg ? { backgroundColor: titleBg } : undefined}
+      className="absolute -top-3 left-4 bg-black border border-zinc-800 px-3 py-0.5 text-zinc-400 font-mono text-[10px] uppercase tracking-widest flex items-center space-x-1.5 rounded-sm"
+    >
+      <div className="w-1.5 h-1.5 rounded-full bg-zinc-600"></div>
+      <span>{title}</span>
+    </div>
+    {headerRight && (
+      <div
+        style={titleBg ? { backgroundColor: titleBg } : undefined}
+        className="absolute -top-3 right-4 bg-black border border-zinc-800 px-3 py-0.5 text-zinc-500 font-mono text-[10px] rounded-sm"
+      >
+        {headerRight}
+      </div>
+    )}
+    <div className="font-mono text-zinc-300 text-sm flex-1 overflow-auto mt-1">
+      {children}
+    </div>
+  </div>
+);
+
+export const Dashboard: React.FC = () => {
+  const {
+    activeFile,
+    student,
+    questions,
+    currentQuestionIndex,
+    questionMarks,
+    comparison,
+    finalResult,
+    availableFiles,
+    auditHistory,
+    attendedQuestions,
+    openFile,
+    nextQuestion,
+    prevQuestion,
+    goToQuestion,
+    assignMarks,
+    finishGrading,
+    revaluateQuestion,
+    loadFilesList,
+    syncWithBackend,
+    loading
+  } = useSession();
+
+  const {
+    isListening,
+    isThinking,
+    voiceLog,
+    currentView,
+    setCurrentView,
+    addManualCommand,
+    triggerVoiceCommand
+  } = useVoice();
+
+  const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  const [showWelcome, setShowWelcome] = useState<boolean>(true);
+  const [manualCmd, setManualCmd] = useState('');
+  const [zoomLevel, setZoomLevel] = useState<number>(() => {
+    const saved = localStorage.getItem('zoom_level');
+    return saved ? parseFloat(saved) : 1;
+  });
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem('theme') !== 'light';
+  });
+  const [lastUpdatedQ, setLastUpdatedQ] = useState<string | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+    } else {
+      document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
+  useEffect(() => {
+    localStorage.setItem('zoom_level', zoomLevel.toString());
+  }, [zoomLevel]);
+
+  const toggleZoom = () => {
+    setZoomLevel(prev => {
+      if (prev === 1) return 1.15;
+      if (prev === 1.15) return 1.3;
+      return 1;
+    });
+  };
+
+  // Revaluation form states
+  const [revalQNo, setRevalQNo] = useState('');
+  const [revalMarks, setRevalMarks] = useState(0);
+  const [revalReason, setRevalReason] = useState('');
+
+  const logEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Recover active session on page mount / refresh
+  useEffect(() => {
+    const recoverSession = async () => {
+      try {
+        const sessionData = await api.getSession();
+        if (sessionData && sessionData.evaluation_started) {
+          syncWithBackend(sessionData);
+          if (sessionData.evaluation_finished) {
+            setCurrentView('result');
+          } else {
+            setCurrentView('workspace');
+          }
+        }
+      } catch (err) {
+        console.warn("Session recovery failed:", err);
+      }
+    };
+    recoverSession();
+  }, [syncWithBackend, setCurrentView]);
+
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [voiceLog, isListening, isThinking]);
+
+  useEffect(() => {
+    const activeQ = questions[currentQuestionIndex - 1]?.question_no;
+    if (activeQ) {
+      setLastUpdatedQ(activeQ);
+      const timer = setTimeout(() => setLastUpdatedQ(null), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [questionMarks, currentQuestionIndex, questions]);
+
+  useEffect(() => {
+    if (currentView === 'revaluation' && questions[currentQuestionIndex - 1]) {
+      setRevalQNo(questions[currentQuestionIndex - 1].question_no);
+      setRevalMarks(questionMarks[questions[currentQuestionIndex - 1].question_no] || 0);
+    }
+  }, [currentView, currentQuestionIndex, questions, questionMarks]);
+
+  const handleWelcomeDismiss = () => {
+    setShowWelcome(false);
+  };
+
+  const handleManualSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (manualCmd.trim()) {
+      addManualCommand(manualCmd);
+      setManualCmd('');
+    }
+  };
+
+  const handleRevalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (revalQNo && revalReason.trim()) {
+      try {
+        await revaluateQuestion(revalQNo, revalMarks, revalReason);
+        setRevalReason('');
+      } catch (err) {
+        alert("Failed to submit revaluation. Please check rules.");
+      }
+    }
+  };
+
+  const totalEvaluated = Object.keys(questionMarks).length;
+  const progressPercent = questions.length > 0 ? Math.round((totalEvaluated / questions.length) * 100) : 0;
+
+  const activeQuestionData = questions[currentQuestionIndex - 1];
+
+  const fontClass = 'text-sm';
+
+  return (
+    <div
+      style={{ zoom: zoomLevel }}
+      className="min-h-screen bg-black text-zinc-300 p-4 font-mono flex flex-col select-none transition-all duration-300 text-xs"
+    >
+
+      {/* Top Header */}
+      <div className="flex flex-col space-y-4 mb-6 pb-4 border-b border-zinc-800">
+        {/* Top Row: Logo & Status Controls */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-zinc-900 border border-zinc-700 rounded text-green-400">
+              <Mic className={`w-5 h-5 ${isListening ? 'animate-pulse text-green-400' : 'text-zinc-500'}`} />
+            </div>
+            <div>
+              <h1 className="font-bold text-white tracking-wider uppercase flex items-center space-x-2 text-lg md:text-xl">
+                <span>BLIND EVALUATOR AI</span>
+                <span className="text-[9px] py-0.5 px-2 bg-green-500/10 border border-green-500/20 text-green-400 rounded-full lowercase tracking-normal">
+                  v2.0-backend
+                </span>
+              </h1>
+              <p className="text-[10px] text-zinc-500 uppercase tracking-widest mt-0.5">Automated Blind Evaluation & Grading System</p>
+            </div>
+          </div>
+
+          {/* System Controls & Info */}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={toggleZoom}
+              className="p-2 border border-zinc-800 bg-zinc-950 rounded hover:bg-zinc-900 text-zinc-400 cursor-pointer flex items-center space-x-1.5"
+              title="Zoom Interface (Magnifier)"
+              aria-label={`Zoom interface to ${Math.round(zoomLevel * 100)}%`}
+            >
+              <ZoomIn className="w-4 h-4 text-green-400 animate-pulse" />
+              <span className="text-[10px] uppercase font-bold">{Math.round(zoomLevel * 100)}%</span>
+            </button>
+
+            <button
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className="p-2 border border-zinc-800 bg-zinc-950 rounded hover:bg-zinc-900 text-zinc-400 cursor-pointer flex items-center space-x-1.5"
+              title="Toggle Light/Dark Theme"
+              aria-label={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            >
+              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <span className="text-[10px] uppercase font-bold">{isDarkMode ? "Light" : "Dark"}</span>
+            </button>
+
+            <div className="flex items-center space-x-2 bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded">
+              <div className={`w-2.5 h-2.5 rounded-full ${isListening ? 'bg-red-500 animate-ping' : 'bg-green-500 animate-pulse'}`}></div>
+              <span className="text-zinc-400 uppercase tracking-widest text-[9px] font-bold">
+                {isListening ? 'MIC ACTIVE' : 'SYSTEM ONLINE'}
+              </span>
+            </div>
+
+            <div className="text-zinc-500 font-bold bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded text-[10px] font-mono">
+              {currentTime}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Row: Navigation Tabs */}
+        <div className="w-full flex justify-start md:justify-center overflow-x-auto pb-1 md:pb-0">
+          <div className="flex items-center space-x-1 bg-zinc-950 p-1 border border-zinc-800 rounded min-w-max">
+            {(['file_browser', 'workspace', 'check_answer', 'summary', 'revaluation', 'result'] as ViewMode[]).map((v) => (
+              <button
+                key={v}
+                onClick={() => student || v === 'file_browser' ? setCurrentView(v) : null}
+                disabled={!student && v !== 'file_browser'}
+                className={`px-4 py-2 rounded-sm capitalize transition-all cursor-pointer font-bold text-xs ${currentView === v
+                  ? 'bg-zinc-800 text-green-400 border border-zinc-700'
+                  : !student && v !== 'file_browser'
+                    ? 'text-zinc-700 cursor-not-allowed'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                aria-label={`Switch view to ${v.replace('_', ' ')}`}
+              >
+                {v.replace('_', ' ')}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Welcome Banner */}
+      {showWelcome && (
+        <WelcomeBanner onDismiss={handleWelcomeDismiss} />
+      )}
+
+      {/* Main Layout Grid */}
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 min-h-0">
+
+        {/* LEFT COLUMN: ACTIVE VIEW PANEL */}
+        <div className="lg:col-span-2 flex flex-col space-y-6 min-w-0">
+
+          {/* 1. FILE BROWSER PANEL */}
+          {currentView === 'file_browser' && (
+            <TerminalPanel
+              title="File Browser"
+              headerRight={<span>{availableFiles.length} Discovered Sheets</span>}
+              className="flex-1"
+            >
+              <div className="space-y-4 h-full flex flex-col">
+                <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
+                  <p className="text-zinc-400 text-xs">Say <span className="text-yellow-400">"open file [number]"</span> to start evaluating a student answer sheet.</p>
+                  <button
+                    onClick={loadFilesList}
+                    className="flex items-center space-x-1.5 border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs text-white hover:bg-zinc-800 active:bg-zinc-750 cursor-pointer"
+                    aria-label="Scan directory for student answer sheets"
+                  >
+                    <RefreshCw className="w-3 h-3 text-green-400" />
+                    <span>Scan Directory</span>
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 pr-1 py-2">
+                  {availableFiles.map((file) => {
+                    const isActive = activeFile?.id === file.id;
+                    return (
+                      <div
+                        key={file.id}
+                        onClick={() => openFile(file.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openFile(file.id);
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open answer sheet index ${file.id}, file name ${file.name}`}
+                        className={`group flex flex-col border transition-all duration-300 cursor-pointer bg-zinc-950/20 rounded-lg overflow-hidden select-none hover:-translate-y-1 hover:shadow-lg ${isActive
+                          ? 'border-green-500 shadow-md shadow-green-500/10 scale-102 ring-1 ring-green-500'
+                          : 'border-zinc-850 hover:border-zinc-700 hover:bg-zinc-950/40'
+                          }`}
+                      >
+                        {/* Thumbnail View */}
+                        <div className="p-3 bg-zinc-900/50 flex-shrink-0 flex items-center justify-center border-b border-zinc-850 relative">
+                          <FileThumbnail name={file.name} isActive={isActive} />
+                          {isActive && (
+                            <span className="absolute top-2 right-2 text-[8px] bg-green-500/20 text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">
+                              Evaluating
+                            </span>
+                          )}
+                        </div>
+
+                        {/* File Details */}
+                        <div className="p-3 flex-1 flex flex-col justify-between min-h-0 bg-zinc-950/40">
+                          <div>
+                            <span className="text-zinc-500 text-[9px] font-bold uppercase tracking-wider">Index {file.id}</span>
+                            <h4 className="text-white font-bold text-xs truncate mt-1 group-hover:text-green-400 transition-colors" title={file.name}>
+                              {file.name}
+                            </h4>
+                          </div>
+                          <p className="text-[9px] text-zinc-500 truncate font-mono mt-1">{file.path}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {availableFiles.length === 0 && (
+                    <div className="col-span-full text-center text-zinc-600 py-12">
+                      No files discovered. Say "scan files" or click Scan Directory.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </TerminalPanel>
+          )}
+
+          {/* 2. WORKSPACE PANEL */}
+          {currentView === 'workspace' && (
+            <div className="flex-grow flex flex-col space-y-6">
+
+              {/* Student Details Panel */}
+              <TerminalPanel title="Student Profile" className="flex-shrink-0">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                  <div>
+                    <span className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block">Student Name</span>
+                    <span className="text-white font-bold text-sm">{student?.student_name || 'Not Loaded'}</span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block">Register Number</span>
+                    <span className="text-white font-bold text-sm font-mono">{student?.register_number || 'REG--'}</span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block">Subject Code</span>
+                    <span className="text-white font-bold text-sm">{student?.subject || 'DATA STRUCTURES'}</span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block">Active Question</span>
+                    <span className="text-green-400 font-bold text-sm font-mono">
+                      {activeQuestionData ? `${activeQuestionData.question_no} (Sec ${activeQuestionData.section})` : '--'}
+                    </span>
+                  </div>
+                </div>
+              </TerminalPanel>
+
+              {/* Active Question Content */}
+              <TerminalPanel
+                title={activeQuestionData ? `Grading Board: Question ${activeQuestionData.question_no}` : 'Grading Board'}
+                className="flex-1"
+                headerRight={
+                  activeQuestionData && (
+                    <span className="text-white font-bold">
+                      Marks Assigned: {questionMarks[activeQuestionData.question_no] !== undefined ? `${questionMarks[activeQuestionData.question_no]} / 10` : 'PENDING'}
+                    </span>
+                  )
+                }
+              >
+                {activeQuestionData ? (
+                  <div className={`space-y-4 h-full flex flex-col ${fontClass}`}>
+                    <div className="bg-zinc-950 p-4 border border-zinc-900 rounded">
+                      <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5 flex items-center space-x-1.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-zinc-500"></div>
+                        <span>Question Prompt</span>
+                      </div>
+                      <p className="text-white font-semibold leading-relaxed">{activeQuestionData.question}</p>
+                    </div>
+
+                    <div className="flex-1 overflow-auto bg-zinc-950 p-4 border border-zinc-900 rounded">
+                      <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5 flex items-center space-x-1.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-zinc-500"></div>
+                        <span>Student's Written Answer</span>
+                      </div>
+                      <p className="text-zinc-300 leading-relaxed italic whitespace-pre-wrap">"{activeQuestionData.answer}"</p>
+                    </div>
+
+                    {/* Quick navigation and marks assignment shortcuts */}
+                    <div className="flex justify-between items-center pt-2 border-t border-zinc-900 text-xs">
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={prevQuestion}
+                          className="flex items-center space-x-1 border border-zinc-800 bg-zinc-950 hover:bg-zinc-900 text-zinc-400 px-3 py-1.5 cursor-pointer rounded"
+                          aria-label="Go to previous question"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <span>Previous</span>
+                        </button>
+                        <button
+                          onClick={nextQuestion}
+                          className="flex items-center space-x-1 border border-zinc-800 bg-zinc-950 hover:bg-zinc-900 text-zinc-400 px-3 py-1.5 cursor-pointer rounded"
+                          aria-label="Go to next question"
+                        >
+                          <span>Next</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center space-x-1.5">
+                        <span className="text-zinc-500">Quick Evaluate:</span>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((m) => (
+                          <button
+                            key={m}
+                            onClick={() => assignMarks(m)}
+                            className="w-7 h-7 flex items-center justify-center border border-zinc-800 bg-zinc-950 hover:bg-zinc-900 text-zinc-400 font-bold hover:text-green-400 hover:border-green-500 rounded text-xs transition-colors cursor-pointer"
+                            aria-label={`Assign ${m} marks to current question`}
+                          >
+                            {m}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full text-zinc-500 py-12">
+                    <FileText className="w-10 h-10 mb-2 text-zinc-700" />
+                    <p>No student paper currently active.</p>
+                  </div>
+                )}
+              </TerminalPanel>
+            </div>
+          )}
+
+          {/* 3. CHECK ANSWER PANEL */}
+          {currentView === 'check_answer' && (
+            <TerminalPanel title="Automated Answer Evaluation & Similarity" className="flex-1">
+              {loading ? (
+                <div className="flex flex-col items-center justify-center h-full text-zinc-400 py-16 space-y-6">
+                  <div className="relative w-20 h-20 flex items-center justify-center">
+                    {/* Pulsing glow ring */}
+                    <div className="absolute inset-0 rounded-full border-4 border-green-500/10 animate-ping duration-1000"></div>
+                    {/* Track ring */}
+                    <div className="absolute inset-0 rounded-full border-4 border-zinc-900"></div>
+                    {/* Active spinner ring */}
+                    <div className="absolute inset-0 rounded-full border-4 border-t-green-500 border-r-green-500/30 animate-spin duration-700"></div>
+                    {/* Core icon */}
+                    <Sparkles className="w-8 h-8 text-green-400 animate-pulse" />
+                  </div>
+                  <div className="text-center font-mono space-y-3">
+                    <p className="text-white text-base font-extrabold tracking-wider animate-pulse flex items-center justify-center gap-2">
+                      <span>🤖</span> Comparing Answers...
+                    </p>
+                    <div className="bg-zinc-950/60 border border-zinc-900 rounded-xl px-4 py-2 text-[10px] text-zinc-500 uppercase tracking-widest max-w-sm mx-auto">
+                      <p className="animate-pulse">Evaluating semantic similarity</p>
+                      <p className="text-zinc-700 text-[8px] mt-0.5">Please wait, checking Answer Key matching criteria</p>
+                    </div>
+                  </div>
+                </div>
+              ) : comparison ? (
+                <div className="space-y-5 h-full flex flex-col">
+                  <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
+                    <div>
+                      <h3 className="text-white font-bold text-sm uppercase">Semantic Evaluation Summary</h3>
+                      <p className="text-[10px] text-zinc-500 mt-0.5">Question {comparison.question_no} | Max Marks: {comparison.max_marks}</p>
+                    </div>
+
+                    <div className="flex items-center space-x-3 bg-zinc-950 border border-zinc-850 px-4 py-2 rounded">
+                      <div className="relative w-8 h-8 flex items-center justify-center">
+                        <div className="absolute inset-0 rounded-full border-2 border-zinc-900"></div>
+                        <div className={`absolute inset-0 rounded-full border-2 border-t-transparent ${comparison.similarity >= 80 ? 'border-green-500' : comparison.similarity >= 50 ? 'border-yellow-500' : 'border-red-500'
+                          }`}></div>
+                        <span className="text-[10px] font-bold text-white">{Math.round(comparison.similarity)}%</span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 text-[8px] uppercase font-bold block">Fuzzy Match Score</span>
+                        <span className="text-white font-bold text-xs uppercase">{comparison.similarity >= 80 ? 'EXCELLENT' : comparison.similarity >= 50 ? 'AVERAGE' : 'POOR'}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-auto pr-1">
+                    <div className="bg-zinc-950 p-4 border border-zinc-900 rounded flex flex-col">
+                      <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-2 flex items-center space-x-1.5">
+                        <Compass className="w-3.5 h-3.5 text-zinc-400" />
+                        <span>Expected Answer Key</span>
+                      </div>
+                      <div className="text-xs text-white leading-relaxed flex-1 overflow-auto max-h-40">
+                        {comparison.expected_answer}
+                      </div>
+                    </div>
+
+                    <div className="bg-zinc-950 p-4 border border-zinc-900 rounded flex flex-col">
+                      <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-2 flex items-center space-x-1.5">
+                        <User className="w-3.5 h-3.5 text-zinc-400" />
+                        <span>Student's Transcription</span>
+                      </div>
+                      <div className="text-xs text-zinc-300 leading-relaxed flex-1 overflow-auto italic max-h-40">
+                        "{comparison.student_answer}"
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-zinc-950/60 p-4 border border-zinc-900 rounded space-y-3">
+                    <div className="flex items-start space-x-3">
+                      <div className="p-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded mt-0.5">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="text-white font-bold text-xs uppercase tracking-wide">Suggested Marks: <span className="text-green-400">{comparison.suggested_marks} / {comparison.max_marks}</span></h4>
+                        <p className="text-zinc-400 text-xs mt-1 leading-relaxed">{comparison.suggestion}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-zinc-900 text-[10px]">
+                      <div>
+                        <span className="text-green-500 font-bold block mb-1">Matched Keywords:</span>
+                        <div className="flex flex-wrap gap-1">
+                          {comparison.matched_keywords && comparison.matched_keywords.length > 0 ? (
+                            comparison.matched_keywords.map((kw, i) => (
+                              <span key={i} className="px-1.5 py-0.5 bg-green-500/10 border border-green-500/20 text-green-400 rounded-sm">
+                                {kw}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-zinc-600">None detected.</span>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-red-500 font-bold block mb-1">Missing Keywords:</span>
+                        <div className="flex flex-wrap gap-1">
+                          {comparison.missing_keywords && comparison.missing_keywords.length > 0 ? (
+                            comparison.missing_keywords.map((kw, i) => (
+                              <span key={i} className="px-1.5 py-0.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-sm">
+                                {kw}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-zinc-600">None detected.</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-1">
+                    <button
+                      onClick={() => assignMarks(comparison.suggested_marks)}
+                      className="border border-green-500 bg-green-500/10 hover:bg-green-500/20 text-green-400 font-bold uppercase text-xs py-2 px-5 cursor-pointer rounded transition-all"
+                    >
+                      [ Accept Suggested Marks ]
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full text-zinc-500 py-12">
+                  <FileCheck className="w-10 h-10 mb-2 text-zinc-700" />
+                  <p>Check Answer data not loaded. Use voice command "check answer" or press C.</p>
+                </div>
+              )}
+            </TerminalPanel>
+          )}
+
+          {/* 4. SUMMARY PANEL */}
+          {currentView === 'summary' && (
+            <TerminalPanel title="Marks Breakdown & Section Totals" className="flex-1">
+              <div className="space-y-6 h-full flex flex-col">
+                <div className="border-b border-zinc-800 pb-3 text-xs text-zinc-400">
+                  Detailed matrix of marks assigned to each question, including computed Best of N totals per section.
+                </div>
+
+                <div className="flex-1 overflow-auto pr-1">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-zinc-800 text-zinc-500 uppercase tracking-widest font-bold bg-zinc-950/80">
+                        <th className="py-2.5 px-3">Question No</th>
+                        <th className="py-2.5 px-3">Section</th>
+                        <th className="py-2.5 px-3">Max Marks</th>
+                        <th className="py-2.5 px-3 text-right">Awarded Marks</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-900">
+                      {questions.map((q) => {
+                        const marks = questionMarks[q.question_no];
+                        const maxMarks = q.section === 'A' ? 3 : q.section === 'B' ? 5 : 10;
+                        return (
+                          <tr key={q.question_no} className="hover:bg-zinc-950/20 transition-colors">
+                            <td className="py-2.5 px-3 text-white font-bold">{q.question_no}</td>
+                            <td className="py-2.5 px-3 text-zinc-400">Section {q.section}</td>
+                            <td className="py-2.5 px-3 text-zinc-500">{maxMarks} Marks</td>
+                            <td className="py-2.5 px-3 text-right text-green-400 font-bold">
+                              {marks !== undefined ? `${marks} / ${maxMarks}` : '--'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-zinc-900 pt-4">
+                  <div className="bg-zinc-950 p-4 border border-zinc-900 rounded">
+                    <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-widest">Section A (Best 5 of 7)</span>
+                    <div className="flex justify-between items-baseline mt-1.5">
+                      <span className="text-white font-bold text-lg">
+                        {Object.keys(questionMarks).filter(k => k.startsWith('A')).reduce((sum, key) => sum + (questionMarks[key] || 0), 0)} Marks
+                      </span>
+                      <span className="text-[10px] text-zinc-500">Max 15</span>
+                    </div>
+                  </div>
+                  <div className="bg-zinc-950 p-4 border border-zinc-900 rounded">
+                    <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-widest">Section B (Best 5 of 7)</span>
+                    <div className="flex justify-between items-baseline mt-1.5">
+                      <span className="text-white font-bold text-lg">
+                        {Object.keys(questionMarks).filter(k => k.startsWith('B')).reduce((sum, key) => sum + (questionMarks[key] || 0), 0)} Marks
+                      </span>
+                      <span className="text-[10px] text-zinc-500">Max 25</span>
+                    </div>
+                  </div>
+                  <div className="bg-zinc-950 p-4 border border-zinc-900 rounded">
+                    <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-widest">Section C (Best 2 of 3)</span>
+                    <div className="flex justify-between items-baseline mt-1.5">
+                      <span className="text-white font-bold text-lg">
+                        {Object.keys(questionMarks).filter(k => k.startsWith('C')).reduce((sum, key) => sum + (questionMarks[key] || 0), 0)} Marks
+                      </span>
+                      <span className="text-[10px] text-zinc-500">Max 20</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-2">
+                  <button
+                    onClick={finishGrading}
+                    className="border border-green-500 bg-green-500/10 hover:bg-green-500/20 text-green-400 font-bold uppercase text-xs py-2 px-5 cursor-pointer rounded transition-all"
+                  >
+                    [ Finalize & Submit Evaluation ]
+                  </button>
+                </div>
+              </div>
+            </TerminalPanel>
+          )}
+
+          {/* 5. REVALUATION PANEL */}
+          {currentView === 'revaluation' && (
+            <div className="flex-grow flex flex-col space-y-6">
+
+              <TerminalPanel title="Auditor Revaluation Panel" className="flex-shrink-0">
+                <form onSubmit={handleRevalSubmit} className="space-y-4 text-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block mb-1.5">Select Question</label>
+                      <select
+                        value={revalQNo}
+                        onChange={(e) => {
+                          setRevalQNo(e.target.value);
+                          setRevalMarks(questionMarks[e.target.value] || 0);
+                        }}
+                        className="w-full bg-zinc-950 border border-zinc-850 p-2 text-white outline-none rounded focus:border-zinc-700 font-mono text-xs"
+                      >
+                        <option value="">-- Choose Question --</option>
+                        {questions.map(q => (
+                          <option key={q.question_no} value={q.question_no}>{q.question_no}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block mb-1.5">Adjust Marks (0-10)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="10"
+                        value={revalMarks}
+                        onChange={(e) => setRevalMarks(Math.max(0, Math.min(10, parseInt(e.target.value) || 0)))}
+                        className="w-full bg-zinc-950 border border-zinc-850 p-2 text-white outline-none rounded focus:border-zinc-700 font-mono text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold block mb-1.5">Reason for Audit Change</label>
+                      <input
+                        type="text"
+                        value={revalReason}
+                        onChange={(e) => setRevalReason(e.target.value)}
+                        placeholder="e.g. key match verification"
+                        className="w-full bg-zinc-950 border border-zinc-850 p-2 text-white outline-none rounded focus:border-zinc-700 font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="submit"
+                      disabled={!revalQNo || !revalReason.trim()}
+                      className={`border px-5 py-2 uppercase font-bold text-xs rounded transition-all cursor-pointer ${revalQNo && revalReason.trim()
+                        ? 'border-yellow-500 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400'
+                        : 'border-zinc-800 text-zinc-600 cursor-not-allowed'
+                        }`}
+                    >
+                      [ Submit Marks Adjustment ]
+                    </button>
+                  </div>
+                </form>
+              </TerminalPanel>
+
+              <TerminalPanel title="Revaluation Change History (Audits)" className="flex-1">
+                <div className="space-y-4 h-full flex flex-col">
+                  <div className="flex-1 overflow-auto pr-1">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-zinc-850 text-zinc-500 uppercase tracking-widest font-bold bg-zinc-950/80">
+                          <th className="py-2 px-3">Qn No</th>
+                          <th className="py-2 px-3">Old Marks</th>
+                          <th className="py-2 px-3">New Marks</th>
+                          <th className="py-2 px-3">Audit Reason</th>
+                          <th className="py-2 px-3">Similarity</th>
+                          <th className="py-2 px-3 text-right">Timestamp</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-900">
+                        {auditHistory.map((audit) => (
+                          <tr key={audit.id} className="hover:bg-zinc-950/20 transition-colors">
+                            <td className="py-2.5 px-3 text-white font-bold">{audit.question_no}</td>
+                            <td className="py-2.5 px-3 text-red-400 font-mono">{audit.old_marks}</td>
+                            <td className="py-2.5 px-3 text-green-400 font-bold font-mono">{audit.new_marks}</td>
+                            <td className="py-2.5 px-3 text-zinc-300">{audit.reason}</td>
+                            <td className="py-2.5 px-3 text-zinc-500 font-mono">{audit.similarity}%</td>
+                            <td className="py-2.5 px-3 text-right text-zinc-500 font-mono">{audit.timestamp}</td>
+                          </tr>
+                        ))}
+                        {auditHistory.length === 0 && (
+                          <tr>
+                            <td colSpan={6} className="text-center text-zinc-600 py-10">No auditor adjustments recorded.</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </TerminalPanel>
+            </div>
+          )}
+
+          {/* 6. RESULT CARD PANEL */}
+          {currentView === 'result' && (
+            <TerminalPanel title="Evaluation Scorecard & Grade Card" className="flex-1">
+              {finalResult ? (
+                <div className="space-y-6 h-full flex flex-col justify-center items-center p-6">
+
+                  <div
+                    className="w-full max-w-xl border-2 border-dashed p-8 rounded-lg bg-zinc-950/60 flex flex-col items-center space-y-6 shadow-xl shadow-black/50 relative overflow-hidden"
+                    style={{ borderColor: `${getGradeColor(finalResult.grade)}40` }}
+                  >
+                    <div
+                      className="absolute top-0 inset-x-0 h-0.5"
+                      style={{ backgroundImage: `linear-gradient(to right, transparent, ${getGradeColor(finalResult.grade)}, transparent)` }}
+                    ></div>
+
+                    <div className="flex flex-col items-center space-y-1">
+                      <Award className="w-12 h-12" style={{ color: getGradeColor(finalResult.grade) }} />
+                      <h2 className="text-lg font-bold text-white uppercase tracking-widest mt-2">Evaluation Certificate</h2>
+                      <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Blind Evaluator Grading Engine</p>
+                    </div>
+
+                    <div className="w-full border-t border-zinc-900 pt-4 grid grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <span className="text-zinc-500 block uppercase tracking-wider text-[8px] font-bold">Student Name</span>
+                        <span className="text-white font-bold text-sm">{student?.student_name}</span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 block uppercase tracking-wider text-[8px] font-bold">Register Number</span>
+                        <span className="text-white font-bold text-sm font-mono">{student?.register_number}</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full border-t border-zinc-900 pt-4 flex justify-between items-center">
+                      <div>
+                        <span className="text-zinc-500 block uppercase tracking-wider text-[8px] font-bold">Overall Score</span>
+                        <div className="text-2xl font-black text-white mt-1">
+                          {finalResult.total_marks} <span className="text-zinc-500 text-sm">/ {finalResult.max_marks}</span>
+                        </div>
+                        <span className="text-[10px] font-bold mt-1 block" style={{ color: getGradeColor(finalResult.grade) }}>{(finalResult.percentage).toFixed(1)}% Marks Scored</span>
+                      </div>
+
+                      <div
+                        className="flex flex-col items-center px-6 py-3 rounded border"
+                        style={{
+                          backgroundColor: `${getGradeColor(finalResult.grade)}15`,
+                          borderColor: `${getGradeColor(finalResult.grade)}40`,
+                        }}
+                      >
+                        <span className="text-zinc-500 uppercase tracking-widest text-[8px] font-bold">Final Grade</span>
+                        <span
+                          className="text-4xl font-extrabold mt-1"
+                          style={{ color: getGradeColor(finalResult.grade) }}
+                        >
+                          {finalResult.grade}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="w-full border-t border-zinc-900 pt-4 text-[10px] text-zinc-400 text-center leading-relaxed">
+                      <span className="text-zinc-500 uppercase tracking-widest text-[8px] font-bold block mb-1">Remarks</span>
+                      "{finalResult.grade_description}"
+                    </div>
+                  </div>
+
+                  <div className="flex space-x-3 text-xs">
+                    <button
+                      onClick={() => setCurrentView('summary')}
+                      className="border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-white font-bold py-2 px-5 cursor-pointer rounded transition-all uppercase"
+                    >
+                      [ Review Breakdowns ]
+                    </button>
+                    <button
+                      onClick={() => setCurrentView('revaluation')}
+                      className="border border-yellow-500 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 font-bold py-2 px-5 cursor-pointer rounded transition-all uppercase"
+                    >
+                      [ Request Revaluation ]
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full text-zinc-500 py-12">
+                  <Award className="w-10 h-10 mb-2 text-zinc-700" />
+                  <p>Grade Card is currently locked. Complete evaluation to view.</p>
+                </div>
+              )}
+            </TerminalPanel>
+          )}
+
+        </div>
+
+        {/* RIGHT COLUMN: QUESTION GRID & VOICE LOG */}
+        <div className="flex flex-col space-y-6 min-h-0">
+
+          {/* Question Grid panel */}
+          <TerminalPanel
+            title="Question Matrix"
+            className="flex-1"
+            headerRight={
+              questions.length > 0 && (
+                <span>{progressPercent}% Done</span>
+              )
+            }
+          >
+            <div className="flex flex-col h-full space-y-4">
+              <div className="grid grid-cols-4 gap-2 flex-1 overflow-auto pr-1 select-none">
+                {questions.map((q, idx) => {
+                  const isActive = (idx + 1) === currentQuestionIndex;
+                  const hasMark = questionMarks[q.question_no] !== undefined;
+                  const isPulse = lastUpdatedQ === q.question_no;
+                  const isAttended = attendedQuestions?.attended.includes(q.question_no) || hasMark;
+                  const isUnattended = attendedQuestions?.unattended.includes(q.question_no);
+
+                  let gridStyle: React.CSSProperties = {};
+                  let gridClass = 'flex flex-col items-center justify-center py-3.5 border font-mono rounded cursor-pointer transition-all duration-300';
+
+                  // Base colors depending on section
+                  let secBgVar = '--section-a-bg';
+                  let secTextVar = '--section-a-text';
+                  if (q.section === 'B') {
+                    secBgVar = '--section-b-bg';
+                    secTextVar = '--section-b-text';
+                  } else if (q.section === 'C') {
+                    secBgVar = '--section-c-bg';
+                    secTextVar = '--section-c-text';
+                  }
+
+                  if (isActive) {
+                    gridClass += ' border-[var(--primary-accent)] font-bold scale-102 z-10';
+                    gridStyle = {
+                      backgroundColor: `var(${secBgVar})`,
+                      color: `var(${secTextVar})`,
+                      boxShadow: `0 0 12px var(--primary-accent)`,
+                    };
+                  } else if (isAttended) {
+                    gridClass += ' border-[var(--success-color)] animate-breathe-attended';
+                    gridStyle = {
+                      backgroundColor: `var(${secBgVar})`,
+                      color: `var(${secTextVar})`,
+                    };
+                  } else if (isUnattended) {
+                    gridClass += ' border-[var(--danger-color)] animate-breathe-unattended';
+                    gridStyle = {
+                      backgroundColor: `var(${secBgVar})`,
+                      color: `var(${secTextVar})`,
+                    };
+                  } else {
+                    gridClass += ' border-[var(--border-color)] hover:border-[var(--primary-accent)]';
+                    gridStyle = {
+                      backgroundColor: `var(${secBgVar})`,
+                      color: `var(${secTextVar})`,
+                      opacity: 0.85,
+                    };
+                  }
+
+                  return (
+                    <button
+                      key={q.question_no}
+                      onClick={() => goToQuestion(idx + 1)}
+                      style={gridStyle}
+                      aria-label={`Question ${q.question_no}, Section ${q.section}. ${hasMark
+                        ? `Evaluated with ${questionMarks[q.question_no]} marks`
+                        : isUnattended
+                          ? "Unattended question"
+                          : "Pending evaluation"
+                        }`}
+                      className={`${gridClass} ${isPulse ? 'animate-update-flash' : ''}`}
+                    >
+                      <span className="text-[10px] font-bold tracking-wider">{q.question_no}</span>
+                      <span className="text-[8px] mt-1 uppercase font-bold">
+                        {hasMark ? `${questionMarks[q.question_no]}m` : (isUnattended ? 'unattended' : 'pending')}
+                      </span>
+                    </button>
+                  );
+                })}
+                {questions.length === 0 && (
+                  <div className="col-span-4 text-center text-zinc-600 text-xs py-10">No questions loaded.</div>
+                )}
+              </div>
+            </div>
+          </TerminalPanel>
+
+          {/* Voice Log Terminal */}
+          <TerminalPanel
+            title="Voice Log Feed"
+            className="h-80 flex flex-col voice-log-panel"
+            headerRight={
+              isListening ? (
+                <span className="text-red-500 animate-pulse font-bold">RECORDING...</span>
+              ) : isThinking ? (
+                <span className="text-yellow-500 animate-pulse font-bold">PROCESSING...</span>
+              ) : (
+                <span className="text-zinc-500">IDLE</span>
+              )
+            }
+          >
+            <div className="flex flex-col h-full justify-between min-h-0">
+              <div className="flex-1 overflow-auto space-y-3.5 mb-3 pr-1 text-xs select-text">
+                <div className="text-zinc-400 text-[10px] uppercase font-bold tracking-widest border-b border-zinc-800 pb-1 flex items-center justify-between">
+                  <span>Session Feed Logs</span>
+                  <span>Auto-scroll</span>
+                </div>
+
+                {voiceLog.map((log) => (
+                  <div
+                    key={log.id}
+                    className={`flex items-start space-x-2.5 leading-relaxed p-1.5 rounded ${log.sender === 'teacher' ? 'bg-blue-500/5' : 'bg-green-500/5'
+                      }`}
+                  >
+                    <span className="text-[10px] text-zinc-400 font-mono mt-0.5">{log.timestamp}</span>
+                    <span className="font-bold flex-shrink-0" style={{ color: log.sender === 'teacher' ? 'var(--log-teacher-color)' : 'var(--log-system-color)' }}>
+                      {log.sender === 'teacher' ? '👤 Teacher:' : '🤖 System:'}
+                    </span>
+                    <span className="font-sans" style={{ color: log.sender === 'teacher' ? 'var(--log-teacher-color)' : 'var(--log-system-color)' }}>
+                      {log.text}
+                    </span>
+                  </div>
+                ))}
+
+                {isListening && (
+                  <div
+                    className="flex items-center space-x-2 italic p-2 border rounded"
+                    style={{
+                      color: 'var(--danger-color)',
+                      borderColor: 'var(--danger-color-40)',
+                      backgroundColor: 'var(--danger-color-20)'
+                    }}
+                  >
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                    <span>Teacher is speaking... press Spacebar again to submit</span>
+                  </div>
+                )}
+
+                {isThinking && (
+                  <div
+                    className="flex items-center space-x-2 italic p-2 border rounded"
+                    style={{
+                      color: 'var(--warning-color)',
+                      borderColor: 'var(--warning-color-20)',
+                      backgroundColor: 'var(--warning-color-20)'
+                    }}
+                  >
+                    <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
+                    <span>Whisper ASR is processing audio command...</span>
+                  </div>
+                )}
+
+                {voiceLog.length === 0 && !isListening && !isThinking && (
+                  <div className="text-zinc-400 text-center py-10">
+                    No logs yet. Press Spacebar to record audio.
+                  </div>
+                )}
+                <div ref={logEndRef} />
+              </div>
+
+              {/* Spacebar Button */}
+              <div className="border-t border-zinc-900 pt-2.5">
+                <button
+                  onClick={triggerVoiceCommand}
+                  className={`w-full py-3.5 font-bold uppercase tracking-widest text-xs flex items-center justify-center space-x-2.5 transition-all duration-200 cursor-pointer border rounded ${isListening
+                    ? 'bg-red-950/40 border-red-500 text-red-400 animate-pulse hover:bg-red-950/60'
+                    : 'bg-green-950/20 border-green-500 text-green-400 hover:bg-green-500/10 active:bg-green-500/20'
+                    }`}
+                >
+                  {isListening ? (
+                    <>
+                      <MicOff className="w-4 h-4" />
+                      <span>[ STOP RECORDING & SUBMIT ]</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="w-4 h-4" />
+                      <span>[ PRESS SPACEBAR TO RECORD ]</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </TerminalPanel>
+
+        </div>
+      </div>
+
+      {/* Bottom Manual Input Area */}
+      <form onSubmit={handleManualSubmit} className="mt-6 border border-zinc-700 p-2.5 text-zinc-400 text-xs flex items-center bg-black focus-within:border-green-500 focus-within:shadow-md focus-within:shadow-green-500/10 rounded-sm">
+        <span className="text-zinc-500 font-bold mr-2 uppercase tracking-widest">[Terminal CLI]:</span>
+        <input
+          type="text"
+          value={manualCmd}
+          onChange={(e) => setManualCmd(e.target.value)}
+          placeholder="Type a CLI command (e.g. 'open file 1', 'give 4 marks', 'summary', 'check answer', 'revaluate')"
+          className="bg-transparent border-none outline-none flex-1 text-xs text-white placeholder-zinc-700 font-mono"
+        />
+        <span className="animate-pulse ml-1 text-green-500">_</span>
+      </form>
+
+      <div className="mt-2.5 flex justify-between text-[10px] text-zinc-600 font-mono select-none">
+        <div>Quick Shortcuts: [Next] [Previous] [Summary] [Finish] [Revaluate] [History]</div>
+        <div>Keyboard shortcut hints: Spacebar (Record) | Left/Right Arrow (Change Question) | C (Check Answer) | 0-9 (Assign Marks)</div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;

@@ -1,0 +1,174 @@
+UNIVERSITY OF TECHNOLOGY
+
+MASTER OF COMPUTER APPLICATIONS
+
+SUBJECT: DATA STRUCTURES
+
+STUDENT ANSWER SHEET
+
+Student Name: Rajesh Kumar
+Register Number: MCA2026004
+Date: 25-05-2026
+
+==================================================
+SECTION A
+Answer ANY 5 out of 7
+Each question carries 3 marks
+Maximum marks: 15
+==================================================
+
+Question A1:
+What is a Stack?
+
+Answer:
+A stack is a linear data structure that works on the LIFO principle, which means Last In First Out.
+
+--------------------------------------------------
+
+Question A2:
+What is a Queue?
+
+Answer:
+A queue is a linear data structure that follows the LIFO principle.
+
+--------------------------------------------------
+
+Question A3:
+Define Array.
+
+Answer:
+
+--------------------------------------------------
+
+Question A4:
+What is Linked List?
+
+Answer:
+A linked list is a data structure where elements are stored in continuous memory locations.
+
+--------------------------------------------------
+
+Question A5:
+What is Recursion?
+
+Answer:
+Recursion is a programming technique where a function calls itself repeatedly until a base condition is reached.
+
+--------------------------------------------------
+
+Question A6:
+Define Tree.
+
+Answer:
+A tree is a hierarchical data structure with a root node and child nodes.
+
+--------------------------------------------------
+
+Question A7:
+What is Searching?
+
+Answer:
+Searching is finding an element in a collection. Binary search works on unsorted data.
+
+--------------------------------------------------
+
+End of Section A
+
+==================================================
+SECTION B
+Answer ANY 5 out of 7
+Each question carries 5 marks
+Maximum marks: 25
+==================================================
+
+Question B1:
+Explain Stack operations.
+
+Answer:
+A stack follows LIFO. Push adds element, pop removes element.
+
+--------------------------------------------------
+
+Question B2:
+Explain Queue operations.
+
+Answer:
+
+--------------------------------------------------
+
+Question B3:
+Differentiate Stack and Queue.
+
+Answer:
+Stack and Queue are both linear data structures. Stack follows FIFO and Queue follows LIFO.
+
+--------------------------------------------------
+
+Question B4:
+Explain Linked List traversal.
+
+Answer:
+Linked list traversal visits each node in sequence using the next pointers.
+
+--------------------------------------------------
+
+Question B5:
+Explain Linear Search and Binary Search.
+
+Answer:
+Linear search checks each element one by one. Binary search divides the array in half repeatedly.
+
+--------------------------------------------------
+
+Question B6:
+Explain advantages of Linked List.
+
+Answer:
+
+--------------------------------------------------
+
+Question B7:
+Explain the advantages of Tree data structure.
+
+Answer:
+Trees are used for storing data in arrays. They are faster than linked lists.
+
+--------------------------------------------------
+
+End of Section B
+
+==================================================
+SECTION C
+Answer ANY 2 out of 3
+Each question carries 10 marks
+Maximum marks: 20
+==================================================
+
+Question C1:
+Explain Binary Search Tree with example.
+
+Answer:
+A Binary Search Tree is a tree where each node has at most two children.
+
+--------------------------------------------------
+
+Question C2:
+Explain graph traversal algorithms.
+
+Answer:
+
+--------------------------------------------------
+
+Question C3:
+Explain different types of data structures.
+
+Answer:
+Data structures are classified into linear and non-linear. Linear includes arrays, linked lists, stacks, queues. Non-linear includes trees and graphs.
+
+--------------------------------------------------
+
+End of Section C
+
+==================================================
+END OF ANSWER SHEET
+==================================================

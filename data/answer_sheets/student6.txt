@@ -1,0 +1,173 @@
+UNIVERSITY OF TECHNOLOGY
+
+MASTER OF COMPUTER APPLICATIONS
+
+SUBJECT: DATA STRUCTURES
+
+STUDENT ANSWER SHEET
+
+Student Name: Suresh Reddy
+Register Number: MCA2026006
+Date: 25-05-2026
+
+==================================================
+SECTION A
+Answer ANY 5 out of 7
+Each question carries 3 marks
+Maximum marks: 15
+==================================================
+
+Question A1:
+What is a Stack?
+
+Answer:
+Stack follows LIFO.
+
+--------------------------------------------------
+
+Question A2:
+What is a Queue?
+
+Answer:
+Queue follows FIFO.
+
+--------------------------------------------------
+
+Question A3:
+Define Array.
+
+Answer:
+
+--------------------------------------------------
+
+Question A4:
+What is Linked List?
+
+Answer:
+A linked list is made of nodes with pointers to next node.
+
+--------------------------------------------------
+
+Question A5:
+What is Recursion?
+
+Answer:
+
+--------------------------------------------------
+
+Question A6:
+Define Tree.
+
+Answer:
+A tree is like a linked list but can have many children.
+
+--------------------------------------------------
+
+Question A7:
+What is Searching?
+
+Answer:
+Searching finds elements. Linear search is the fastest.
+
+--------------------------------------------------
+
+End of Section A
+
+==================================================
+SECTION B
+Answer ANY 5 out of 7
+Each question carries 5 marks
+Maximum marks: 25
+==================================================
+
+Question B1:
+Explain Stack operations.
+
+Answer:
+Push adds to top. Pop removes from top.
+
+--------------------------------------------------
+
+Question B2:
+Explain Queue operations.
+
+Answer:
+
+--------------------------------------------------
+
+Question B3:
+Differentiate Stack and Queue.
+
+Answer:
+Stack is LIFO. Queue is FIFO.
+
+--------------------------------------------------
+
+Question B4:
+Explain Linked List traversal.
+
+Answer:
+Start from head, follow links until NULL.
+
+--------------------------------------------------
+
+Question B5:
+Explain Linear Search and Binary Search.
+
+Answer:
+Linear search is O(n). Binary search is O(log n) and needs sorted data.
+
+--------------------------------------------------
+
+Question B6:
+Explain advantages of Linked List.
+
+Answer:
+Linked lists allow dynamic memory and easy insert/delete operations.
+
+--------------------------------------------------
+
+Question B7:
+Explain the advantages of Tree data structure.
+
+Answer:
+
+--------------------------------------------------
+
+End of Section B
+
+==================================================
+SECTION C
+Answer ANY 2 out of 3
+Each question carries 10 marks
+Maximum marks: 20
+==================================================
+
+Question C1:
+Explain Binary Search Tree with example.
+
+Answer:
+A Binary Search Tree has left subtree values smaller than root, right subtree values larger than root. Inorder traversal gives sorted order. For example, if we insert 50, 30, 70, 20, 40, 60, 80, the tree is balanced and searching is efficient.
+
+--------------------------------------------------
+
+Question C2:
+Explain graph traversal algorithms.
+
+Answer:
+
+--------------------------------------------------
+
+Question C3:
+Explain different types of data structures.
+
+Answer:
+Data structures are classified into linear and non-linear. Linear includes arrays, linked lists, stacks, and queues. Arrays are stored continuously, linked lists use pointers, stacks follow LIFO, queues follow FIFO. Non-linear includes trees and graphs. Trees are hierarchical, graphs represent networks. Each has specific use cases and performance characteristics.
+
+--------------------------------------------------
+
+End of Section C
+
+==================================================
+END OF ANSWER SHEET
+==================================================

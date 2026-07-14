@@ -1,0 +1,178 @@
+UNIVERSITY OF TECHNOLOGY
+
+MASTER OF COMPUTER APPLICATIONS
+
+SUBJECT: DATA STRUCTURES
+
+STUDENT ANSWER SHEET
+
+Student Name: Priya Nair
+Register Number: MCA2026003
+Date: 25-05-2026
+
+==================================================
+SECTION A
+Answer ANY 5 out of 7
+Each question carries 3 marks
+Maximum marks: 15
+==================================================
+
+Question A1:
+What is a Stack?
+
+Answer:
+A stack is a linear data structure in which elements are stored one above another. It follows the Last In First Out (LIFO) principle, meaning the most recently added element is removed first. Common operations performed on a stack are push and pop.
+
+--------------------------------------------------
+
+Question A2:
+What is a Queue?
+
+Answer:
+A queue is a data structure that follows the First In First Out (FIFO) principle. The element that enters the queue first will leave first. Elements are inserted at the rear and removed from the front of the queue.
+
+--------------------------------------------------
+
+Question A3:
+Define Array.
+
+Answer:
+An array is a collection of similar data items stored in consecutive memory locations. Each element can be accessed directly using its index value. Arrays are commonly used when the number of elements is known in advance.
+
+--------------------------------------------------
+
+Question A4:
+What is Linked List?
+
+Answer:
+A linked list is a dynamic data structure made up of nodes. Each node contains data and a link to the next node. Unlike arrays, linked lists do not require continuous memory locations.
+
+--------------------------------------------------
+
+Question A5:
+What is Recursion?
+
+Answer:
+Recursion is a programming method where a function calls itself to solve a problem. The process continues until a base condition is reached, which stops further function calls.
+
+--------------------------------------------------
+
+Question A6:
+Define Tree.
+
+Answer:
+A tree is a non-linear hierarchical data structure that consists of nodes connected by edges. The topmost node is called the root, and other nodes are organized as parent and child nodes.
+
+--------------------------------------------------
+
+Question A7:
+What is Searching?
+
+Answer:
+Searching is the process of locating a specific element within a collection of data. It helps determine whether a particular value exists in the data structure and where it is stored.
+
+--------------------------------------------------
+
+End of Section A
+
+==================================================
+SECTION B
+Answer ANY 5 out of 7
+Each question carries 5 marks
+Maximum marks: 25
+==================================================
+
+Question B1:
+Explain Stack operations.
+
+Answer:
+A stack supports several basic operations that allow users to manage data efficiently. The push operation is used to insert an element at the top of the stack. The pop operation removes the topmost element from the stack. Another operation called peek helps view the top element without removing it. The isEmpty operation checks whether the stack contains any elements. Since a stack follows the LIFO principle, the most recently added item is always accessed first.
+
+--------------------------------------------------
+
+Question B2:
+Explain Queue operations.
+
+Answer:
+A queue mainly uses operations such as enqueue and dequeue. Enqueue is used to insert an element at the rear end of the queue, while dequeue removes an element from the front end. Additional operations like front and rear help identify the first and last elements present in the queue. Because a queue follows the FIFO principle, elements are processed in the same order in which they are inserted.
+
+--------------------------------------------------
+
+Question B3:
+Differentiate Stack and Queue.
+
+Answer:
+Stack and Queue are both linear data structures but differ in their working principles. A stack follows the Last In First Out (LIFO) method, whereas a queue follows the First In First Out (FIFO) method. In a stack, insertion and deletion take place at the same end called the top. In a queue, insertion occurs at the rear and deletion occurs at the front. Stacks are commonly used in recursion and expression evaluation, while queues are used in scheduling and resource allocation systems.
+
+--------------------------------------------------
+
+Question B4:
+Explain Linked List traversal.
+
+Answer:
+Linked list traversal is the process of accessing and visiting each node in a linked list one after another. The traversal begins from the head node and continues through the links stored in each node until the end of the list is reached. During traversal, data stored in each node can be displayed, searched, or modified. Traversal is one of the most important operations performed on linked lists.
+
+--------------------------------------------------
+
+Question B5:
+Explain Linear Search and Binary Search.
+
+Answer:
+Linear Search is a simple searching technique where each element is checked one by one until the required element is found. It can be used on both sorted and unsorted data. Binary Search is a more efficient searching method that works only on sorted data. It repeatedly divides the search space into two halves until the target element is found. Binary Search generally requires fewer comparisons than Linear Search.
+
+--------------------------------------------------
+
+Question B6:
+Explain advantages of Linked List.
+
+Answer:
+Linked lists offer several advantages over arrays. They allow dynamic memory allocation, which means memory can be allocated as needed during program execution. Insertion and deletion operations are easier because elements do not need to be shifted. Linked lists can grow or shrink dynamically, making them suitable for applications where the amount of data changes frequently. They are also widely used in implementing stacks, queues, and graphs.
+
+--------------------------------------------------
+
+Question B7:
+Explain advantages of Tree data structure.
+
+Answer:
+Trees provide numerous advantages as data structures. First, they naturally represent hierarchical relationships like file systems, organization charts, and XML/HTML structures. Second, Binary Search Trees enable O(log n) search time, which is exponentially faster than linear search in arrays. Third, trees support dynamic memory allocation without requiring contiguous memory blocks. Fourth, insertion and deletion operations in trees are efficient as elements do not need to be shifted like in arrays. Fifth, trees are fundamental to many critical applications including databases using B-trees, compilers using syntax trees, network routing using spanning trees, and artificial intelligence using decision trees. Sixth, Binary Search Trees automatically maintain data in sorted order, making range queries and in-order traversal highly efficient. Trees are essential data structures that form the foundation of many advanced computing systems.
+
+--------------------------------------------------
+
+End of Section B
+
+==================================================
+SECTION C
+Answer ANY 2 out of 3
+Each question carries 10 marks
+Maximum marks: 20
+==================================================
+
+Question C1:
+Explain Binary Search Tree with example.
+
+Answer:
+A Binary Search Tree (BST) is a special type of binary tree in which nodes are arranged according to a specific rule. The value stored in the left subtree of a node is always smaller than the value stored in the node itself, while the value stored in the right subtree is always greater. For example, if the values 50, 30, 70, 20, 40, 60, and 80 are inserted into a BST, 50 becomes the root node. The values smaller than 50 are placed on the left side, while the values greater than 50 are placed on the right side. The main operations performed in a BST are insertion, deletion, and searching. Because of its ordered structure, searching for elements can be performed efficiently. An inorder traversal of a Binary Search Tree produces values in sorted order. BSTs are widely used in database systems, search applications, and data organization tasks.
+
+--------------------------------------------------
+
+Question C2:
+Explain graph traversal algorithms.
+
+Answer:
+Graph traversal refers to the process of visiting all vertices in a graph in a systematic manner. Two widely used graph traversal algorithms are Breadth First Search (BFS) and Depth First Search (DFS). Breadth First Search visits nodes level by level. It starts from a selected source node and explores all neighboring nodes before moving to the next level. BFS uses a queue data structure for traversal and is useful in finding the shortest path in unweighted graphs. Depth First Search explores nodes by moving as deep as possible along a branch before backtracking. It commonly uses recursion or a stack for implementation. DFS is useful for cycle detection, path finding, and topological sorting. Both BFS and DFS are fundamental algorithms used in networking, artificial intelligence, social networks, and route planning systems.
+
+--------------------------------------------------
+
+Question C3:
+Explain different types of data structures.
+
+Answer:
+Data structures are methods used to organize and manage data efficiently in a computer system. They are mainly classified into linear and non-linear data structures. Linear data structures store elements in a sequential manner. Examples include arrays, linked lists, stacks, and queues. Arrays provide fast access to elements using indexes, while linked lists offer flexible memory allocation. Stacks follow the LIFO principle and queues follow the FIFO principle. Non-linear data structures do not store data sequentially. Examples include trees and graphs. Trees represent hierarchical relationships and are commonly used in file systems and databases. Graphs represent connections between entities and are widely used in networks and mapping applications. Selecting the appropriate data structure improves performance, reduces memory consumption, and increases the efficiency of software applications. Therefore, understanding data structures is essential for solving complex computing problems effectively.
+
+--------------------------------------------------
+
+End of Section C
+
+==================================================
+END OF ANSWER SHEET
+==================================================

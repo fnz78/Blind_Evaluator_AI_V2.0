@@ -1,0 +1,322 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  color-scheme: light;
+
+  /* Core Layout & Backgrounds - Soft Greige & Charcoal Palette */
+  --primary-bg: #F2EFE9;
+  --secondary-bg: #FAFAF7;
+  --secondary-bg-hover: #ECE9E2;
+  --border-color: #E1DED8;
+  --voice-log-bg: #FAFAF7;
+
+  /* Accents & Typography */
+  --primary-accent: #2D7DD2;
+  --secondary-accent: #4A90D9;
+  --text-primary: #1C1D21;
+  --text-secondary: #5F6168;
+
+  /* Voice Log Entry Colors */
+  --log-teacher-color: #1565C0;
+  --log-system-color: #2E7D32;
+
+  /* Status & Feedback */
+  --success-color: #2E7D32;
+  --success-color-20: rgba(46, 125, 50, 0.2);
+  --success-color-40: rgba(46, 125, 50, 0.4);
+  --success-color-60: rgba(46, 125, 50, 0.6);
+
+  --warning-color: #E65100;
+  --warning-color-20: rgba(230, 81, 0, 0.2);
+
+  --danger-color: #C62828;
+  --danger-color-20: rgba(198, 40, 40, 0.2);
+  --danger-color-40: rgba(198, 40, 40, 0.4);
+  --danger-color-50: rgba(198, 40, 40, 0.5);
+
+  /* Question Matrix Sections */
+  --section-a-bg: #E8F5E9;
+  --section-b-bg: #E3F2FD;
+  --section-c-bg: #FFF3E0;
+
+  --section-a-text: #2E7D32;
+  --section-b-text: #1565C0;
+  --section-c-text: #E65100;
+
+  background-color: var(--primary-bg);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Core Layout & Backgrounds - Warm Charcoal & Elevated Charcoal Palette */
+  --primary-bg: #1E1E20;
+  --secondary-bg: #2A2A2D;
+  --secondary-bg-hover: #353539;
+  --border-color: #404146;
+  --voice-log-bg: #2A2A2D;
+
+  /* Accents & Typography */
+  --primary-accent: #5B9BE5;
+  --secondary-accent: #74A9EB;
+  --text-primary: #E8E8E9;
+  --text-secondary: #9EA0A6;
+
+  /* Voice Log Entry Colors */
+  --log-teacher-color: #64B5F6;
+  --log-system-color: #81C784;
+
+  /* Status & Feedback */
+  --success-color: #81C784;
+  --success-color-20: rgba(129, 199, 132, 0.2);
+  --success-color-40: rgba(129, 199, 132, 0.4);
+  --success-color-60: rgba(129, 199, 132, 0.6);
+
+  --warning-color: #FFB74D;
+  --warning-color-20: rgba(255, 183, 77, 0.2);
+
+  --danger-color: #E57373;
+  --danger-color-20: rgba(229, 115, 115, 0.2);
+  --danger-color-40: rgba(229, 115, 115, 0.4);
+  --danger-color-50: rgba(229, 115, 115, 0.5);
+
+  /* Question Matrix Sections */
+  --section-a-bg: #1B3620;
+  --section-b-bg: #152A4A;
+  --section-c-bg: #4A2A0C;
+
+  --section-a-text: #81C784;
+  --section-b-text: #64B5F6;
+  --section-c-text: #FFB74D;
+}
+
+@theme {
+  --color-black: var(--primary-bg);
+  --color-zinc-950: var(--secondary-bg);
+  --color-zinc-900: var(--secondary-bg-hover);
+  --color-zinc-850: var(--border-color);
+  --color-zinc-800: var(--border-color);
+  --color-zinc-700: var(--border-color);
+  --color-zinc-650: var(--text-secondary);
+  --color-zinc-550: var(--text-secondary);
+  --color-zinc-500: var(--text-secondary);
+  --color-zinc-400: var(--text-secondary);
+  --color-zinc-300: var(--text-primary);
+  --color-zinc-100: var(--text-primary);
+  --color-white: var(--text-primary);
+
+  --color-green-400: var(--success-color);
+  --color-green-500: var(--success-color);
+  --color-red-400: var(--danger-color);
+  --color-red-500: var(--danger-color);
+  --color-yellow-400: var(--warning-color);
+  --color-yellow-500: var(--warning-color);
+
+  --color-blue-500: var(--primary-accent);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--primary-bg);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom Scrollbar Styles for premium layout */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--primary-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary-bg-hover);
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-color);
+}
+
+/* Nothing Phone Voice Wave animations */
+@keyframes voice-wave {
+
+  0%,
+  100% {
+    height: 8px;
+    opacity: 0.3;
+  }
+
+  50% {
+    height: 38px;
+    opacity: 1;
+  }
+}
+
+.animate-voice-wave-1 {
+  animation: voice-wave 1.2s ease-in-out infinite;
+}
+
+.animate-voice-wave-2 {
+  animation: voice-wave 1.2s ease-in-out infinite 0.15s;
+}
+
+.animate-voice-wave-3 {
+  animation: voice-wave 1.2s ease-in-out infinite 0.3s;
+}
+
+.animate-voice-wave-4 {
+  animation: voice-wave 1.2s ease-in-out infinite 0.45s;
+}
+
+.animate-voice-wave-5 {
+  animation: voice-wave 1.2s ease-in-out infinite 0.6s;
+}
+
+/* Custom accessibility focus outlines */
+.focus-ring {
+  outline: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--primary-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--success-color-20);
+}
+
+/* Apple-style backdrop blur panels */
+.glass-panel {
+  background: var(--secondary-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+}
+
+/* Accessibility settings: Root large font scaling */
+html.large-font-mode {
+  font-size: 135% !important;
+  /* scale up rem/em values globally */
+}
+
+html.large-font-mode body {
+  font-size: 1.25em !important;
+}
+
+html.large-font-mode button,
+html.large-font-mode input,
+html.large-font-mode select,
+html.large-font-mode textarea,
+html.large-font-mode p,
+html.large-font-mode span,
+html.large-font-mode h1,
+html.large-font-mode h2,
+html.large-font-mode h3,
+html.large-font-mode h4,
+html.large-font-mode table,
+html.large-font-mode td,
+html.large-font-mode th,
+html.large-font-mode div {
+  font-size: 1.15em !important;
+}
+
+/* Premium Breathing & Flash Animations for Question Grid */
+@keyframes breathe-attended {
+
+  0%,
+  100% {
+    box-shadow: 0 0 8px var(--success-color-20);
+    border-color: var(--success-color-40);
+  }
+
+  50% {
+    box-shadow: 0 0 20px var(--success-color-60);
+    border-color: var(--success-color);
+  }
+}
+
+@keyframes breathe-unattended {
+
+  0%,
+  100% {
+    box-shadow: 0 0 6px var(--danger-color-20);
+    border-color: var(--danger-color-40);
+  }
+
+  50% {
+    box-shadow: 0 0 16px var(--danger-color-50);
+    border-color: var(--danger-color);
+  }
+}
+
+@keyframes update-flash {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--success-color-60);
+    border-color: var(--success-color);
+  }
+
+  30% {
+    transform: scale(1.06);
+    box-shadow: 0 0 30px var(--success-color);
+    border-color: var(--success-color);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+.animate-breathe-attended {
+  animation: breathe-attended 3s ease-in-out infinite;
+}
+
+.animate-breathe-unattended {
+  animation: breathe-unattended 3s ease-in-out infinite;
+}
+
+.animate-update-flash {
+  animation: update-flash 0.8s cubic-bezier(0.25, 1, 0.5, 1) 1;
+}
+
+/* ==========================================================================
+   Theme Compatibility Overrides (Fixes text, hover, and input contrast issues)
+   ========================================================================== */
+
+/* Enforce inputs, selects, and textareas to use primary text color */
+input, select, textarea {
+  color: var(--text-primary) !important;
+}
+
+/* Ensure placeholder text has correct contrast and visibility */
+input::placeholder, textarea::placeholder {
+  color: var(--text-secondary) !important;
+  opacity: 0.7;
+}
+
+/* Fix primary button hover text contrast in Light Mode only */
+html:not(.dark) .bg-white.text-black:hover {
+  color: var(--text-primary) !important;
+}
+
+/* Fix Close button and general hover:text-white contrast in Light Mode only */
+html:not(.dark) .hover\:text-white:hover {
+  color: var(--text-primary) !important;
+}
+
+/* Fix tab navigation hover:text-zinc-300 contrast in Light Mode only */
+html:not(.dark) .hover\:text-zinc-300:hover {
+  color: var(--text-primary) !important;
+}

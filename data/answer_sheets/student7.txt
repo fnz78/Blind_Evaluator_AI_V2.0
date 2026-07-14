@@ -1,0 +1,178 @@
+UNIVERSITY OF TECHNOLOGY
+
+MASTER OF COMPUTER APPLICATIONS
+
+SUBJECT: SOFTWARE ENGINEERING
+
+STUDENT ANSWER SHEET
+
+Student Name: Ananya
+Register Number: MCA2026007
+Date: 25-05-2026
+
+==================================================
+SECTION A
+Answer ANY 5 out of 7
+Each question carries 3 marks
+Maximum marks: 15
+==================================================
+
+Question A1:
+What is Software Engineering?
+
+Answer:
+Software Engineering is a systematic approach to developing, operating, and maintaining software.
+
+--------------------------------------------------
+
+Question A2:
+What is SDLC?
+
+Answer:
+SDLC stands for Software Development Life Cycle. It includes Requirements, Design, Implementation, Testing, and Maintenance.
+
+--------------------------------------------------
+
+Question A3:
+What is Agile Methodology?
+
+Answer:
+Agile is an iterative approach to software development. It focuses on customer collaboration and responding to change.
+
+--------------------------------------------------
+
+Question A4:
+What is Waterfall Model?
+
+Answer:
+Waterfall is a sequential model where each phase must be completed before the next begins.
+
+--------------------------------------------------
+
+Question A5:
+What is Scrum?
+
+Answer:
+Scrum is a framework for agile project management involving sprints and daily stand-ups.
+
+--------------------------------------------------
+
+Question A6:
+What is DevOps?
+
+Answer:
+DevOps combines development and operations to shorten the development lifecycle.
+
+--------------------------------------------------
+
+Question A7:
+What is Requirement Engineering?
+
+Answer:
+Requirement Engineering is the process of defining, documenting, and maintaining software requirements.
+
+--------------------------------------------------
+
+End of Section A
+
+==================================================
+SECTION B
+Answer ANY 5 out of 7
+Each question carries 5 marks
+Maximum marks: 25
+==================================================
+
+Question B1:
+Explain Software Testing types.
+
+Answer:
+Software testing includes Unit, Integration, System, and Acceptance Testing.
+
+--------------------------------------------------
+
+Question B2:
+Explain UML Diagrams.
+
+Answer:
+UML diagrams include Class, Sequence, Activity, and Use Case diagrams.
+
+--------------------------------------------------
+
+Question B3:
+Explain Software Maintenance.
+
+Answer:
+Software maintenance includes Corrective, Adaptive, Perfective, and Preventive maintenance.
+
+--------------------------------------------------
+
+Question B4:
+Explain Software Quality Assurance.
+
+Answer:
+SQA ensures software meets quality standards through reviews, audits, and testing.
+
+--------------------------------------------------
+
+Question B5:
+Explain Project Management in Software Engineering.
+
+Answer:
+Project management involves planning, organizing, and controlling software projects.
+
+--------------------------------------------------
+
+Question B6:
+Explain Software Metrics.
+
+Answer:
+Software metrics include code complexity, defect density, and function points.
+
+--------------------------------------------------
+
+Question B7:
+Explain Software Reuse.
+
+Answer:
+Software reuse uses existing components to build new applications, reducing time and cost.
+
+--------------------------------------------------
+
+End of Section B
+
+==================================================
+SECTION C
+Answer ANY 2 out of 3
+Each question carries 10 marks
+Maximum marks: 20
+==================================================
+
+Question C1:
+Explain the Software Development Life Cycle in detail.
+
+Answer:
+SDLC consists of Requirements Gathering, Analysis, Design, Implementation, Testing, Deployment, and Maintenance. Each phase has specific deliverables.
+
+--------------------------------------------------
+
+Question C2:
+Explain Agile vs Waterfall models.
+
+Answer:
+Agile is iterative and flexible. Waterfall is sequential and rigid. Agile handles changing requirements well.
+
+--------------------------------------------------
+
+Question C3:
+Explain Software Testing methodologies.
+
+Answer:
+Testing methodologies include Black-box, White-box, and Grey-box testing. Levels include Unit, Integration, System, and Acceptance.
+
+--------------------------------------------------
+
+End of Section C
+
+==================================================
+END OF ANSWER SHEET
+==================================================

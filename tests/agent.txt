@@ -1,0 +1,1576 @@
+@backend this is the project blind evaluator ai analyse the backend according to it built the @frontend the design the frontend BLIND Tteacher  (Speaks) VOICE ASSISTANT (Backend)   - Listens to microphone  - Converts speech to text - Understands intent - Executes action  , - Speaks response and API LAYER (Backend)- Exposes data to frontend and  FRONTEND DASHBOARD      Shows what's happening (For sighted assistants)  show the working on the frontend the frontend should convey what is happening on the backend it show perform what backend does actions it in this ui is alraedy  the ideal users are blinnd tecaher and partially blind teacher so ui fonts should be good to see for them the virtual keyboard is good but how to know that feed back should be ther for partially blind user,voice feedback on each command ie setted on backend the frontend should convey that there is already the ui of the voice feedback is there for the partially blind users but not there for blind teachersystem font compatible for partially blind user and blind teacher is for convey wht is the process in backend use the voice id on backend in the @text_to_speech.py         # ============================================
+        # FIX: Set Female Voice + Memory Release
+        # ============================================
+
+    # Set female voice (index 1 is usually female)
+        try:
+            engine.setProperty('voice', voices[1].id)  # Female voice
+        except:
+            # Fallback to default if female not available
+            engine.setProperty('voice', voices[0].id) the female voice is already there dont setup an another for frontend.the voice feedback is already coded the logic on backend.the marks should be corrected on the front end and for in the compare answer key frontend should tell qno and what is the answer to be tolded the save pdf is for partially blind user.the command for excel automation or pdf should be sent to it as voice command and currently printing what is the website teh settings tab should be contain voice control sound change option for sighted assistant to help blind teacher to hear it properly wht feedback it is gettthe evaluation frequency should be renamed as attende questions and acts as indicator for partially blind user so they know what questions are attende and also animate it transition on backend speaks add help commands on setting for partially blind user or activated on help for blind user and also
+
+│  PROCESS 1: SYSTEM STARTUP                                                          │
+│  TERMINAL COMMAND:                                                                   │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  $ python -m backend.voice.local_voice_assistant                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Initialize Faster-Whisper STT                                               │ │
+│  │  2. Initialize pyttsx3 TTS                                                      │ │
+│  │  3. Load session state                                                          │ │
+│  │  4. Connect to database                                                         │ │
+│  │  5. Start microphone listener                                                   │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🔊 SYSTEM SPEAKS:                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐
+│  │  "Welcome to Blind Evaluator AI. Say 'help' for commands."                     │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND:                                                                       │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐
+│  │  [Connected] Status: Online                                                     │ │
+│  │  🤖 Welcome to Blind Evaluator AI. Say 'help' for commands.     welcome guid eis on local assistant file in backend
+│  └─────────────────────────────────────────────────────────────────────────────────┘
+  ┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  PROCESS 2: SCAN FILES                                                               │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "scan files"             coded in voice folder                                                       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "scan_files"                                        │ │
+│  │  2. Action Engine: Calls file_discovery.scan_files()                           │ │
+│  │  3. Scans: data/answer_sheets/                                                 │ │
+│  │  4. Finds: student1.docx, student2.pdf, student3.txt, ...                     │ │
+│  │  5. Stores: session["available_files"] = {1: "student1.docx", ...}            │ │
+│  │  6. Speaks: "7 files found. File 1. student1.docx..."                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  GET /api/files                                                                 │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "files": [                                                                     │ │
+│  │      {"filename": "student1.docx", "size": 25054, "extension": ".docx"},        │ │
+│  │      {"filename": "student2.pdf", "size": 138567, "extension": ".pdf"},          │ │
+│  │      {"filename": "student3.txt", "size": 10516, "extension": ".txt"},           │ │
+│  │      ...                                                                         │ │
+│  │    ],                                                                            │ │
+│  │    "total": 7,                                                                   │ │
+│  │    "latest_file": "student7.txt"                                                 │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+
+│  │  📁 Available Files                                                             │ │
+│  │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐                       │ │
+│  │  │ 📄     │ │ 📄     │ │ 📄     │ │ 📄     │ │ 📄     │                       │ │
+│  │  │student1│ │student2│ │student3│ │student4│ │student5│                        │ │
+│  │  │.docx   │ │.pdf    │ │.txt    │ │.txt    │ │.txt    │                       │ │
+│  │  └────────┘ └────────┘ └────────┘ └────────┘ └────────┘                       │ │
+│  │   shows what current files have updateaccording to it if add new file it should be updated the ui                                                                                │ │
+│  │  🎤 Voice Log:output should show it coded on backend folder
+│  │  👤 scan files
+│  │  🔊 7 files found. File 1. student1.docx...
+
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  PROCESS 3: OPEN FILE                                                                │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "open file 3"  the no is a example number can be of any no  code in backend dint hardcode the number work acc to backend                                                                 │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        ││
+│  │  1. Intent Engine: Detects "open_file", value=3                                 │ │
+│  │  2. Action Engine: file = session["available_files"][3] = "student3.txt"       │ │
+│  │  3. document_reader.read_document("student3.txt")                              │ │
+│  │  4. student_parser.extract_student_details(text)                               │ │
+│  │     → Name: Priya Nair, Register: MCA2026003, Subject: DATA STRUCTURES         │ │
+│  │  5. question_parser.parse_questions(text) → 17 questions                       │ │
+│  │  6. answer_key_engine.load_answer_key_by_subject("DATA STRUCTURES")            │ │
+│  │  7. Stores in session                                                           │ │
+│  │  8. Speaks: "Opened student3.txt. Priya Nair. 17 questions found."             │ │
+│
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  POST /api/files/open                                                           │ │
+│  │  Body: {"filename": "student3.txt"}                                             │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "filename": "student3.txt",                                                   │ │
+│  │    "register_number": "MCA2026003",                                              │ │
+│  │    "student_name": "Priya Nair",                                                 │ │
+│  │    "subject": "DATA STRUCTURES",                                                 │ │
+│  │    "questions_found": 17,                                                        │ │
+│  │    "total_questions": 17,                                                        │ │
+│  │    "preview": "What is a Stack?..."                                              │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  👤 Student Details                                                             │ │
+│  │  Name: Priya Nair          Register: MCA2026003                                 │ │
+│  │  Subject: DATA STRUCTURES   Status: In Progress                                 │ │
+│  │                                                                                   │ │
+│  │  📊 Progress: 0/17 (0%)                                                          │ │
+│  │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0%          │ │
+│  │                                                                                   │ │
+│  │  📝 Question Marks                                                               │ │
+│  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                           │ │
+│  │  │ A1 │ │ A2 │ │ A3 │ │ A4 │ │ A5 │ │ A6 │ │ A7 │                           │ │
+│  │  │ -  │ │ -  │ │ -  │ │ -  │ │ -  │ │ -  │ │ -  │                           │ │
+│  │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                           │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 open file 3                                                                   │ │
+│  │  🔊 Opened student3.txt. Priya Nair. 17 questions found.                        │ │
+
+│  PROCESS 4: NAVIGATE TO QUESTION                                                     │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "question A1"                                                                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "go_to_question", value="A1"                         │ │
+│  │  2. Action Engine: Finds question A1 in parsed_questions                       │ │
+│  │  3. session["current_question"] = index of A1                                  │ │
+│  │  4. Speaks: "Section A. Question A1. What is a Stack?"                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  GET /api/evaluation/status/MCA2026003                                          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "register_number": "MCA2026003",                                              │ │
+│  │    "student_name": "Priya Nair",                                                 │ │
+│  │    "current_question": 1,                                                        │ │
+│  │    "current_question_no": "A1",                                                  │ │
+│  │    "total_marks": 0,                                                             │ │
+│  │    "total_questions": 17,                                                        │ │
+│  │    "answered_questions": 0,                                                      │ │
+│  │    "percentage_complete": 0                                                      │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  📖 Current Question                                                            │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  Section A. Question A1. What is a Stack?                               │   │ │
+│  │  │  Current marks: 0                                                        │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  📝 Question Marks (A1 Highlighted)                                              │ │
+│  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                           │ │
+│  │  │▓A1▓│ │ A2 │ │ A3 │ │ A4 │ │ A5 │ │ A6 │ │ A7 │                           │ │
+│  │  │ -  │ │ -  │ │ -  │ │ -  │ │ -  │ │ -  │ │ -  │      question marks should be updatedacc to questions in the files the ui evaluation criteria acc to the ui
+│  │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                           │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 question A1                                                                   │ │
+│  │  🔊 Section A. Question A1. What is a Stack?                                    │ │
+
+┌
+│  PROCESS 5: GIVE MARKS (WITH CONFIRMATION)                                          │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "give 3 marks"                                                                 │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "give_marks", value=3                                │ │
+│  │  2. Action Engine: Validates max marks for A1 = 3 ✅                           │ │
+│  │  3. Validates Best of N limit not exceeded ✅                                   │ │
+│  │  4. session["pending_action"] = "give_marks"                                   │ │
+│  │  5. session["pending_value"] = 3                                               │ │
+│  │  6. Speaks: "You want to give 3 marks. Say yes or no."                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 give 3 marks                                                                  │ │
+│  │  🔊 You want to give 3 marks. Say yes or no.                                    │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "yes"  , if no the process is cancelled code in the action_engine file                                                                        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "yes"                                                │ │
+│  │  2. Action Engine: pending_action = "give_marks", pending_value = 3            │ │
+│  │  3. session["question_marks"]["A1"] = 3                                        │ │
+│  │  4. save_marks_to_db("MCA2026003", "A1", "A", 3)                              │ │
+│  │  5. save_session_to_db("MCA2026003", 1, 3)                                    │ │
+│  │  6. calculate_best_marks() → Total: 3/60                                      │ │
+│  │  7. Speaks: "Marks updated to 3. Total: 3 out of 60."                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  POST /api/evaluation/marks                                                     │ │
+│  │  Body: {"register_number": "MCA2026003", "question_no": "A1", "marks": 3}      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {"register_number": "MCA2026003", "question_no": "A1", "section": "A", "marks": 3} │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  📝 Question Marks                                                               │ │
+│  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                           │ │
+│  │  │ A1 │ │ A2 │ │ A3 │ │ A4 │ │ A5 │ │ A6 │ │ A7 │                           │ │
+│  │  │ 3  │ │ -  │ │ -  │ │ -  │ │ -  │ │ -  │ │ -  │                           │ │
+│  │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                           │ │
+│  │                                                                                   │ │
+│  │  📊 Progress: 3/60 (5%)                                                          │ │
+│  │  ██████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  5%              │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 yes                                                                           │ │
+│  │  🔊 Marks updated to 3. Total: 3 out of 60.                                    │ │
+│
+
+│  PROCESS 6: CHECK ANSWER                                                             │
+
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "check answer"      is for compare the answer                                                           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "check_answer"                                       │ │
+│  │  2. Action Engine: Gets current question = A1                                  │ │
+│  │  3. Gets student answer from session                                            │ │
+│  │  4. Gets expected answer from answer_key                                        │ │
+│  │  5. answer_key_engine.compare_answer()                                          │ │
+│  │     → Fuzzy Score: 85%, Keyword Score: 80%, Combined: 85%                      │ │
+│  │  6. Generates suggestion: "Excellent. Full marks recommended."                 │ │
+│  │  7. Speaks: "Similarity 85%. Excellent. Full marks recommended."               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  POST /api/answerkey/check                                                      │ │
+│  │  Body: {"register_number": "MCA2026003", "question_no": "A1"}                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "question_no": "A1",                                                          │ │
+│  │    "student_answer": "A stack is a linear data structure...",                   │ │
+│  │    "expected_answer": "A stack is a linear data structure...",                  │ │
+│  │    "similarity": 85.0,                                                           │ │
+│  │    "fuzzy_score": 87.0,                                                          │ │
+│  │    "keyword_score": 80.0,                                                        │ │
+│  │    "matched_keywords": ["stack", "linear", "LIFO"],                             │ │
+│  │    "missing_keywords": ["push", "pop"],                                         │ │
+│  │    "suggestion": "Excellent. Full marks recommended.",                          │ │
+│  │    "suggested_marks": 3,                                                         │ │
+│  │    "max_marks": 3                                                               │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  📝 Check Answer: A1                                                           │ │
+│  │  ┌─────────────────────────────────┬─────────────────────────────────────────┐
+│  │  │ 📖 Expected Answer              │ 📝 Student Answer                       │ │ │
+│  │  │ "A stack is a linear            │ "A stack is a linear                   │ │ │
+│  │  │ data structure that follows     │ data structure that works on           │ │ │
+│  │  │ LIFO (Last In First Out)        │ the LIFO principle..."                │ │ │
+│  │  │ principle..."                  │                                         │ │ │
+│  │  ├─────────────────────────────────┼─────────────────────────────────────────┤
+│  │  │ ✅ Similarity: 85%              │ 💡 Excellent. Full marks recommended.  │ │ │
+│  │  │ 🔑 Keywords: stack, LIFO, push  │                                         │ │ │
+│  │  └─────────────────────────────────┴─────────────────────────────────────────┘
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 check answer                                                                  │ │
+│  │  🔊 Similarity 85%. Excellent. Full marks recommended.                          │ │
+
+│  PROCESS 7: SUMMARY                                                                  │                                                                                    │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "summary"       coded in the action engine file                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "summary"                                            │ │
+│  │  2. Action Engine: Gets all question_marks from session                         │ │
+│  │  3. Groups by section (A, B, C)                                                 │ │
+│  │  4. Calculates totals per section                                               │ │
+│  │  5. Speaks: "Student Priya Nair. Section A: A1:3, A2:0... Total: 3/60."        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  GET /api/evaluation/MCA2026003                                                 │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "register_number": "MCA2026003",                                              │ │
+│  │    "student_name": "Priya Nair",                                                 │ │
+│  │    "questions": [                                                                │ │
+│  │      {"question_no": "A1", "section": "A", "question": "What is a Stack?",      │ │
+│  │       "marks": 3, "max_marks": 3},                                              │ │
+│  │      {"question_no": "A2", "section": "A", "question": "What is a Queue?",      │ │
+│  │       "marks": 0, "max_marks": 3},                                              │ │
+│  │      ...                                                                         │ │
+│  │    ],                                                                             │ │
+│  │    "total_marks": 3,                                                              │ │
+│  │    "max_marks": 60,                                                              │ │
+│  │    "section_breakdown": {"A": 3, "B": 0, "C": 0}                               │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  📝 Question Marks (All Filled)                                                 │ │
+│  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                           │ │
+│  │  │ A1 │ │ A2 │ │ A3 │ │ A4 │ │ A5 │ │ A6 │ │ A7 │                           │ │
+│  │  │ 3  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │                           │ │
+│  │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                           │ │
+│  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                           │ │
+│  │  │ B1 │ │ B2 │ │ B3 │ │ B4 │ │ B5 │ │ B6 │ │ B7 │                           │ │
+│  │  │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │                           │ │
+│  │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                           │ │
+│  │  ┌────┐ ┌────┐ ┌────┐                                                       │ │
+│  │  │ C1 │ │ C2 │ │ C3 │                                                       │ │
+│  │  │ 0  │ │ 0  │ │ 0  │                                                       │ │
+│  │  └────┘ └────┘ └────┘                                                       │ │
+│  │                                                                                   │ │
+│  │  📊 Section Summary:                                                             │ │
+│  │  Section A: 3/15   Section B: 0/25   Section C: 0/20   Total: 3/60             │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 summary                                                                       │ │
+│  │  🔊 Student Priya Nair. Section A: A1:3, A2:0... Total: 3/60.                  │ │
+
+│  PROCESS 8: FINISH EVALUATION                                                        │
+
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "finish evaluation"                                                            │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "finish_evaluation"                                  │ │
+│  │  2. Action Engine: Calls result_engine.finalize_evaluation()                   │ │
+│  │  3. calculate_best_marks(question_marks)                                       │ │
+│  │     ┌─────────────────────────────────────────────────────────────────────┐   │ │
+│  │     │  Section A: Best 5 of 7                                              │   │ │
+│  │     │  Marks: [3, 0, 0, 0, 0, 0, 0] → Best 5: [3, 0, 0, 0, 0] = 3/15    │   │ │
+│  │     │  Section B: Best 5 of 7                                              │   │ │
+│  │     │  Marks: [0, 0, 0, 0, 0, 0, 0] → Best 5: [0, 0, 0, 0, 0] = 0/25    │   │ │
+│  │     │  Section C: Best 2 of 3                                              │   │ │
+│  │     │  Marks: [0, 0, 0] → Best 2: [0, 0] = 0/20                          │   │ │
+│  │     │  Total: 3/60 = 5% → Grade: F (Fail)                                 │   │ │
+│  │     └─────────────────────────────────────────────────────────────────────┘   │ │
+│  │  4. save_final_result_to_db("MCA2026003", result)                            │ │
+│  │  5. session["evaluation_finished"] = True                                    │ │
+│  │  6. Speaks: "Evaluation completed. Total: 3 out of 60. Percentage: 5%. Grade: F. Fail." │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  POST /api/result/calculate/MCA2026003                                          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "register_number": "MCA2026003",                                              │ │
+│  │    "student_name": "Priya Nair",                                                 │ │
+│  │    "subject": "DATA STRUCTURES",                                                 │ │
+│  │    "total_marks": 3,                                                             │ │
+│  │    "max_marks": 60,                                                              │ │
+│  │    "percentage": 5.0,                                                            │ │
+│  │    "grade": "F",                                                                 │ │
+│  │    "grade_description": "Fail",                                                  │ │
+│  │    "section_a_total": 3,                                                         │ │
+│  │    "section_a_max": 15,                                                          │ │
+│  │    "section_b_total": 0,                                                         │ │
+│  │    "section_b_max": 25,                                                          │ │
+│  │    "section_c_total": 0,                                                         │ │
+│  │    "section_c_max": 20,                                                          │ │
+│  │    "evaluated_at": "2026-07-11T18:39:13.616167"                                 │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  🏆 Final Result                                                                 │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  Total: 3/60        Percentage: 5.0%         Grade: F                   │   │ │
+│  │  │  ─────────────────────────────────────────────────────────────────────   │   │ │
+│  │  │  Section A: 3/15    Section B: 0/25    Section C: 0/20                │   │ │
+│  │  │  ─────────────────────────────────────────────────────────────────────   │   │ │
+│  │  │  Grade Description: Fail                                                │   │ │
+│  │  │  Status: Evaluation Completed                                           │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 finish evaluation                                                             │ │
+│  │  🔊 Evaluation completed. Total: 3 out of 60. Percentage: 5%. Grade: F. Fail.   │ │
+
+ PROCESS 9: REVALUATE                                                                │
+
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "revaluate A1"                                                                 │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "revaluate", value="A1"                              │ │
+│  │  2. Action Engine: Finds question A1                                            │ │
+│  │  3. Gets current marks: 3                                                        │ │
+│  │  4. Gets evidence from last_answer_check                                       │ │
+│  │  5. session["pending_revaluation"] = {"question_no": "A1", "old_marks": 3}     │ │
+│  │  6. Speaks: "Revaluating A1. Current marks: 3. Do you want to change?"          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 revaluate A1                                                                  │ │
+│  │  🔊 Revaluating A1. Current marks: 3. Do you want to change?                    │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "yes"                                                                           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "yes"                                                │ │
+│  │  2. Action Engine: pending_revaluation confirmed                                │ │
+│  │  3. Speaks: "How many marks to give?"                                           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "2"                                                                             │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects number "2"                                           │ │
+│  │  2. Action Engine: Validates new marks = 2 (≤ max 3)                           │ │
+│  │  3. Speaks: "You want to give 2 marks. Say yes or no."                          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "yes"                                                                           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Action Engine: Confirms revaluation                                         │ │
+│  │  2. session["question_marks"]["A1"] = 2                                        │ │
+│  │  3. save_marks_to_db("MCA2026003", "A1", "A", 2)                              │ │
+│  │  4. save_revaluation_audit_to_db("MCA2026003", "A1", 3, 2, "Rechecked")        │ │
+│  │  5. Speaks: "Marks updated from 3 to 2. Total: 2/60."                          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  POST /api/revaluation/update                                                   │ │
+│  │  Body: {"register_number": "MCA2026003", "question_no": "A1", "new_marks": 2,  │ │
+│  │         "reason": "Rechecked answer"}                                           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "register_number": "MCA2026003",                                              │ │
+│  │    "question_no": "A1",                                                          │ │
+│  │    "old_marks": 3,                                                               │ │
+│  │    "new_marks": 2,                                                               │ │
+│  │    "reason": "Rechecked answer",                                                 │ │
+│  │    "timestamp": "2026-07-11T18:40:00"                                            │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  📝 Question Marks (Updated)                                                    │ │
+│  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                           │ │
+│  │  │ A1 │ │ A2 │ │ A3 │ │ A4 │ │ A5 │ │ A6 │ │ A7 │                           │ │
+│  │  │ 2  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │ │ 0  │                           │ │
+│  │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                           │ │
+│  │                                                                                   │ │
+│  │  📜 Revaluation History                                                          │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  A1: 3 → 2 (2026-07-11) Reason: Rechecked answer                        │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 yes                                                                           │ │
+│  │  🔊 Marks updated from 3 to 2. Total: 2/60.                                     │ │
+
+│  PROCESS 10: SHOW HISTORY                                                            │
+
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "show history"                                                                 │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "show_history"                                       │ │
+│  │  2. Action Engine: get_revaluation_history("MCA2026003")                       │ │
+│  │  3. Finds: A1: 3→2 on 2026-07-11                                              │ │
+│  │  4. Speaks: "A1: Changed from 3 to 2 on 2026-07-11. Reason: Rechecked answer." │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📡 API CALL (Frontend):                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  GET /api/revaluation/history/MCA2026003                                        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  📤 API RESPONSE:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  {                                                                               │ │
+│  │    "register_number": "MCA2026003",                                              │ │
+│  │    "history": [                                                                  │ │
+│  │      {                                                                           │ │
+│  │        "question_no": "A1",                                                      │ │
+│  │        "old_marks": 3,                                                           │ │
+│  │        "new_marks": 2,                                                           │ │
+│  │        "reason": "Rechecked answer",                                             │ │
+│  │        "timestamp": "2026-07-11T18:40:00"                                       │ │
+│  │      }                                                                           │ │
+│  │    ],                                                                            │ │
+│  │    "total_changes": 1                                                            │ │
+│  │  }                                                                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  📜 Revaluation History                                                         │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  Question  │ Old Marks │ New Marks │ Reason         │ Timestamp         │   │ │
+│  │  ├────────────┼───────────┼───────────┼────────────────┼───────────────────┤   │ │
+│  │  │ A1         │ 3         │ 2         │ Rechecked      │ 2026-07-11 18:40 │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 show history                                                                  │ │
+│  │  🔊 A1: Changed from 3 to 2 on 2026-07-11. Reason: Rechecked answer.            │ │
+
+│  PROCESS 11: STOP SYSTEM                                                             │
+
+│  👤 TEACHER SAYS:                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  "stop"                                                                          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🎯 BACKEND:                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "stop"                                               │ │
+│  │  2. Action Engine: session["running"] = False                                  │ │
+│  │  3. Speaks: "Stopping voice assistant"                                          │ │
+│  │  4. Closes microphone                                                           │ │
+│  │  5. Exits loop                                                                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│       │                                                                              │
+│       ▼                                                                              │
+│  🖥️ FRONTEND UI UPDATE:                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  🎤 Voice Log:                                                                    │ │
+│  │  👤 stop                                                                          │ │
+│  │  🔊 Stopping voice assistant                                                     │ │
+│  │                                                                                   │ │
+│  │  [Disconnected] Status: Offline                                                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  TERMINAL:                                                                           │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  $ Process terminated. Goodbye!                                                 │ │
+
+📋 ALL 28+ VOICE COMMANDS WITH PROCESSES
+1️⃣ NAVIGATION COMMANDS
+Command: "next"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: next                                                                      │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "next"                                                            │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "next"                                              │ │
+│  │  2. Action Engine: current_question += 1                                       │ │
+│  │  3. Loads next question from parsed_questions                                  │ │
+│  │  4. Gets marks for this question                                               │ │
+│  │  5. Speaks: "Section A. Question A2. What is a Queue? Current marks 0"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Highlights next question (A2) in grid                                       │ │
+│  │  • Updates current question display                                            │ │
+│  │  • Voice log: 👤 "next" → 🔊 "Section A. Question A2. What is a Queue?"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "previous"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: previous                                                                  │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "previous"                                                        │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "previous"                                          │ │
+│  │  2. Action Engine: current_question -= 1                                       │ │
+│  │  3. Loads previous question from parsed_questions                              │ │
+│  │  4. Gets marks for this question                                               │ │
+│  │  5. Speaks: "Section A. Question A1. What is a Stack? Current marks 0"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Highlights previous question (A1) in grid                                   │ │
+│  │  • Updates current question display                                            │ │
+│  │  • Voice log: 👤 "previous" → 🔊 "Section A. Question A1. What is a Stack?"    │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "repeat"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: repeat                                                                    │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "repeat"                                                          │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "repeat"                                            │ │
+│  │  2. Action Engine: Gets session["last_spoken"]                                 │ │
+│  │  3. Speaks the last spoken content again                                       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Voice log: 👤 "repeat" → 🔊 [Repeats last spoken content]                    │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "question [A1/B1/C1]"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: question [A1/B1/C1]                                                       │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "question A1"                                                     │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "go_to_question", value="A1"                        │ │
+│  │  2. Action Engine: Finds question A1 in parsed_questions                       │ │
+│  │  3. session["current_question"] = index of A1                                  │ │
+│  │  4. Gets marks for this question                                               │ │
+│  │  5. Speaks: "Section A. Question A1. What is a Stack? Current marks 3"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Highlights A1 in question grid                                              │ │
+│  │  • Updates current question display                                            │ │
+│  │  • Voice log: 👤 "question A1" → 🔊 "Section A. Question A1. What is a Stack?" │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+2️⃣ READING COMMANDS
+Command: "read answer"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: read answer                                                               │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "read answer"                                                     │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "read_answer"                                       │ │
+│  │  2. Action Engine: Gets current question from parsed_questions                 │ │
+│  │  3. Extracts student_answer for this question                                  │ │
+│  │  4. Speaks: "Answer for question A1. Stack is a linear data structure..."      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Displays student answer in Check Answer section                             │ │
+│  │  • Voice log: 👤 "read answer" → 🔊 "Answer for question A1. Stack is..."      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "check answer"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: check answer                                                              │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "check answer"                                                    │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "check_answer"                                      │ │
+│  │  2. Action Engine: Gets current question = A1                                  │ │
+│  │  3. Gets student_answer from parsed_questions                                  │ │
+│  │  4. Gets expected_answer from answer_key                                       │ │
+│  │  5. compare_answer() → Similarity: 85%                                        │ │
+│  │  6. Speaks: "Similarity 85%. Excellent. Full marks recommended."              │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows Expected Answer vs Student Answer                                     │ │
+│  │  • Shows Similarity: 85%                                                       │ │
+│  │  • Shows Suggestion: "Excellent. Full marks recommended."                      │ │
+│  │  • Voice log: 👤 "check answer" → 🔊 "Similarity 85%. Excellent."              │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "load answer key"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: load answer key                                                           │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "load answer key"                                                 │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "load_answer_key"                                   │ │
+│  │  2. Action Engine: Gets subject from session                                   │ │
+│  │  3. load_answer_key_by_subject(subject)                                        │ │
+│  │  4. Stores answer_key in session                                               │ │
+│  │  5. Speaks: "Answer key loaded for DATA STRUCTURES. 17 questions found."       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows "Answer Key Loaded" status                                            │ │
+│  │  • Voice log: 👤 "load answer key" → 🔊 "Answer key loaded. 17 questions."     │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "attended questions"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: attended questions                                                         │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "attended questions"                                              │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "attended_questions"                                │ │
+│  │  2. Action Engine: get_attended_from_answers()                                 │ │
+│  │  3. Identifies attended vs unattended questions                                │ │
+│  │  4. Speaks: "Attended 3 out of 17 questions. Section A: A1, A2. Section B: B1" │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Highlights attended questions in green                                      │ │
+│  │  • Shows unattended questions in red                                          │ │
+│  │  • Voice log: 👤 "attended questions" → 🔊 "Attended 3 out of 17 questions."   │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+3️⃣ MARKS COMMANDS
+Command: "give [N] marks"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: give [N] marks                                                            │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "give 3 marks"                                                    │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "give_marks", value=3                               │ │
+│  │  2. Action Engine: Validates max marks for A1 = 3 ✅                           │ │
+│  │  3. Validates Best of N limit not exceeded ✅                                   │ │
+│  │  4. session["pending_action"] = "give_marks"                                   │ │
+│  │  5. session["pending_value"] = 3                                               │ │
+│  │  6. Speaks: "You want to give 3 marks. Say yes or no."                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS: "yes"                                                             │
+│                                                                                       │
+│  🎯 BACKEND PROCESS (Cont):                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  7. Intent Engine: Detects "yes"                                               │ │
+│  │  8. Action Engine: session["question_marks"]["A1"] = 3                        │ │
+│  │  9. save_marks_to_db("MCA2026003", "A1", "A", 3)                              │ │
+│  │  10. save_session_to_db("MCA2026003", 1, 3)                                  │ │
+│  │  11. calculate_best_marks() → Total: 3/60                                    │ │
+│  │  12. Speaks: "Marks updated to 3. Total: 3 out of 60."                       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Updates A1 marks to 3 in grid                                               │ │
+│  │  • Updates progress bar: 3/60 (5%)                                             │ │
+│  │  • Voice log: 👤 "give 3 marks" → "yes" → 🔊 "Marks updated to 3."            │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "add [N] marks"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: add [N] marks                                                             │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "add 2 marks"                                                     │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "add_marks", value=2                                │ │
+│  │  2. Action Engine: Current marks for A1 = 3                                   │ │
+│  │  3. Future marks = 3 + 2 = 5                                                   │ │
+│  │  4. Validates: 5 > max 3 → ❌ Exceeds limit                                    │ │
+│  │  5. Speaks: "Question A1 currently has 3 out of 3 marks. Cannot add more."     │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows error message in voice log                                            │ │
+│  │  • Voice log: 👤 "add 2 marks" → 🔊 "Cannot add more. Already at max."        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "reduce [N] marks"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: reduce [N] marks                                                          │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "reduce 1 marks"                                                  │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "reduce_marks", value=1                             │ │
+│  │  2. Action Engine: Current marks for A1 = 3                                   │ │
+│  │  3. Future marks = 3 - 1 = 2                                                   │ │
+│  │  4. Validates: 2 ≥ 0 ✅                                                        │ │
+│  │  5. session["pending_action"] = "reduce_marks"                                 │ │
+│  │  6. session["pending_value"] = 1                                               │ │
+│  │  7. Speaks: "You want to reduce 1 mark. Say yes or no."                        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS: "yes"                                                             │
+│                                                                                       │
+│  🎯 BACKEND PROCESS (Cont):                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  8. session["question_marks"]["A1"] = 2                                        │ │
+│  │  9. save_marks_to_db("MCA2026003", "A1", "A", 2)                              │ │
+│  │  10. Speaks: "Marks reduced to 2. Total: 2/60."                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Updates A1 marks to 2 in grid                                               │ │
+│  │  • Updates progress bar: 2/60 (3.3%)                                           │ │
+│  │  • Voice log: 👤 "reduce 1 marks" → "yes" → 🔊 "Marks reduced to 2."          │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "show marks"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: show marks                                                                │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "show marks"                                                      │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "show_marks"                                        │ │
+│  │  2. Action Engine: Gets current question marks                                 │ │
+│  │  3. Speaks: "Current marks are 3"                                              │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Highlights current question in grid                                         │ │
+│  │  • Voice log: 👤 "show marks" → 🔊 "Current marks are 3"                      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "show total marks"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: show total marks                                                          │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "show total marks"                                                │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "show_total_marks"                                  │ │
+│  │  2. Action Engine: Gets session["total_marks"] and session["maximum_marks"]    │ │
+│  │  3. Speaks: "Total marks are 3 out of 60"                                     │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Updates total marks display                                                 │ │
+│  │  • Updates progress bar                                                        │ │
+│  │  • Voice log: 👤 "show total marks" → 🔊 "Total marks are 3 out of 60"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+4️⃣ EVALUATION COMMANDS
+Command: "where am i"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: where am i                                                                │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "where am i"                                                      │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "where_am_i"                                        │ │
+│  │  2. Action Engine: Gets current question from session                          │ │
+│  │  3. Speaks: "You are in section A. Question A1. Current marks are 3"           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Highlights current question                                                 │ │
+│  │  • Voice log: 👤 "where am i" → 🔊 "You are in section A. Question A1."        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "status"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: status                                                                     │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "status"                                                          │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "evaluation_status"                                 │ │
+│  │  2. Action Engine: Counts answered questions                                   │ │
+│  │  3. Calculates percentage                                                       │ │
+│  │  4. Speaks: "Completed 1 out of 17 questions. Progress is 5.88 percent"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Updates progress bar                                                        │ │
+│  │  • Voice log: 👤 "status" → 🔊 "Completed 1 out of 17. Progress is 5.88%"      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "summary"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: summary                                                                   │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "summary"                                                         │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "summary"                                           │ │
+│  │  2. Action Engine: Groups marks by section (A, B, C)                          │ │
+│  │  3. Calculates Best of N totals                                                │ │
+│  │  4. Speaks: "Student Priya Nair. Section A: A1:3, A2:0... Total: 3/60."       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Displays all marks in grid                                                  │ │
+│  │  • Shows section totals                                                        │ │
+│  │  • Shows overall total                                                         │ │
+│  │  • Voice log: 👤 "summary" → 🔊 "Student Priya Nair. Section A: 3/15..."      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+5️⃣ FILE COMMANDS
+Command: "scan files"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: scan files                                                                │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "scan files"                                                      │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "scan_files"                                        │ │
+│  │  2. Action Engine: file_discovery.scan_files()                                 │ │
+│  │  3. Scans: data/answer_sheets/                                                 │ │
+│  │  4. Finds 7 files                                                               │ │
+│  │  5. session["available_files"] = {1: "student1.docx", ...}                    │ │
+│  │  6. Speaks: "7 files found. File 1. student1.docx..."                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Displays file list                                                          │ │
+│  │  • Shows file names, sizes, extensions                                         │ │
+│  │  • Voice log: 👤 "scan files" → 🔊 "7 files found. File 1. student1.docx..."  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "open file [N]"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: open file [N]                                                             │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "open file 3"                                                     │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "open_file", value=3                                 │ │
+│  │  2. Action Engine: file = session["available_files"][3] = "student3.txt"       │ │
+│  │  3. document_reader.read_document("student3.txt")                              │ │
+│  │  4. student_parser.extract_student_details(text)                               │ │
+│  │     → Name: Priya Nair, Register: MCA2026003, Subject: DATA STRUCTURES         │ │
+│  │  5. question_parser.parse_questions(text) → 17 questions                       │ │
+│  │  6. answer_key_engine.load_answer_key_by_subject("DATA STRUCTURES")            │ │
+│  │  7. Speaks: "Opened student3.txt. Priya Nair. 17 questions found."             │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows student details                                                       │ │
+│  │  • Shows question grid (17 questions)                                          │ │
+│  │  • Voice log: 👤 "open file 3" → 🔊 "Opened student3.txt. Priya Nair."        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "read file"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: read file                                                                 │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "read file"                                                       │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "read_file"                                         │ │
+│  │  2. Action Engine: Gets current_file from session                              │ │
+│  │  3. Reads document again                                                       │ │
+│  │  4. Extracts student details again                                             │ │
+│  │  5. Parses questions again                                                     │ │
+│  │  6. Speaks: "Opened answer sheet of Priya Nair. Section A. Question A1..."    │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Refreshes student details                                                   │ │
+│  │  • Refreshes question grid                                                     │ │
+│  │  • Voice log: 👤 "read file" → 🔊 "Opened answer sheet of Priya Nair."        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "close file"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: close file                                                                │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "close file"                                                      │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "close_file"                                        │ │
+│  │  2. Action Engine: Clears all session data                                     │ │
+│  │     - current_file = None                                                      │ │
+│  │     - parsed_questions = []                                                    │ │
+│  │     - question_marks = {}                                                      │ │
+│  │  3. Speaks: "File closed successfully"                                         │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Clears all displays                                                         │ │
+│  │  • Shows "No file loaded"                                                      │ │
+│  │  • Voice log: 👤 "close file" → 🔊 "File closed successfully"                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+6️⃣ RESULT COMMANDS
+Command: "finish evaluation"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: finish evaluation                                                          │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "finish evaluation"                                               │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "finish_evaluation"                                 │ │
+│  │  2. Action Engine: Checks if marks exist                                       │ │
+│  │  3. result_engine.finalize_evaluation()                                       │ │
+│  │  4. calculate_best_marks(question_marks)                                      │ │
+│  │     ┌─────────────────────────────────────────────────────────────────────┐   │ │
+│  │     │  Section A: Best 5 of 7 = 3/15                                      │   │ │
+│  │     │  Section B: Best 5 of 7 = 0/25                                      │   │ │
+│  │     │  Section C: Best 2 of 3 = 0/20                                      │   │ │
+│  │     │  Total: 3/60 = 5% → Grade: F (Fail)                                │   │ │
+│  │     └─────────────────────────────────────────────────────────────────────┘   │ │
+│  │  5. save_final_result_to_db("MCA2026003", result)                           │ │
+│  │  6. Speaks: "Evaluation completed. Total: 3/60. Percentage: 5%. Grade: F."   │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows Final Result card                                                     │ │
+│  │  • Displays: Total, Percentage, Grade                                         │ │
+│  │  • Shows section breakdown                                                    │ │
+│  │  • Voice log: 👤 "finish evaluation" → 🔊 "Evaluation completed. Grade: F."   │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "show result"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: show result                                                               │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "show result"                                                     │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "show_result"                                       │ │
+│  │  2. Action Engine: Gets session["final_result"]                                │ │
+│  │  3. Speaks: "Evaluation completed. Total: 3/60. Percentage: 5%. Grade: F."    │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Displays Final Result card                                                  │ │
+│  │  • Voice log: 👤 "show result" → 🔊 "Total: 3/60. Percentage: 5%. Grade: F."  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+7️⃣ REVALUATION COMMANDS
+Command: "revaluate [question]"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: revaluate [question]                                                      │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "revaluate A1"                                                    │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "revaluate", value="A1"                             │ │
+│  │  2. Action Engine: Finds question A1                                           │ │
+│  │  3. Gets current marks: 3                                                      │ │
+│  │  4. Gets evidence from last_answer_check                                       │ │
+│  │  5. session["pending_revaluation"] = {"question_no": "A1", "old_marks": 3}    │ │
+│  │  6. Speaks: "Revaluating A1. Current marks: 3. Do you want to change?"        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS: "yes"                                                             │
+│                                                                                       │
+│  🎯 BACKEND PROCESS (Cont):                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  7. Intent Engine: Detects "yes"                                               │ │
+│  │  8. Action Engine: Speaks: "How many marks to give?"                           │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS: "2"                                                               │
+│                                                                                       │
+│  🎯 BACKEND PROCESS (Cont):                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  9. Intent Engine: Detects number "2"                                          │ │
+│  │  10. Action Engine: Validates new marks = 2 ≤ max 3 ✅                        │ │
+│  │  11. Speaks: "You want to give 2 marks. Say yes or no."                       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  👤 TEACHER SAYS: "yes"                                                             │
+│                                                                                       │
+│  🎯 BACKEND PROCESS (Cont):                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  12. session["question_marks"]["A1"] = 2                                       │ │
+│  │  13. save_marks_to_db("MCA2026003", "A1", "A", 2)                             │ │
+│  │  14. save_revaluation_audit_to_db("MCA2026003", "A1", 3, 2, "Rechecked")      │ │
+│  │  15. Speaks: "Marks updated from 3 to 2. Total: 2/60."                        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Updates A1 marks to 2 in grid                                               │ │
+│  │  • Shows revaluation history entry                                             │ │
+│  │  • Voice log: 👤 "revaluate A1" → "yes" → "2" → "yes" →                       │ │
+│  │    🔊 "Marks updated from 3 to 2. Total: 2/60."                               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "show history"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: show history                                                              │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "show history"                                                    │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "show_history"                                      │ │
+│  │  2. Action Engine: get_revaluation_history("MCA2026003")                      │ │
+│  │  3. Finds: A1: 3→2 on 2026-07-11                                              │ │
+│  │  4. Speaks: "A1: Changed from 3 to 2 on 2026-07-11. Reason: Rechecked answer." │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows revaluation history table                                             │ │
+│  │  • Voice log: 👤 "show history" →                                              │ │
+│  │    🔊 "A1: Changed from 3 to 2 on 2026-07-11. Reason: Rechecked answer."      │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+8️⃣ SYSTEM COMMANDS
+Command: "help"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: help                                                                      │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "help"                                                            │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "help"                                              │ │
+│  │  2. Action Engine: Shows first category of commands                            │ │
+│  │  3. Speaks: "Help. Navigation commands: next, previous, repeat, question..."   │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Displays help categories                                                    │ │
+│  │  • Voice log: 👤 "help" → 🔊 "Help. Navigation commands: next, previous..."   │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "more commands"
+
+│  COMMAND: more commands                                                             │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "more commands"                                                   │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "more_commands"                                     │ │
+│  │  2. Action Engine: Shows next category of commands                             │ │
+│  │  3. Speaks: "Marks commands: give, add, reduce, marks, total..."               │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Displays next help category                                                 │ │
+│  │  • Voice log: 👤 "more commands" → 🔊 "Marks commands: give, add, reduce..."  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+Command: "yes"
+
+
+│  COMMAND: yes                                                                       │
+
+│                                                                                       │
+│  👤 TEACHER SAYS: "yes"                                                             │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "yes"                                               │ │
+│  │  2. Action Engine: Checks pending_action                                       │ │
+│  │  3. If give_marks: Saves marks to database                                     │ │
+│  │  4. If add_marks: Adds marks to database                                       │ │
+│  │  5. If reduce_marks: Reduces marks in database                                 │ │
+│  │  6. If revaluate: Updates marks + saves audit                                  │ │
+│  │  7. Speaks confirmation                                                       │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Updates marks in grid                                                       │ │
+│  │  • Updates progress bar                                                        │ │
+│  │  • Voice log: 👤 "yes" → 🔊 "Marks updated."                                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+
+Command: "no"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: no                                                                        │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "no"                                                              │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "no"                                                │ │
+│  │  2. Action Engine: Checks pending_action                                       │ │
+│  │  3. Cancels pending action                                                     │ │
+│  │  4. Speaks: "Operation cancelled."                                             │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Clears pending action status                                                │ │
+│  │  • Voice log: 👤 "no" → 🔊 "Operation cancelled."                              │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+
+Command: "stop"
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│  COMMAND: stop                                                                      │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  👤 TEACHER SAYS: "stop"                                                            │
+│                                                                                       │
+│  🎯 BACKEND PROCESS:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  1. Intent Engine: Detects "stop"                                              │ │
+│  │  2. Action Engine: session["running"] = False                                  │ │
+│  │  3. Closes microphone                                                           │ │
+│  │  4. Speaks: "Stopping voice assistant"                                         │ │
+│  │  5. Exits loop                                                                  │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+│  🖥️ FRONTEND UPDATE:                                                                │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  • Shows disconnected status                                                    │ │
+│  │  • Voice log: 👤 "stop" → 🔊 "Stopping voice assistant"                        │ │
+│  └─────────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                       │
+
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                    COMPLETE COMMAND REFERENCE                                        │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  CATEGORY      │ COMMAND               │ DESCRIPTION                                 │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  NAVIGATION    │ next                  │ Move to next question                       │
+│  NAVIGATION    │ previous              │ Move to previous question                   │
+│  NAVIGATION    │ repeat                │ Repeat last spoken content                  │
+│  NAVIGATION    │ question [A1/B1/C1]   │ Jump to specific question                   │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  READING       │ read answer           │ Read student's answer                      │
+│  READING       │ check answer          │ Compare with answer key                    │
+│  READING       │ load answer key       │ Load answer key by subject                 │
+│  READING       │ attended questions    │ Show attended vs unattended                │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  MARKS         │ give [N] marks        │ Assign N marks to current question         │
+│  MARKS         │ add [N] marks         │ Add N marks to current question            │
+│  MARKS         │ reduce [N] marks      │ Reduce N marks from current question       │
+│  MARKS         │ show marks            │ Show current question marks                │
+│  MARKS         │ show total marks      │ Show total marks                           │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  EVALUATION    │ where am i            │ Show current position                      │
+│  EVALUATION    │ status                │ Show evaluation progress                   │
+│  EVALUATION    │ summary               │ Read all marks section-wise                │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  FILES         │ scan files            │ Find all answer sheets                     │
+│  FILES         │ open file [N]         │ Open file by number                        │
+│  FILES         │ read file             │ Read the opened file                       │
+│  FILES         │ close file            │ Close current file                         │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  RESULTS       │ finish evaluation     │ Calculate final result                     │
+│  RESULTS       │ show result           │ Read final result                          │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  REVALUATION   │ revaluate [question]  │ Change marks for a question                │
+│  REVALUATION   │ show history          │ Show revaluation history                   │
+│────────────────┼───────────────────────┼─────────────────────────────────────────────│
+│  SYSTEM        │ help                  │ Show command categories                    │
+│  SYSTEM        │ more commands         │ Show next command category                 │
+│  SYSTEM        │ yes                   │ Confirm action                             │
+│  SYSTEM        │ no                    │ Cancel action                              │
+│  SYSTEM        │ stop                  │ Stop the system                            │
+│                                                                                    
+🎯 QUICK REFERENCE CARD
+text
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                    QUICK REFERENCE CARD                                              │
+├─────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
+│  │  BLIND EVALUATOR AI - VOICE COMMANDS                                            │ │
+│  ├─────────────────────────────────────────────────────────────────────────────────┤ │
+│  │                                                                                   │ │
+│  │  🗺️ NAVIGATION                                                                   │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "next"           → Move forward                                        │   │ │
+│  │  │  "previous"       → Move backward                                       │   │ │
+│  │  │  "repeat"         → Repeat last content                                 │   │ │
+│  │  │  "question A1"    → Go to specific question                             │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  📖 READING                                                                      │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "read answer"      → Read student answer                               │   │ │
+│  │  │  "check answer"     → Compare with answer key                           │   │ │
+│  │  │  "load answer key"  → Load answer key                                   │   │ │
+│  │  │  "attended questions" → Show attended list                              │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  📝 MARKS                                                                        │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "give 3 marks"     → Assign marks                                      │   │ │
+│  │  │  "add 2 marks"      → Add marks                                         │   │ │
+│  │  │  "reduce 1 marks"   → Reduce marks                                      │   │ │
+│  │  │  "show marks"       → Show current marks                                │   │ │
+│  │  │  "show total marks" → Show total marks                                  │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  📂 FILES                                                                        │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "scan files"       → Find answer sheets                                │   │ │
+│  │  │  "open file 3"      → Open file number 3                                │   │ │
+│  │  │  "read file"        → Read opened file                                  │   │ │
+│  │  │  "close file"       → Close file                                        │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  📊 RESULTS                                                                      │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "summary"          → Read all marks                                    │   │ │
+│  │  │  "finish evaluation" → Calculate final result                           │   │ │
+│  │  │  "show result"      → Read final result                                 │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  🔄 REVALUATION                                                                  │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "revaluate A1"     → Change marks for question                         │   │ │
+│  │  │  "show history"     → Show change history                               │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  │  ⚙️ SYSTEM                                                                       │ │
+│  │  ┌─────────────────────────────────────────────────────────────────────────┐   │ │
+│  │  │  "help"            → Show commands                                      │   │ │
+│  │  │  "more commands"   → Next help category                                 │   │ │
+│  │  │  "yes"             → Confirm                                            │   │ │
+│  │  │  "no"              → Cancel                                             │   │ │
+│  │  │  "stop"            → Stop system                                        │   │ │
+│  │  └─────────────────────────────────────────────────────────────────────────┘   │ │
+│  │                                                                                   │ │
+│  
+🚀 SUMMARY
+Category	Number of Commands
+Navigation	4
+Reading	4
+Marks	5
+Evaluation	3
+Files	4
+Results	2
+Revaluation	2
+System	5
+TOTAL	29 Commands
+Now you have the complete command reference with full processes! 🎯 and all coded data in the backend work according to it the ui should be on the frontend I have given all data so work acc to it the files are there aand don't change the backend because it is the base the core idea should not be gone use this as refernce do the work

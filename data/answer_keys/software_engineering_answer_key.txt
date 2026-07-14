@@ -1,0 +1,139 @@
+UNIVERSITY OF TECHNOLOGY
+SUBJECT: SOFTWARE ENGINEERING
+ANSWER KEY
+
+==================================================
+SECTION A
+Each question carries 3 marks
+Maximum marks: 15
+==================================================
+
+Question A1:
+Software Engineering is a systematic approach to developing, operating, and maintaining software. 
+It applies engineering principles to software creation. 
+Key phases: Requirements, Design, Implementation, Testing, Deployment, Maintenance. 
+Focus: quality, reliability, efficiency, maintainability. 
+Keywords: software engineering, systematic, engineering principles, development, maintenance, quality, reliability.
+
+Question A2:
+SDLC stands for Software Development Life Cycle. Phases: Requirements Gathering, Analysis, Design, Implementation, Testing, Deployment, Maintenance. 
+Each phase has specific deliverables. Models: Waterfall, Agile, Spiral, V-Model. 
+Keywords: SDLC, requirements, analysis, design, implementation, testing, deployment, maintenance, waterfall, agile, spiral.
+
+Question A3:
+Agile is an iterative software development approach. Values: Individuals and interactions, Working software, Customer collaboration, Responding to change. 
+Frameworks: Scrum, Kanban, XP. 
+Key practices: sprints, daily stand-ups, retrospectives, backlog management. 
+Keywords: agile, iterative, Scrum, Kanban, sprints, stand-ups, backlog, collaboration, flexibility, customer.
+
+Question A4:
+Waterfall is a sequential software development model. Phases: Requirements, Design, Implementation, Testing, Deployment, Maintenance. 
+Each phase must be completed before the next begins. 
+Advantages: simple, structured, clear milestones. 
+Disadvantages: rigid, difficult to change, late testing. 
+Used for projects with stable requirements. 
+Keywords: waterfall, sequential, phases, requirements, design, implementation, testing, rigid, structured, milestones.
+
+Question A5:
+Scrum is an agile framework for project management. 
+Roles: Product Owner, Scrum Master, Development Team. 
+Artifacts: Product Backlog, Sprint Backlog, Increment. 
+Events: Sprint Planning, Daily Stand-up, Sprint Review, Sprint Retrospective. 
+Focus: delivering working software in short iterations. 
+Keywords: Scrum, Product Owner, Scrum Master, backlog, sprint, daily stand-up, review, retrospective, agile, iterations.
+
+Question A6:
+DevOps combines software development (Dev) and IT operations (Ops). 
+Goals: shorten development lifecycle, frequent deployments, continuous integration, continuous delivery. 
+Practices: automation, monitoring, collaboration, infrastructure as code. 
+Benefits: faster delivery, improved reliability, better collaboration. 
+Keywords: DevOps, development, operations, CI/CD, continuous integration, continuous delivery, automation, monitoring, collaboration, reliability.
+
+Question A7:
+Requirement Engineering is the process of defining, documenting, and maintaining software requirements. 
+Steps: Elicitation, Analysis, Specification, Validation, Management. 
+Types: Functional requirements, Non-functional requirements. 
+Output: Software Requirements Specification (SRS). 
+Keywords: requirement engineering, elicitation, analysis, specification, validation, functional, non-functional, SRS, documentation, management.
+
+==================================================
+SECTION B
+Each question carries 5 marks
+Maximum marks: 25
+==================================================
+
+Question B1:
+Software testing verifies that software meets requirements and is bug-free. 
+Types: Unit Testing (individual components), Integration Testing (component interaction), System Testing (complete system), Acceptance Testing (user validation). 
+Other types: Regression, Performance, Security, Usability. 
+Levels: Unit, Integration, System, Acceptance. 
+Keywords: testing, unit testing, integration testing, system testing, acceptance testing, regression, performance, security, quality assurance.
+
+Question B2:
+UML (Unified Modeling Language) is used for software modeling. 
+Common diagrams: Class Diagram (structure), Sequence Diagram (interaction), Activity Diagram (process flow), Use Case Diagram (functionality), State Diagram (state changes), Component Diagram (components), Deployment Diagram (deployment). 
+Used in analysis, design, documentation. 
+Keywords: UML, class diagram, sequence diagram, activity diagram, use case, state, component, deployment, modeling, documentation.
+
+Question B3:
+Software maintenance is modifying software after delivery. 
+Types: Corrective (fix bugs), Adaptive (environment changes), Perfective (improve performance), Preventive (prevent future issues). 
+Maintenance costs 60-70% of total software costs. 
+Challenges: understanding existing code, documentation, regression issues. 
+Keywords: software maintenance, corrective, adaptive, perfective, preventive, bug fixing, performance, improvements, cost, challenges.
+
+Question B4:
+SQA (Software Quality Assurance) ensures software meets quality standards and follows processes. 
+Activities: Reviews (code reviews), Audits (process checks), Testing (verification), Process Improvement (continuous improvement). 
+Goals: defect prevention, quality measurement, process adherence. 
+Standards: ISO 9000, CMMI. 
+Keywords: SQA, quality assurance, reviews, audits, testing, process improvement, ISO 9000, CMMI, quality standards, defect prevention.
+
+Question B5:
+Software Project Management involves planning, organizing, and controlling software projects. 
+Key areas: Scope (what to deliver), Time (schedule), Cost (budget), Risk (uncertainty), Quality (standards), Communication (stakeholders), Resource (people). 
+Tools: Gantt charts, PERT, MS Project. 
+Goal: deliver on time, within budget, meeting requirements. 
+Keywords: project management, scope, time, cost, risk, quality, communication, resource, planning, control, Gantt chart, PERT.
+
+Question B6:
+Software metrics measure software quality and productivity. 
+Types: Product metrics (code complexity, size), Process metrics (effort, time), Project metrics (cost, schedule). 
+Examples: LOC (Lines of Code), Cyclomatic Complexity, Function Points, Defect Density, Code Coverage. 
+Used for estimation, quality assessment, process improvement. 
+Keywords: software metrics, LOC, cyclomatic complexity, function points, defect density, code coverage, product metrics, process metrics, quality, estimation.
+
+Question B7:
+Software reuse is the practice of using existing software components to build new applications. 
+Types: Component reuse (library), Framework reuse (architecture), Design reuse (patterns), Requirements reuse (specifications). 
+Benefits: reduced development time, lower cost, improved quality, consistency. 
+Challenges: compatibility, licensing, maintenance. 
+Keywords: software reuse, components, frameworks, design patterns, requirements, reduced time, lower cost, improved quality, consistency, challenges.
+
+==================================================
+SECTION C
+Each question carries 10 marks
+Maximum marks: 20
+==================================================
+
+Question C1:
+Software Development Life Cycle (SDLC) consists of: Requirements Gathering (collect user needs), Analysis (understand requirements), Design (create architecture), Implementation (write code), Testing (verify functionality), Deployment (release software), Maintenance (support and updates). 
+Each phase has specific deliverables and milestones. Models: Waterfall (sequential), Agile (iterative), Spiral (risk-driven), V-Model (testing-focused). Quality is ensured through reviews, testing, and continuous improvement. 
+Keywords: SDLC, requirements, analysis, design, implementation, testing, deployment, maintenance, waterfall, agile, spiral, V-model, quality, reviews, testing.
+
+Question C2:
+Agile vs Waterfall: Agile is iterative and flexible; Waterfall is sequential and rigid. 
+Agile handles changing requirements well; Waterfall requires stable requirements. 
+Agile delivers working software quickly in sprints; Waterfall delivers complete product at the end. 
+Agile promotes customer collaboration and team communication; Waterfall follows a fixed plan with documentation. Agile is adaptive; Waterfall is predictive. 
+Agile is suitable for projects with uncertain requirements; Waterfall is suitable for projects with well-defined requirements. 
+Keywords: agile vs waterfall, iterative, sequential, flexible, rigid, changing requirements, sprints, customer collaboration, documentation, adaptive, predictive, uncertain requirements, well-defined requirements.
+
+Question C3:
+Software Testing methodologies: Black-box testing (functional, no internal code knowledge), 
+White-box testing (internal structure, code coverage), 
+Grey-box testing (combination). Static testing (reviews, inspections, walkthroughs) without execution; 
+Dynamic testing (executing code). 
+Testing levels: Unit (component), Integration (interaction), System (full), Acceptance (user validation). 
+Testing types: Functional, Non-functional, Regression, Performance, Security, Usability. Testing ensures software quality, reliability, and user satisfaction. 
+Keywords: testing methodologies, black-box, white-box, grey-box, static testing, dynamic testing, unit testing, integration testing, system testing, acceptance testing, functional, non-functional, regression, performance, security, usability, quality, reliability.

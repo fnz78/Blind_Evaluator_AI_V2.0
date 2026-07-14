@@ -1,0 +1,78 @@
+import { useEffect } from 'react';
+import { useSession } from '../contexts/SessionContext';
+import { useVoice } from '../contexts/VoiceContext';
+
+export const useKeyboardShortcuts = () => {
+  const { nextQuestion, prevQuestion, checkAnswer, assignMarks, triggerAnnouncement } = useSession();
+  const { triggerVoiceCommand, setCurrentView } = useVoice();
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Ignore shortcuts if the user is typing inside text input fields
+      const activeEl = document.activeElement;
+      const isInput = activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement;
+      if (isInput) return;
+
+      const key = event.code;
+
+      switch (key) {
+        // Spacebar: Trigger Voice Assistant microphone
+        case 'Space':
+          event.preventDefault();
+          triggerVoiceCommand();
+          break;
+
+        // ArrowRight: Navigate to next question
+        case 'ArrowRight':
+          event.preventDefault();
+          nextQuestion();
+          break;
+
+        // ArrowLeft: Navigate to previous question
+        case 'ArrowLeft':
+          event.preventDefault();
+          prevQuestion();
+          break;
+
+        // C Key: Check similarity and suggest marks
+        case 'KeyC':
+          event.preventDefault();
+          checkAnswer();
+          setCurrentView('check_answer');
+          break;
+
+        // Digits 0-9: Quick marks assignment
+        case 'Digit0':
+        case 'Digit1':
+        case 'Digit2':
+        case 'Digit3':
+        case 'Digit4':
+        case 'Digit5':
+        case 'Digit6':
+        case 'Digit7':
+        case 'Digit8':
+        case 'Digit9':
+          event.preventDefault();
+          const marks = parseInt(event.key);
+          assignMarks(marks);
+          break;
+
+        // H Key: Speak Help commands announcement
+        case 'KeyH':
+          event.preventDefault();
+          triggerAnnouncement(
+            "Keyboard shortcuts list. Press Spacebar to record voice commands. Use Left and Right Arrow keys to change active questions. Press C key to check current answer. Press numbers 0 through 9 to assign marks."
+          );
+          break;
+
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [nextQuestion, prevQuestion, checkAnswer, assignMarks, triggerVoiceCommand, triggerAnnouncement, setCurrentView]);
+};

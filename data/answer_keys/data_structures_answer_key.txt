@@ -1,0 +1,169 @@
+UNIVERSITY OF TECHNOLOGY
+SUBJECT: DATA STRUCTURES
+ANSWER KEY
+
+==================================================
+SECTION A
+Each question carries 3 marks
+Maximum marks: 15
+==================================================
+
+Question A1:
+A stack is a linear data structure that follows the LIFO (Last In First Out) principle. 
+ The last element added is the first to be removed. 
+ Main operations: push (add to top), pop (remove from top), peek (view top element), isEmpty (check if empty).
+  Stacks are widely used in function calls, undo operations, recursion handling, and expression evaluation. 
+  Keywords: LIFO, push, pop, top, peek, isEmpty, recursion, function calls.
+
+Question A2:
+A queue is a linear data structure that follows the FIFO (First In First Out) principle. 
+The first element added is the first to be removed. 
+Main operations: enqueue (add at rear), dequeue (remove from front), front (view first element), rear (view last element), isEmpty (check if empty).
+ Queues are used in CPU scheduling, printer queues, and process management. 
+ Keywords: FIFO, enqueue, dequeue, front, rear, scheduling, queuing.
+
+Question A3:
+An array is a collection of similar data elements stored in contiguous memory locations.
+ Each element can be accessed directly using an index value.
+  Arrays provide fast access O(1) but have fixed size. 
+  Operations: traversal, insertion, deletion, searching. 
+  Used for storing multiple values efficiently. 
+  Keywords: array, contiguous memory, index, traversal, fixed size.
+
+Question A4:
+A linked list is a dynamic data structure where each node contains data and a reference (pointer) to the next node. 
+Types: Singly Linked List, Doubly Linked List, Circular Linked List. 
+Operations: traversal, insertion, deletion, searching. 
+Advantages: dynamic memory allocation, easy insertion/deletion. 
+Used in stacks, queues, and graphs. 
+Keywords: linked list, node, pointer, dynamic, head, tail, singly, doubly, circular.
+
+Question A5:
+Recursion is a programming technique where a function calls itself repeatedly until a base condition is reached. 
+It divides a complex problem into smaller subproblems. 
+Key concepts: base case, recursive case, stack memory, call stack. 
+Used in tree traversal, factorial, Fibonacci, and divide-and-conquer algorithms. 
+Keywords: recursion, base case, recursive call, stack, divide and conquer, factorial, tree traversal.
+
+Question A6:
+A tree is a hierarchical non-linear data structure consisting of nodes connected by edges. 
+The topmost node is the root. 
+Each node has zero or more child nodes. 
+Types: Binary Tree, Binary Search Tree, AVL Tree, B-Tree. 
+Uses: file systems, databases, XML/HTML parsing, compilers. 
+Keywords: tree, root, node, child, parent, leaf, hierarchical, binary, subtree, traversal.
+
+Question A7:
+Searching is the operation of finding a specific element in a collection of data. 
+Types: Linear Search (O(n)) and Binary Search (O(log n)). 
+Linear search checks each element sequentially. 
+Binary search works on sorted data by repeatedly dividing the search space. 
+Used in databases, arrays, and information retrieval. 
+Keywords: searching, linear search, binary search, sorted, unsorted, O(n), O(log n).
+
+==================================================
+SECTION B
+Each question carries 5 marks
+Maximum marks: 25
+==================================================
+
+Question B1:
+A stack is a linear data structure following LIFO principle. 
+Main operations: push (insert at top), 
+pop (remove from top), 
+peek (view top), 
+isEmpty (check empty), 
+isFull (check full).
+ Push and pop are O(1).
+  Applications: function call stack, expression evaluation (infix to postfix), undo/redo, browser back button, recursion. Complexity: O(1) for push/pop. Keywords: stack, LIFO, push, pop, peek, isEmpty, isFull, expression evaluation, recursion, O(1), function call.
+
+Question B2:
+A queue is a linear data structure following FIFO principle.
+ Main operations: enqueue (insert at rear), dequeue (remove from front), front (view front), rear (view rear), isEmpty (check empty).
+  Types: Simple Queue, Circular Queue, Priority Queue, Double-ended Queue.
+   Applications: CPU scheduling, printer spooling, BFS, buffer management. 
+   Complexity: O(1) for enqueue/dequeue. Keywords: queue, FIFO, enqueue, dequeue, front, rear, circular, priority, scheduling, O(1).
+
+Question B3:
+Stack uses LIFO (Last In First Out) where insertion and deletion happen at the same end (top). 
+Queue uses FIFO (First In First Out) where insertion happens at rear and deletion at front. 
+Stack operations: push/pop O(1). 
+Queue operations: enqueue/dequeue O(1).
+ Stack uses one pointer (top), queue uses two pointers (front and rear).
+  Stacks are used in recursion and expression evaluation. Queues are used in scheduling and buffering.
+   Keywords: stack vs queue, LIFO vs FIFO, top vs front/rear, push/pop vs enqueue/dequeue, O(1).
+
+Question B4:
+Linked list traversal is the process of visiting each node in a linked list sequentially.   
+  Start from the head node, follow the next pointers until NULL is reached. 
+  During traversal, we can display data, search for elements, count nodes, or update values. 
+  Time complexity: O(n) for traversal. Types of traversal: iterative and recursive. 
+  Used in searching, displaying, and modifying list elements. 
+  Keywords: linked list, traversal, head, node, next pointer, NULL, sequential, O(n), iterative, recursive.
+
+Question B5:
+Linear Search checks each element one by one until the target is found or list ends. 
+Works on both sorted and unsorted data. Time complexity: O(n) worst case. 
+Binary Search works only on sorted data. Divides the search space in half at each step. 
+Time complexity: O(log n). 
+Binary search is faster for large datasets. 
+Used in databases, arrays, and searching applications. 
+Keywords: linear search, binary search, sorted, unsorted, O(n), O(log n), divide and conquer.
+
+Question B6:
+Linked lists offer several advantages over arrays: 
+Dynamic memory allocation (memory allocated as needed), 
+no need for contiguous memory, easy insertion and deletion (O(1) at beginning), 
+no shifting of elements, can grow/shrink dynamically. 
+Disadvantages: extra memory for pointers, no random access (O(n) for search), traversal is slower. 
+Used in stacks, queues, graphs, and memory management. 
+Keywords: linked list advantages, dynamic memory, insertion O(1), deletion O(1), no shifting, pointer overhead, random access O(n).
+
+Question B7:
+Trees are hierarchical non-linear data structures. 
+Advantages: hierarchical representation, efficient searching (O(log n) in BST), 
+dynamic allocation, quick insertion/deletion, multiple applications. 
+Types: Binary Tree, Binary Search Tree, AVL Tree, B-Tree, Heap. 
+Applications: file systems, databases (B-trees), compilers (syntax trees), network routing, AI (decision trees). 
+Keywords: tree advantages, hierarchical, O(log n), binary search tree, AVL, B-tree, databases, compilers, decision tree.
+
+==================================================
+SECTION C
+Each question carries 10 marks
+Maximum marks: 20
+==================================================
+
+Question C1:
+A Binary Search Tree (BST) is a binary tree where each node's left subtree contains values smaller than the node, and the right subtree contains values greater than the node. 
+Operations: insertion O(log n) average, deletion O(log n) average, searching O(log n) average. 
+Inorder traversal produces sorted order.
+Types: balanced BST (AVL, Red-Black). 
+Applications: databases, search engines, symbol tables, memory management. 
+Example: Insert 50, 30, 70, 20, 40, 60, 80 → 50 is root, 30 and 70 are children, 20 and 40 under 30, 60 and 80 under 70. 
+Keywords: BST, binary search tree, left subtree, right subtree, root, inorder, insertion O(log n), deletion O(log n), search O(log n), balanced, AVL.
+
+Question C2:
+Graph traversal algorithms: BFS (Breadth First Search) and DFS (Depth First Search).
+ BFS explores level by level using a queue. 
+ Time complexity: O(V+E). 
+ Uses: shortest path in unweighted graphs, social network analysis, web crawling. 
+ DFS explores depth-first using a stack or recursion. 
+ Time complexity: O(V+E). 
+ Uses: cycle detection, topological sorting, path finding, maze solving, strongly connected components. 
+ Both are fundamental graph algorithms. 
+ Keywords: BFS, DFS, queue, stack, recursion, O(V+E), shortest path, cycle detection, topological sort, graph traversal.
+
+Question C3:
+Data structures are classified into linear and non-linear. 
+Linear data structures store elements sequentially: 
+arrays (contiguous, O(1) access), 
+linked lists (dynamic, pointer-based), 
+stacks (LIFO), queues (FIFO). 
+Non-linear data structures store elements hierarchically: 
+trees (root-child hierarchy), graphs (vertices-edges connections). 
+Choosing the right data structure improves performance, 
+reduces memory usage, and increases efficiency. 
+Applications: databases, networking, AI, operating systems. 
+Keywords: linear data structures, non-linear data structures, 
+arrays, linked lists, stacks, queues, trees, graphs, 
+performance, memory efficiency.
