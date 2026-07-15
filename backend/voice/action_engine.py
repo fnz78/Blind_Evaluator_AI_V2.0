@@ -1892,6 +1892,8 @@ def execute_action(intent, value):
         if result.get("error"):
             return result["message"]
         
+        session["last_answer_check"] = result
+        
 
         # ============================================
         # FIX: Smart voice output
@@ -2163,14 +2165,31 @@ def execute_action(intent, value):
         return f"{category} commands: {commands}. Say more commands for next."
 
     # --------------------------------
-    # EXPORT PDF / EXCEL
+    # EXPORT EXCEL
     # --------------------------------
-
-    if intent == "export_pdf":
-        return "Exporting evaluation report."
-
     if intent == "export_excel":
-        return "Exporting evaluation results."
+        register = session.get("register_number")
+        if not register:
+            return "No active session to export. Please open a student file."
+        return f"Excel report generated. Download from /api/export/excel/{register}"
+
+    # --------------------------------
+    # EXPORT PDF
+    # --------------------------------
+    if intent == "export_pdf":
+        register = session.get("register_number")
+        if not register:
+            return "No active session to export. Please open a student file."
+        return f"PDF report generated. Download from /api/export/pdf/{register}"
+
+    # --------------------------------
+    # PRINT RESULT
+    # --------------------------------
+    if intent == "print_result":
+        register = session.get("register_number")
+        if not register:
+            return "No active session to print. Please open a student file."
+        return f"Print page opened. Print from /api/export/html/{register}"
 
     # --------------------------------
     # STOP

@@ -45,8 +45,12 @@ def parse_questions(text):
             question_text = parts[0].strip()
 
         if len(parts) == 2:
-
             answer_text = parts[1].strip()
+            
+        # Remove trailing separator lines (e.g. ------ or =====) from the answer
+        if answer_text:
+            answer_text = re.sub(r'[\s\-_\*#=]{3,}\s*$', '', answer_text)
+            answer_text = answer_text.strip()
             
         # Remove separator lines
         if answer_text and all(c in '- ' for c in answer_text):

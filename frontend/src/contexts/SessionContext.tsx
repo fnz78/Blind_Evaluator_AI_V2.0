@@ -227,7 +227,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try {
       const activeQ = questions[currentQuestionIndex - 1];
       const res = await api.checkAnswer(student.register_number, activeQ.question_no, activeQ.answer);
-      
+
       const mappedComparison: ComparisonResult = {
         question_no: res.question_no,
         student_answer: res.student_answer,
@@ -258,7 +258,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const activeQ = questions[currentQuestionIndex - 1];
       const res = await api.mutateMarks(activeQ.question_no, marks, "give");
       setQuestionMarks(res.question_marks || {});
-      
+
       await syncStateFromBackend(student.register_number);
       triggerAnnouncement(`Assigned ${marks} marks to question ${activeQ.question_no}.`);
     } catch (e) {

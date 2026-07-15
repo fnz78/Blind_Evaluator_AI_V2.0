@@ -190,6 +190,10 @@ routes.py	/export/excel/{register} endpoint
 routes.py	/export/pdf/{register} endpoint
 action_engine.py	export_excel and export_pdf intents
 requirements.txt	pandas, openpyxl, reportlab
+commands.py add commands: export excel and export pdf
+commands command_aliases
+intent engine strict commands 
+
 In Frontend:
 File	Add
 api.ts	exportExcel(register), exportPDF(register)
@@ -714,7 +718,7 @@ def get_export_response(register_number: str, export_type: str):
 Add to backend/voice/action_engine.py:
 python
 # ============================================
-# PHASE 12: EXPORT COMMANDS
+# PHASE 12: EXPORT COMMANDS  put the code before the stop 
 # ============================================
 
 if intent == "export_excel":

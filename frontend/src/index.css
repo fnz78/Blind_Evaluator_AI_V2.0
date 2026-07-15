@@ -296,12 +296,15 @@ html.large-font-mode div {
    ========================================================================== */
 
 /* Enforce inputs, selects, and textareas to use primary text color */
-input, select, textarea {
+input,
+select,
+textarea {
   color: var(--text-primary) !important;
 }
 
 /* Ensure placeholder text has correct contrast and visibility */
-input::placeholder, textarea::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--text-secondary) !important;
   opacity: 0.7;
 }
@@ -319,4 +322,29 @@ html:not(.dark) .hover\:text-white:hover {
 /* Fix tab navigation hover:text-zinc-300 contrast in Light Mode only */
 html:not(.dark) .hover\:text-zinc-300:hover {
   color: var(--text-primary) !important;
+}
+
+/* Eye Protection Mode warm light overlay */
+html.eye-protection-active::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(245, 158, 11, 0.08);
+  /* Amber warm light overlay */
+  pointer-events: none;
+  z-index: 999999;
+  mix-blend-mode: multiply;
+}
+
+/* Magnified Hover target when Magnifier Glass is active */
+.magnified-hover {
+  transform: scale(1.18) !important;
+  transition: transform 0.15s ease-in-out !important;
+  outline: 2px solid var(--success-color) !important;
+  outline-offset: 2px !important;
+  z-index: 50 !important;
+  box-shadow: 0 0 15px var(--success-color-40) !important;
 }

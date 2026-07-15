@@ -393,6 +393,16 @@ async def get_result(register_number: str):
         if not result:
             raise HTTPException(status_code=404, detail="Result not found")
         
+        grade_map = {
+            "O": "Outstanding",
+            "A": "Excellent",
+            "B": "Very Good",
+            "C": "Good",
+            "D": "Pass",
+            "F": "Fail"
+        }
+        grade_desc = grade_map.get(result.grade, "Pass" if result.grade else "")
+
         return ResultResponse(
             register_number=result.register_number,
             student_name=session.get("student_name", ""),
@@ -401,7 +411,7 @@ async def get_result(register_number: str):
             max_marks=60,
             percentage=result.percentage,
             grade=result.grade,
-            grade_description="",
+            grade_description=grade_desc,
             section_a_total=result.section_a,
             section_a_max=15,
             section_b_total=result.section_b,
@@ -695,7 +705,8 @@ async def get_current_session():
         "question_marks": session.get("question_marks", {}),
         "attended": attended,
         "unattended": unattended,
-        "audit_history": audit_list
+        "audit_history": audit_list,
+        "last_answer_check": session.get("last_answer_check", None)
     }
 
 

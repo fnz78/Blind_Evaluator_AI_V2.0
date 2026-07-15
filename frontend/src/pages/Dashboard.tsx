@@ -18,7 +18,11 @@ import {
   ZoomIn,
   RefreshCw,
   Sun,
-  Moon
+  Moon,
+  Settings as SettingsIcon,
+  Volume2,
+  Search,
+  Megaphone
 } from 'lucide-react';
 
 const FileThumbnail: React.FC<{ name: string; isActive: boolean }> = ({ name, isActive }) => {
@@ -147,6 +151,186 @@ export const Dashboard: React.FC = () => {
     return localStorage.getItem('theme') !== 'light';
   });
   const [lastUpdatedQ, setLastUpdatedQ] = useState<string | null>(null);
+
+  // Accessibility states
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [isReadAloudActive, setIsReadAloudActive] = useState(() => {
+    return localStorage.getItem('is_read_aloud_active') === 'true';
+  });
+  const [speechVolume, setSpeechVolume] = useState(() => {
+    const saved = localStorage.getItem('speech_volume');
+    return saved ? parseFloat(saved) : 0.8;
+  });
+  const [isEyeProtectionActive, setIsEyeProtectionActive] = useState(() => {
+    return localStorage.getItem('is_eye_protection_active') === 'true';
+  });
+  const [isMagnifierActive, setIsMagnifierActive] = useState(() => {
+    return localStorage.getItem('is_magnifier_active') === 'true';
+  });
+
+  // Magnifier position and text
+  const [magnifierPos, setMagnifierPos] = useState({ x: 0, y: 0 });
+  const [magnifierText, setMagnifierText] = useState('');
+  const [magnifierTag, setMagnifierTag] = useState('');
+  const lastHoveredRef = useRef<HTMLElement | null>(null);
+  const settingsMenuRef = useRef<HTMLDivElement>(null);
+
+  // Persistence and effects
+  useEffect(() => {
+    localStorage.setItem('is_read_aloud_active', isReadAloudActive.toString());
+  }, [isReadAloudActive]);
+
+  useEffect(() => {
+    localStorage.setItem('speech_volume', speechVolume.toString());
+  }, [speechVolume]);
+
+  useEffect(() => {
+    localStorage.setItem('is_eye_protection_active', isEyeProtectionActive.toString());
+    if (isEyeProtectionActive) {
+      document.documentElement.classList.add('eye-protection-active');
+    } else {
+      document.documentElement.classList.remove('eye-protection-active');
+    }
+  }, [isEyeProtectionActive]);
+
+  useEffect(() => {
+    localStorage.setItem('is_magnifier_active', isMagnifierActive.toString());
+  }, [isMagnifierActive]);
+
+  // Click outside to close settings
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target as Node)) {
+        setShowSettingsMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Text-To-Speech (TTS) helper
+  const speak = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.volume = speechVolume;
+      const speed = parseFloat(localStorage.getItem('speech_speed') || '1.1');
+      utterance.rate = speed;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  // Speak dashboard summary
+  const readDashboardSummary = () => {
+    let text = `Dashboard Summary. View Mode is ${currentView.replace('_', ' ')}. `;
+    if (student) {
+      text += `Evaluating Student ${student.student_name}, Register Number ${student.register_number}. `;
+    } else {
+      text += "No active student evaluation session. ";
+    }
+    text += `Available student sheets: ${availableFiles.length}. `;
+    if (questions.length > 0) {
+      text += `Evaluation is ${progressPercent} percent complete. `;
+      const activeQ = questions[currentQuestionIndex - 1];
+      if (activeQ) {
+        text += `Currently at question ${activeQ.question_no}. `;
+        const marks = questionMarks[activeQ.question_no];
+        text += `Assigned marks: ${marks !== undefined ? `${marks} out of 10` : 'pending'}. `;
+      }
+    }
+    speak(text);
+  };
+
+  // Read aloud on Hover / Focus
+  useEffect(() => {
+    if (!isReadAloudActive) return;
+
+    const handleHover = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'BUTTON' || target.getAttribute('role') === 'button' || target.tagName === 'A' || target.tagName === 'INPUT')) {
+        const label = target.getAttribute('aria-label') || target.innerText || (target as HTMLInputElement).placeholder || '';
+        if (label) {
+          speak(`Button: ${label}`);
+        }
+      }
+    };
+
+    const handleFocus = (e: FocusEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'BUTTON' || target.getAttribute('role') === 'button' || target.tagName === 'A' || target.tagName === 'INPUT')) {
+        const label = target.getAttribute('aria-label') || target.innerText || (target as HTMLInputElement).placeholder || '';
+        if (label) {
+          speak(`Focused: ${label}`);
+        }
+      }
+    };
+
+    window.addEventListener('mouseover', handleHover);
+    window.addEventListener('focusin', handleFocus);
+    return () => {
+      window.removeEventListener('mouseover', handleHover);
+      window.removeEventListener('focusin', handleFocus);
+    };
+  }, [isReadAloudActive, speechVolume]);
+
+  // Magnifier glass tracking
+  useEffect(() => {
+    if (!isMagnifierActive) {
+      if (lastHoveredRef.current) {
+        lastHoveredRef.current.classList.remove('magnified-hover');
+        lastHoveredRef.current = null;
+      }
+      return;
+    }
+
+    const handleMouseMove = (e: MouseEvent) => {
+      setMagnifierPos({ x: e.clientX, y: e.clientY });
+
+      const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      if (target && target !== document.body && target !== document.documentElement) {
+        if (lastHoveredRef.current !== target) {
+          if (lastHoveredRef.current) {
+            lastHoveredRef.current.classList.remove('magnified-hover');
+          }
+          const tag = target.tagName;
+          if (['BUTTON', 'A', 'INPUT', 'SELECT', 'SPAN', 'P', 'H1', 'H2', 'H3', 'H4', 'TD', 'TH'].includes(tag) || target.getAttribute('role') === 'button') {
+            target.classList.add('magnified-hover');
+            lastHoveredRef.current = target;
+          } else {
+            lastHoveredRef.current = null;
+          }
+        }
+
+        let text = '';
+        if (target.tagName === 'BUTTON' || target.role === 'button') {
+          text = `[Btn] ${target.innerText || target.getAttribute('aria-label') || ''}`;
+        } else if (target.tagName === 'INPUT') {
+          text = `[Input] ${(target as HTMLInputElement).value || (target as HTMLInputElement).placeholder || ''}`;
+        } else {
+          text = target.innerText || '';
+        }
+        if (text.length > 60) text = text.substring(0, 60) + '...';
+        setMagnifierText(text.trim());
+        setMagnifierTag(target.tagName.toLowerCase());
+      } else {
+        if (lastHoveredRef.current) {
+          lastHoveredRef.current.classList.remove('magnified-hover');
+          lastHoveredRef.current = null;
+        }
+        setMagnifierText('');
+        setMagnifierTag('');
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      if (lastHoveredRef.current) {
+        lastHoveredRef.current.classList.remove('magnified-hover');
+        lastHoveredRef.current = null;
+      }
+    };
+  }, [isMagnifierActive]);
 
   useEffect(() => {
     localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
@@ -310,6 +494,150 @@ export const Dashboard: React.FC = () => {
 
             <div className="text-zinc-500 font-bold bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded text-[10px] font-mono">
               {currentTime}
+            </div>
+
+            <div className="relative" ref={settingsMenuRef}>
+              <button
+                onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+                className={`p-2 border rounded hover:bg-zinc-900 text-zinc-400 cursor-pointer flex items-center space-x-1.5 transition-all duration-200 focus-ring ${showSettingsMenu ? 'border-green-500 bg-green-500/10 text-green-400' : 'border-zinc-800 bg-zinc-950'
+                  }`}
+                title="System Accessibility & Settings"
+                aria-label="System Settings"
+              >
+                <SettingsIcon className={`w-4 h-4 ${showSettingsMenu ? 'animate-spin' : ''}`} />
+                <span className="text-[10px] uppercase font-bold">Settings</span>
+              </button>
+
+              {showSettingsMenu && (
+                <div className="absolute right-0 mt-2 w-80 bg-zinc-950 border border-zinc-800 p-4 rounded-md shadow-2xl z-50 font-mono text-zinc-300 space-y-4">
+                  {/* Title */}
+                  <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold flex items-center space-x-1.5 border-b border-zinc-900 pb-1.5">
+                    <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                    <span>Accessibility Dashboard</span>
+                  </div>
+
+                  {/* 1. TTS Read Aloud (Screen Reader) */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Button Screen Reader</span>
+                      <button
+                        onClick={() => setIsReadAloudActive(!isReadAloudActive)}
+                        className={`px-2 py-0.5 border text-[9px] font-bold rounded cursor-pointer transition-all ${isReadAloudActive
+                          ? 'border-green-500 bg-green-500/10 text-green-400'
+                          : 'border-zinc-800 bg-zinc-900 text-zinc-500'
+                          }`}
+                      >
+                        {isReadAloudActive ? 'ACTIVE' : 'OFF'}
+                      </button>
+                    </div>
+                    <p className="text-[9px] text-zinc-600 leading-normal font-sans">
+                      Automatically speaks button names and active focus content on mouse hover/focus.
+                    </p>
+
+                    {/* Dashboard State Reading Button */}
+                    <button
+                      onClick={readDashboardSummary}
+                      className="w-full py-1.5 border border-zinc-800 bg-zinc-900 hover:bg-zinc-850 text-white hover:text-green-400 text-[10px] font-bold rounded flex items-center justify-center space-x-2 transition-all cursor-pointer"
+                    >
+                      <Megaphone className="w-3.5 h-3.5" />
+                      <span>READ DASHBOARD CONTENT</span>
+                    </button>
+                  </div>
+
+                  {/* 2. Speech Volume Slider */}
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-[10px] text-zinc-400 font-bold uppercase tracking-wider">
+                      <span>Speech Volume</span>
+                      <span className="text-zinc-500">{Math.round(speechVolume * 100)}%</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Volume2 className="w-3.5 h-3.5 text-zinc-500" />
+                      <input
+                        type="range"
+                        min="0.0"
+                        max="1.0"
+                        step="0.1"
+                        value={speechVolume}
+                        onChange={(e) => setSpeechVolume(parseFloat(e.target.value))}
+                        className="w-full h-1 bg-zinc-900 rounded-lg appearance-none cursor-pointer accent-green-500"
+                        aria-label="Speech Volume Control"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 3. Eye Protection Mode */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Eye Protection Mode</span>
+                      <button
+                        onClick={() => setIsEyeProtectionActive(!isEyeProtectionActive)}
+                        className={`px-2 py-0.5 border text-[9px] font-bold rounded cursor-pointer transition-all ${isEyeProtectionActive
+                          ? 'border-green-500 bg-green-500/10 text-green-400'
+                          : 'border-zinc-800 bg-zinc-900 text-zinc-500'
+                          }`}
+                      >
+                        {isEyeProtectionActive ? 'ACTIVE' : 'OFF'}
+                      </button>
+                    </div>
+                    <p className="text-[9px] text-zinc-600 leading-normal font-sans">
+                      Applies a soothing, warm amber color filter to reduce eye strain and block blue light emissions.
+                    </p>
+                  </div>
+
+                  {/* 4. Magnifying Glass Mode */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Magnifying Glass Tool</span>
+                      <button
+                        onClick={() => setIsMagnifierActive(!isMagnifierActive)}
+                        className={`px-2 py-0.5 border text-[9px] font-bold rounded cursor-pointer transition-all ${isMagnifierActive
+                          ? 'border-green-500 bg-green-500/10 text-green-400'
+                          : 'border-zinc-800 bg-zinc-900 text-zinc-500'
+                          }`}
+                      >
+                        {isMagnifierActive ? 'ACTIVE' : 'OFF'}
+                      </button>
+                    </div>
+                    <p className="text-[9px] text-zinc-600 leading-normal font-sans">
+                      Enables a floating zoom lens that scales up elements under the pointer for easier touch and reading.
+                    </p>
+                  </div>
+
+                  {/* 5. Keyboard Shortcuts Representation */}
+                  <div className="border-t border-zinc-900 pt-3.5 space-y-2.5">
+                    <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold flex items-center space-x-1.5 pb-1">
+                      <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                      <span>Keyboard Shortcuts</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[9px] font-mono">
+                      <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded">
+                        <span className="text-zinc-550">Record Mic</span>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">SPACE</kbd>
+                      </div>
+                      <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded">
+                        <span className="text-zinc-550">Check Answer</span>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">C</kbd>
+                      </div>
+                      <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded">
+                        <span className="text-zinc-550">Next Q</span>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">&rarr;</kbd>
+                      </div>
+                      <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded">
+                        <span className="text-zinc-550">Prev Q</span>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">&larr;</kbd>
+                      </div>
+                      <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded col-span-2">
+                        <span className="text-zinc-550">Assign Marks (0 to 10)</span>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">0 - 10</kbd>
+                      </div>
+                      <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded col-span-2">
+                        <span className="text-zinc-550">Voice Assistance Guide</span>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">H</kbd>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -477,7 +805,7 @@ export const Dashboard: React.FC = () => {
                         <div className="w-1.5 h-1.5 rounded-full bg-zinc-500"></div>
                         <span>Student's Written Answer</span>
                       </div>
-                      <p className="text-zinc-300 leading-relaxed italic whitespace-pre-wrap">"{activeQuestionData.answer}"</p>
+                      <p className="text-zinc-300 leading-relaxed italic whitespace-pre-wrap">{activeQuestionData.answer ? `"${activeQuestionData.answer}"` : 'No answer provided (unattended).'}</p>
                     </div>
 
                     {/* Quick navigation and marks assignment shortcuts */}
@@ -590,7 +918,7 @@ export const Dashboard: React.FC = () => {
                         <span>Student's Transcription</span>
                       </div>
                       <div className="text-xs text-zinc-300 leading-relaxed flex-1 overflow-auto italic max-h-40">
-                        "{comparison.student_answer}"
+                        {comparison.student_answer ? `"${comparison.student_answer}"` : 'No answer provided (unattended).'}
                       </div>
                     </div>
                   </div>
@@ -900,19 +1228,41 @@ export const Dashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex space-x-3 text-xs">
+                  <div className="flex flex-wrap gap-3 text-xs justify-center">
                     <button
                       onClick={() => setCurrentView('summary')}
-                      className="border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-white font-bold py-2 px-5 cursor-pointer rounded transition-all uppercase"
+                      className="border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-white font-bold py-2 px-4 cursor-pointer rounded transition-all uppercase"
                     >
                       [ Review Breakdowns ]
                     </button>
                     <button
                       onClick={() => setCurrentView('revaluation')}
-                      className="border border-yellow-500 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 font-bold py-2 px-5 cursor-pointer rounded transition-all uppercase"
+                      className="border border-yellow-500 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 font-bold py-2 px-4 cursor-pointer rounded transition-all uppercase"
                     >
                       [ Request Revaluation ]
                     </button>
+                    {student && (
+                      <>
+                        <button
+                          onClick={() => api.exportExcel(student.register_number)}
+                          className="border border-green-600 bg-green-950/20 hover:bg-green-900/40 text-green-400 font-bold py-2 px-4 cursor-pointer rounded transition-all uppercase"
+                        >
+                          [ Export Excel ]
+                        </button>
+                        <button
+                          onClick={() => api.exportPDF(student.register_number)}
+                          className="border border-red-600 bg-red-950/20 hover:bg-red-900/40 text-red-400 font-bold py-2 px-4 cursor-pointer rounded transition-all uppercase"
+                        >
+                          [ Export PDF ]
+                        </button>
+                        <button
+                          onClick={() => api.exportPrint(student.register_number)}
+                          className="border border-blue-600 bg-blue-950/20 hover:bg-blue-900/40 text-blue-400 font-bold py-2 px-4 cursor-pointer rounded transition-all uppercase"
+                        >
+                          [ Print Result ]
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -1131,10 +1481,56 @@ export const Dashboard: React.FC = () => {
         <span className="animate-pulse ml-1 text-green-500">_</span>
       </form>
 
-      <div className="mt-2.5 flex justify-between text-[10px] text-zinc-600 font-mono select-none">
-        <div>Quick Shortcuts: [Next] [Previous] [Summary] [Finish] [Revaluate] [History]</div>
-        <div>Keyboard shortcut hints: Spacebar (Record) | Left/Right Arrow (Change Question) | C (Check Answer) | 0-9 (Assign Marks)</div>
+      <div className="mt-4 flex flex-col sm:flex-row justify-between items-center text-[10px] text-zinc-600 font-mono select-none border-t border-zinc-900 pt-3 gap-2">
+        <div>Blind Evaluator AI &copy; 2026. All rights reserved.</div>
+        <div className="flex items-center space-x-1.5">
+          <span>Press</span>
+          <kbd className="bg-zinc-950 text-green-400 border border-zinc-800 px-2 py-0.5 rounded text-[8px] font-bold">H</kbd>
+          <span>for shortcut assistance voice guide.</span>
+        </div>
       </div>
+
+      {/* Magnifier Lens HUD Overlay */}
+      {isMagnifierActive && (
+        <div
+          style={{
+            position: 'fixed',
+            left: (magnifierPos.x / zoomLevel) - 90,
+            top: (magnifierPos.y / zoomLevel) - 90,
+            width: 180,
+            height: 180,
+            borderRadius: '50%',
+            border: '3px solid var(--success-color)',
+            backgroundColor: isDarkMode ? 'rgba(30, 30, 32, 0.75)' : 'rgba(242, 239, 233, 0.82)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            boxShadow: isDarkMode 
+              ? '0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(255, 255, 255, 0.15)' 
+              : '0 8px 32px 0 rgba(0, 0, 0, 0.12), inset 0 0 12px rgba(255, 255, 255, 0.65)',
+            pointerEvents: 'none',
+            zIndex: 99999,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            textAlign: 'center',
+            fontFamily: 'monospace'
+          }}
+        >
+          <div className={`text-[9px] font-bold uppercase tracking-wider mb-2 flex items-center space-x-1 ${
+            isDarkMode ? 'text-zinc-400' : 'text-zinc-600'
+          }`}>
+            <Search className="w-3 h-3 text-green-400 animate-pulse" />
+            <span>LENS: {magnifierTag || 'NONE'}</span>
+          </div>
+          <div className={`text-[13px] font-extrabold break-words leading-normal select-none ${
+            isDarkMode ? 'text-white' : 'text-zinc-950'
+          }`}>
+            {magnifierText || '(Empty Space)'}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

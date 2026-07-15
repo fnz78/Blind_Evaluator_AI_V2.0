@@ -46,7 +46,7 @@ const convertNumberWordsToDigits = (text: string): string => {
 
 const cleanSystemResponse = (text: string): string => {
   if (!text) return '';
-  
+
   // 1. Welcome Guide / Onboarding instructions
   if (text.includes("Welcome to Blind Evaluator AI") && text.includes("scan files")) {
     return "System Ready. Voice controls scan, open, read, next, previous, give marks, go to question, finish, help, stop active.";
@@ -55,10 +55,10 @@ const cleanSystemResponse = (text: string): string => {
   // 2. Similarity analysis responses (often very long and congested)
   if (text.includes("similarity score of") || text.includes("concepts matched")) {
     return text.replace(/The similarity analysis indicates/gi, "Analysis:")
-               .replace(/concepts that matched are/gi, "Matched:")
-               .replace(/concepts that are missing/gi, "Missing:")
-               .replace(/We recommend giving/gi, "Rec:")
-               .substring(0, 147) + '...';
+      .replace(/concepts that matched are/gi, "Matched:")
+      .replace(/concepts that are missing/gi, "Missing:")
+      .replace(/We recommend giving/gi, "Rec:")
+      .substring(0, 147) + '...';
   }
 
   // 3. General list-like responses (like listing files or evaluation summary)

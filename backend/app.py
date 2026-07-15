@@ -11,6 +11,7 @@ import os
 
 # Import routes (will create next)
 from backend.api.routes import router
+from backend.api.export_routes import router as export_router
 from backend.config import API_HOST, API_PORT
 
 # ============================================
@@ -49,6 +50,7 @@ app.add_middleware(
 # ============================================
 
 app.include_router(router, prefix="/api")
+app.include_router(export_router, prefix="/api")
 
 # ============================================
 # HEALTH CHECK

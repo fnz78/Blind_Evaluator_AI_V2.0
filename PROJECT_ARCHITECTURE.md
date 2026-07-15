@@ -1,4 +1,4 @@
-#  Blind Evaluator AI - Project Architecture
+# Blind Evaluator AI - Project Architecture
 
 ## 1. System Overview
 
@@ -261,31 +261,32 @@ Blind Evaluator AI is an offline, accessibility-first evaluation assistant desig
 └─────────────────────────────────────────────┘
 ```
 
-### PHASE 11: Frontend Dashboard
+### PHASE 11: Frontend Dashboard & Accessibility Controls
 
 ```text
 ┌─────────────────────────────────────────────┐
 │ FRONTEND DASHBOARD                          │
 ├─────────────────────────────────────────────┤
-│ Real-time Session Display                   │
-│ File Thumbnails                             │
-│ Marks Table                                 │
-│ Result Card                                 │
-│ Keyboard Arrow Backup                       │
-│ Command Buttons                             │
-│ HTML, CSS, JavaScript                       │
+│ Real-time Session & Progress Monitor        │
+│ Dynamic File Browser & Thumbnails           │
+│ Synchronized Web Speech TTS (React Context) │
+│ Accessibility controls (Large font, Speed)  │
+│ Keyboard Shortcuts & ARIA Tag Navigation    │
+│ Glow Status Matrix (Attended/Unattended)    │
 └─────────────────────────────────────────────┘
 ```
 
-### PHASE 12: Email Automation
+### PHASE 12: Documentation & Export System
 
 ```text
 ┌─────────────────────────────────────────────┐
-│ EMAIL AUTOMATION                            │
+│ EXPORT & DOCUMENTATION SYSTEM               │
 ├─────────────────────────────────────────────┤
-│ Excel Report Generation                     │
-│ Auto-email to Teacher                       │
-│ Command: set my email to...                 │
+│ Excel Spreadsheet Generation (Pandas)       │
+│ PDF Grade Certificate Generation (ReportLab)│
+│ Print-ready HTML Scorecard Layout           │
+│ Download Buttons & Print Handlers           │
+│ Voice control intents (export, print)       │
 └─────────────────────────────────────────────┘
 ```
 
@@ -337,45 +338,45 @@ Voice Feedback (TTS)
 
 ### students
 
-| Column | Type |
-|--------|------|
-| id | INTEGER PK |
-| student_name | TEXT |
+| Column          | Type        |
+| --------------- | ----------- |
+| id              | INTEGER PK  |
+| student_name    | TEXT        |
 | register_number | TEXT UNIQUE |
-| subject | TEXT |
+| subject         | TEXT        |
 
 ### evaluations
 
-| Column | Type |
-|--------|------|
-| id | INTEGER PK |
-| register_number | TEXT |
-| question_no | TEXT |
-| section | TEXT |
-| marks | INTEGER |
+| Column          | Type       |
+| --------------- | ---------- |
+| id              | INTEGER PK |
+| register_number | TEXT       |
+| question_no     | TEXT       |
+| section         | TEXT       |
+| marks           | INTEGER    |
 
 ### sessions
 
-| Column | Type |
-|--------|------|
-| id | INTEGER PK |
-| register_number | TEXT |
-| current_question | INTEGER |
-| total_marks | INTEGER |
+| Column           | Type       |
+| ---------------- | ---------- |
+| id               | INTEGER PK |
+| register_number  | TEXT       |
+| current_question | INTEGER    |
+| total_marks      | INTEGER    |
 
 ### final_results
 
-| Column | Type |
-|--------|------|
-| id | INTEGER PK |
+| Column          | Type        |
+| --------------- | ----------- |
+| id              | INTEGER PK  |
 | register_number | TEXT UNIQUE |
-| total_marks | INTEGER |
-| percentage | INTEGER |
-| grade | TEXT |
-| section_a | INTEGER |
-| section_b | INTEGER |
-| section_c | INTEGER |
-| evaluated_at | TEXT |
+| total_marks     | INTEGER     |
+| percentage      | INTEGER     |
+| grade           | TEXT        |
+| section_a       | INTEGER     |
+| section_b       | INTEGER     |
+| section_c       | INTEGER     |
+| evaluated_at    | TEXT        |
 
 ### Revaluation_Audit_Table
 
@@ -387,20 +388,20 @@ column | type| constraint
 │ new_marks | INTEGER |
 │ reason | TEXT |
 │ similarity | INTEGER |
-│ timestamp | DATETIME |   
+│ timestamp | DATETIME |
 
 ---
 
 ## Grading System
 
 | Percentage | Grade | Description |
-|------------|-------|-------------|
-| 90%+ | O | Outstanding |
-| 80-89% | A | Excellent |
-| 70-79% | B | Very Good |
-| 60-69% | C | Good |
-| 50-59% | D | Pass |
-| Below 50% | F | Fail |
+| ---------- | ----- | ----------- |
+| 90%+       | O     | Outstanding |
+| 80-89%     | A     | Excellent   |
+| 70-79%     | B     | Very Good   |
+| 60-69%     | C     | Good        |
+| 50-59%     | D     | Pass        |
+| Below 50%  | F     | Fail        |
 
 ---
 
@@ -408,82 +409,85 @@ column | type| constraint
 
 ### Navigation
 
-| Command | Purpose |
-|---------|---------|
-| `next` | Move to next question |
-| `previous` | Move to previous question |
-| `repeat` | Repeat last spoken content |
-| `question [number]` | Go to specific question |
+| Command               | Purpose                    |
+| --------------------- | -------------------------- |
+| `next`              | Move to next question      |
+| `previous`          | Move to previous question  |
+| `repeat`            | Repeat last spoken content |
+| `question [number]` | Go to specific question    |
 
 ### File Management
 
-| Command | Purpose |
-|---------|---------|
-| `scan files` | Find answer sheets |
-| `open file [number]` | Open a file |
-| `read file` | Load student details |
-| `close file` | Close current file |
+| Command                | Purpose              |
+| ---------------------- | -------------------- |
+| `scan files`         | Find answer sheets   |
+| `open file [number]` | Open a file          |
+| `read file`          | Load student details |
+| `close file`         | Close current file   |
 
 ### Marks
 
-| Command | Purpose |
-|---------|---------|
-| `give [marks] marks` | Assign marks |
-| `add [marks] marks` | Add marks |
-| `reduce [marks] marks` | Reduce marks |
-| `show marks` | Show current marks |
-| `total marks` | Show total marks |
+| Command                  | Purpose            |
+| ------------------------ | ------------------ |
+| `give [marks] marks`   | Assign marks       |
+| `add [marks] marks`    | Add marks          |
+| `reduce [marks] marks` | Reduce marks       |
+| `show marks`           | Show current marks |
+| `total marks`          | Show total marks   |
 
 ### Evaluation
 
-| Command | Purpose |
-|---------|---------|
-| `where am i` | Current location |
-| `current question` | Current question |
-| `status` | Evaluation progress |
-| `summary` | Full marks summary |
+| Command               | Purpose                |
+| --------------------- | ---------------------- |
+| `where am i`        | Current location       |
+| `current question`  | Current question       |
+| `status`            | Evaluation progress    |
+| `summary`           | Full marks summary     |
 | `finish evaluation` | Calculate final result |
-| `show result` | Show final result |
+| `show result`       | Show final result      |
 
 ### answer key
-| Command | Purpose |
-|---------|---------|
-| `attended questions` | Show attempted questions |
-| `attended summary` | Detailed overview |
-| `check answer` | Compare with answer key |
-| `load answer key` | Manual load (auto-load works) |
+
+| Command                | Purpose                       |
+| ---------------------- | ----------------------------- |
+| `attended questions` | Show attempted questions      |
+| `attended summary`   | Detailed overview             |
+| `check answer`       | Compare with answer key       |
+| `load answer key`    | Manual load (auto-load works) |
 
 ### Revaluation (Phase 10)
 
-| Command | Purpose | Example |
-|---------|---------|---------|
-| `revaluate <question>` | Start revaluation | `revaluate A1`, `revaluate 11` |
-| `history <question>` | Show revaluation history | `history A1`, `history` |
-| `yes` | Confirm revaluation or marks change | `yes` |
-| `no` | Cancel revaluation | `no` |
+| Command                  | Purpose                             | Example                            |
+| ------------------------ | ----------------------------------- | ---------------------------------- |
+| `revaluate <question>` | Start revaluation                   | `revaluate A1`, `revaluate 11` |
+| `history <question>`   | Show revaluation history            | `history A1`, `history`        |
+| `yes`                  | Confirm revaluation or marks change | `yes`                            |
+| `no`                   | Cancel revaluation                  | `no`                             |
 
 ### System
-| Command | Purpose |
-|---------|---------|
-| `help` | Show commands |
-| `more` | Next category |
-| `stop` | Stop assistant | 
+
+| Command  | Purpose        |
+| -------- | -------------- |
+| `help` | Show commands  |
+| `more` | Next category  |
+| `stop` | Stop assistant |
+
 ---
 
 ## Technology Stack
 
-| Layer | Technology |
-|-------|------------|
-| Backend | FastAPI |
-| Speech-to-Text | Faster-Whisper |
-| Text-to-Speech | pyttsx3 |
-| Database | SQLite (SQLAlchemy) |
-| OCR | Tesseract |
-| PDF Processing | PyMuPDF + Poppler |
-| DOCX Processing | python-docx |
-| Similarity Engine | rapidfuzz |
-| Frontend | HTML, CSS, JavaScript |
-| Automation | Python (SMTP) |
+| Layer             | Technology                                  |
+| ----------------- | ------------------------------------------- |
+| Backend           | FastAPI                                     |
+| Speech-to-Text    | Faster-Whisper                              |
+| Text-to-Speech    | pyttsx3 & Browser HTML5 SpeechSynthesis     |
+| Database          | SQLite (SQLAlchemy)                         |
+| OCR               | Tesseract                                   |
+| PDF Processing    | PyMuPDF + Poppler                           |
+| DOCX Processing   | python-docx                                 |
+| Similarity Engine | rapidfuzz                                   |
+| Frontend          | React 19 + TypeScript + Vite + Tailwind CSS |
+| Export Engine     | pandas + openpyxl (Excel), reportlab (PDF)  |
 
 ---
 
@@ -513,54 +517,57 @@ column | type| constraint
 
 ## Phase Status
 
-| Phase | Status | Completion |
-|-------|--------|------------|
-| 1 | ✅ Complete | 100% |
-| 2 | ✅ Complete | 100% |
-| 2.5 | ✅ Complete | 100% |
-| 2.6 | ✅ Complete | 100% |
-| 3 | ✅ Complete | 100% |
-| 4 | ✅ Complete | 100% |
-| 5A | ✅ Complete | 100% |
-| 5B | ✅ Complete | 100% |
-| 6A | ✅ Complete | 100% |
-| 6B | ✅ Complete | 100% |
-| 6C | ✅ Complete | 100% |
-| 6D | ✅ Complete | 100% |
-| 6E | ✅ Complete | 100% |
-| 7 | ✅ Complete | 100% |
-| 8 | ✅ Complete | 100% |
-| 9 | ✅ Complete | 100% |
-| 10 | ✅ Complete | 100% |
-| 11 | ⏳ Pending | 0% |
-| 12 | ⏳ Pending | 0% |
-| 13 | ⏳ Pending | 0% |
+| Phase | Status      | Completion |
+| ----- | ----------- | ---------- |
+| 1     | ✅ Complete | 100%       |
+| 2     | ✅ Complete | 100%       |
+| 2.5   | ✅ Complete | 100%       |
+| 2.6   | ✅ Complete | 100%       |
+| 3     | ✅ Complete | 100%       |
+| 4     | ✅ Complete | 100%       |
+| 5A    | ✅ Complete | 100%       |
+| 5B    | ✅ Complete | 100%       |
+| 6A    | ✅ Complete | 100%       |
+| 6B    | ✅ Complete | 100%       |
+| 6C    | ✅ Complete | 100%       |
+| 6D    | ✅ Complete | 100%       |
+| 6E    | ✅ Complete | 100%       |
+| 7     | ✅ Complete | 100%       |
+| 8     | ✅ Complete | 100%       |
+| 9     | ✅ Complete | 100%       |
+| 10    | ✅ Complete | 100%       |
+| 11    | ✅ Complete | 100%       |
+| 12    | ✅ Complete | 100%       |
+| 13    | ⏳ Pending  | 0%         |
 
 ---
 
 ## Key Files by Phase
 
-| Phase | Key Files |
-|-------|-----------|
-| 1 | `backend/main.py`, `requirements.txt` |
-| 2 | `backend/voice/speech_to_text.py`, `text_to_speech.py` |
-| 2.5 | `backend/voice/intent_engine.py`, `fuzzy_matcher.py` |
-| 2.6 | `backend/voice/action_engine.py` (marks section) |
-| 3 | `backend/file_engine/` (all files) |
-| 4 | `backend/parser/question_parser.py` |
-| 5A/5B | `backend/db/` (all files) |
-| 6A-6E | `backend/voice/action_engine.py` (various intents) |
-| 7 | `backend/voice/speech_to_text.py` (Whisper) |
-| 8 | `backend/evaluation/result_engine.py` |
-| 9 | `backend/evaluation/answer_key_engine.py` |
-| 9 | `backend/parser/answer_key_parser.py` |
-| 9 | `backend/config.py`  |
-| 10 | `backend/evaluation/revaluation_engine.py` |
-| 10 | `backend/evaluation/validation_engine.py` |
-| 10 | `backend/evaluation/pending_action_handler.py` |
-| 10 | `backend/db/models.py` (RevaluationAudit) |
+| Phase | Key Files                                                                                                                    |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `backend/main.py`, `requirements.txt`                                                                                    |
+| 2     | `backend/voice/speech_to_text.py`, `text_to_speech.py`                                                                   |
+| 2.5   | `backend/voice/intent_engine.py`, `fuzzy_matcher.py`                                                                     |
+| 2.6   | `backend/voice/action_engine.py` (marks section)                                                                           |
+| 3     | `backend/file_engine/` (all files)                                                                                         |
+| 4     | `backend/parser/question_parser.py`                                                                                        |
+| 5A/5B | `backend/db/` (all files)                                                                                                  |
+| 6A-6E | `backend/voice/action_engine.py` (various intents)                                                                         |
+| 7     | `backend/voice/speech_to_text.py` (Whisper)                                                                                |
+| 8     | `backend/evaluation/result_engine.py`                                                                                      |
+| 9     | `backend/evaluation/answer_key_engine.py`                                                                                  |
+| 9     | `backend/parser/answer_key_parser.py`                                                                                      |
+| 9     | `backend/config.py`                                                                                                        |
+| 10    | `backend/evaluation/revaluation_engine.py`                                                                                 |
+| 10    | `backend/evaluation/validation_engine.py`                                                                                  |
+| 10    | `backend/evaluation/pending_action_handler.py`                                                                             |
+| 10    | `backend/db/models.py` (RevaluationAudit)                                                                                  |
+| 11    | `frontend/src/contexts/VoiceContext.tsx`, `frontend/src/pages/Dashboard.tsx`, `frontend/src/pages/Settings.tsx`        |
+| 12    | `backend/api/export_routes.py`, `frontend/src/services/api.ts`, `frontend/src/pages/Results.tsx`, `docs/PHASE_12.md` |
+
 ---
 
 ## Conclusion
 
-The Blind Evaluator AI architecture follows a modular, phase-based approach that prioritizes accessibility, offline functionality, and voice-first interaction. Phase 8 (Result Engine) is complete, with Phases 9-13 planned for future development.
+The Blind Evaluator AI architecture follows a modular, phase-based approach that prioritizes accessibility, offline functionality, and voice-first interaction. Phase 12 (Documentation & Export System) is now complete, bringing the project close to final production readiness.

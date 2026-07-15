@@ -43,7 +43,7 @@ VALID_COMMANDS = [
     
     # Phase 11: PDF Export Commands
     
-    "export_pdf","export_to_excel"
+    "export_pdf","export_to_excel","print_result",
     # System
 
     "help",

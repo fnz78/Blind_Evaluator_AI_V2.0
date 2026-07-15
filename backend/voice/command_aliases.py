@@ -272,5 +272,9 @@ COMMAND_ALIASES = {
 
     "export_excel": [
         "save excel", "export excel", "download excel", "print excel", "save as excel"
+    ],
+
+    "print_result": [
+        "print", "print result", "print scorecard", "print page", "save report"
     ]
 }

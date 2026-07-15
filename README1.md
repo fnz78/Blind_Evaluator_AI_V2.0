@@ -190,13 +190,14 @@ CREATE TABLE revaluation_audit (
 | ----------------- | ---------------------------- |
 | Backend           | FastAPI 0.111+               |
 | Speech-to-Text    | Faster-Whisper 1.0+          |
-| Text-to-Speech    | pyttsx3 2.90                 |
+| Text-to-Speech    | pyttsx3 2.90 & Web Speech API|
 | Database          | SQLite (SQLAlchemy)          |
 | PDF Processing    | PyMuPDF                      |
 | DOCX Processing   | python-docx                  |
 | Similarity Engine | rapidfuzz                    |
 | Frontend          | React 19 + TypeScript + Vite |
-| UI Library        | Material-UI                  |
+| CSS Framework     | Tailwind CSS                 |
+| UI Assets         | Lucide React, Framer Motion  |
 | Export            | pandas, openpyxl, reportlab  |
 
 ---

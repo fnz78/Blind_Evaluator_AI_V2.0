@@ -6,12 +6,12 @@ import { useSession } from '../contexts/SessionContext';
 
 export const Settings: React.FC = () => {
   const { triggerAnnouncement } = useSession();
-  
+
   const [speechSpeed, setSpeechSpeed] = useState<number>(() => {
     const val = localStorage.getItem('speech_speed');
     return val ? parseFloat(val) : 1.25;
   });
-  
+
   const [speechVolume, setSpeechVolume] = useState<number>(() => {
     const val = localStorage.getItem('speech_volume');
     return val ? parseFloat(val) : 1.0;

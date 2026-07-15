@@ -344,12 +344,14 @@ def detect_intent(command):
     elif "show history" in command or command.startswith("history"):
         return ("show_history", value)
 
-    # Phase 11 direct commands
-    if "export" in command:
-        if "pdf" in command or "export" in command:
+    # Phase 12 export commands
+    if "export" in command or "generate" in command or "print" in command:
+        if "pdf" in command:
             return ("export_pdf", 0)
-        if "excel" in command or "export" in command:
+        elif "excel" in command or "xls" in command:
             return ("export_excel", 0)
+        elif "print" in command or "html" in command:
+            return ("print_result", 0)
     # ========================================
     # STRICT COMMANDS
     # ========================================
@@ -403,7 +405,10 @@ def detect_intent(command):
         "export_pdf": "export_pdf",
         "pdf": "export_pdf",
         "export_excel": "export_excel",
-        "excel": "export_excel" 
+        "excel": "export_excel",
+        "print_result": "print_result",
+        "print": "print_result",
+        "html": "print_result"
     }
 
     if command in STRICT_COMMANDS:

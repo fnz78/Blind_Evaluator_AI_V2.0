@@ -256,5 +256,17 @@ export const api = {
   stopSpeak: async (): Promise<any> => {
     const res = await client.post('/api/speak/stop');
     return res.data;
+  },
+
+  exportExcel: (register: string): void => {
+    window.open(`${API_BASE_URL}/api/export/excel/${register}`, '_blank');
+  },
+
+  exportPDF: (register: string): void => {
+    window.open(`${API_BASE_URL}/api/export/pdf/${register}`, '_blank');
+  },
+
+  exportPrint: (register: string): void => {
+    window.open(`${API_BASE_URL}/api/export/html/${register}`, '_blank');
   }
 };
