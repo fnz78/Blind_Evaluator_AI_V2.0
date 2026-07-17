@@ -3,6 +3,7 @@ import { useSession } from '../contexts/SessionContext';
 import { useVoice } from '../contexts/VoiceContext';
 import type { ViewMode } from '../contexts/VoiceContext';
 import { WelcomeBanner } from '../components/common/WelcomeBanner';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { api } from '../services/api';
 import {
   Mic,
@@ -107,6 +108,7 @@ const TerminalPanel: React.FC<{
 );
 
 export const Dashboard: React.FC = () => {
+  useKeyboardShortcuts();
   const {
     activeFile,
     student,
@@ -137,7 +139,9 @@ export const Dashboard: React.FC = () => {
     currentView,
     setCurrentView,
     addManualCommand,
-    triggerVoiceCommand
+    triggerVoiceCommand,
+    lastCommand,
+    setLastCommand
   } = useVoice();
 
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -151,6 +155,35 @@ export const Dashboard: React.FC = () => {
     return localStorage.getItem('theme') !== 'light';
   });
   const [lastUpdatedQ, setLastUpdatedQ] = useState<string | null>(null);
+
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
+  const prevIndexRef = useRef<number>(currentQuestionIndex);
+
+  useEffect(() => {
+    if (currentQuestionIndex > prevIndexRef.current) {
+      setSlideDirection('next');
+    } else if (currentQuestionIndex < prevIndexRef.current) {
+      setSlideDirection('prev');
+    }
+    prevIndexRef.current = currentQuestionIndex;
+  }, [currentQuestionIndex]);
+
+  // Clear visual status immediately on new voice commands being spoken/processed
+  useEffect(() => {
+    if (isListening || isThinking) {
+      setLastCommand(null);
+    }
+  }, [isListening, isThinking, setLastCommand]);
+
+  // Auto-dismiss the active visual command HUD overlay after a period of time
+  useEffect(() => {
+    if (lastCommand) {
+      const timer = setTimeout(() => {
+        setLastCommand(null);
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+  }, [lastCommand, setLastCommand]);
 
   // Accessibility states
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
@@ -436,13 +469,451 @@ export const Dashboard: React.FC = () => {
 
   const activeQuestionData = questions[currentQuestionIndex - 1];
 
+  const getSectionBreakdown = () => {
+    const secAQs = questions.filter(q => q.section === 'A');
+    const secBQs = questions.filter(q => q.section === 'B');
+    const secCQs = questions.filter(q => q.section === 'C');
+
+    const gradedA = secAQs.filter(q => questionMarks[q.question_no] !== undefined);
+    const gradedB = secBQs.filter(q => questionMarks[q.question_no] !== undefined);
+    const gradedC = secCQs.filter(q => questionMarks[q.question_no] !== undefined);
+
+    const marksA = secAQs.map(q => Math.min(questionMarks[q.question_no] || 0, 3)).sort((a, b) => b - a).slice(0, 5).reduce((sum, val) => sum + val, 0);
+    const marksB = secBQs.map(q => Math.min(questionMarks[q.question_no] || 0, 5)).sort((a, b) => b - a).slice(0, 5).reduce((sum, val) => sum + val, 0);
+    const marksC = secCQs.map(q => Math.min(questionMarks[q.question_no] || 0, 10)).sort((a, b) => b - a).slice(0, 2).reduce((sum, val) => sum + val, 0);
+
+    return {
+      A: { graded: gradedA.length, total: secAQs.length, marks: marksA, maxMarks: 15 },
+      B: { graded: gradedB.length, total: secBQs.length, marks: marksB, maxMarks: 25 },
+      C: { graded: gradedC.length, total: secCQs.length, marks: marksC, maxMarks: 20 },
+    };
+  };
+
   const fontClass = 'text-sm';
+  const isReadAnswerActive = lastCommand && lastCommand.intent === 'read_answer';
 
   return (
     <div
       style={{ zoom: zoomLevel }}
       className="min-h-screen bg-black text-zinc-300 p-4 font-mono flex flex-col select-none transition-all duration-300 text-xs"
     >
+
+
+      {/* Active Command Visualizer HUD */}
+      {lastCommand && (
+        <div className="fixed bottom-24 right-6 z-[100] max-w-sm w-full px-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="border border-green-500/50 bg-zinc-950/95 backdrop-blur-md p-4 rounded shadow-2xl shadow-green-500/10 flex flex-col space-y-3 font-mono">
+            {/* Header */}
+            <div className="flex justify-between items-center border-b border-zinc-900 pb-2">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 rounded-full bg-green-500 animate-ping"></div>
+                <span className="text-[10px] text-green-400 font-extrabold uppercase tracking-widest">
+                  Command Executed
+                </span>
+              </div>
+              <button
+                onClick={() => setLastCommand(null)}
+                className="text-zinc-650 hover:text-white cursor-pointer font-bold text-xs"
+              >
+                &times;
+              </button>
+            </div>
+
+            {/* Transcript / Spoken Text */}
+            <div className="bg-zinc-900/60 p-2 border border-zinc-850 rounded">
+              <div className="text-[8px] text-zinc-550 uppercase tracking-widest font-bold mb-1">Teacher Said</div>
+              <div className="text-white font-bold text-xs italic">"{lastCommand.transcript}"</div>
+            </div>
+
+            {/* Intent-specific Visualizations */}
+            {(() => {
+              const intent = lastCommand.intent;
+              const value = lastCommand.value;
+              const response = lastCommand.response;
+
+              // 1. Status / Evaluation Progress
+              if (intent === 'evaluation_status') {
+                return (
+                  <div className="space-y-2 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Progress Visualization</div>
+                    {/* Animated Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[10px]">
+                        <span className="text-zinc-400">Completed: {Object.keys(questionMarks).length} / {questions.length}</span>
+                        <span className="text-green-400 font-bold">{progressPercent}%</span>
+                      </div>
+                      <div className="w-full h-2.5 bg-zinc-900 border border-zinc-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-1000 ease-out animate-progress-wave"
+                          style={{ width: `${progressPercent}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    {/* Status Info */}
+                    <div className="text-[10px] text-zinc-400 leading-relaxed font-sans mt-2">
+                      {response}
+                    </div>
+                  </div>
+                );
+              }
+
+              // 2. Where am I / Pinpoint Location
+              if (intent === 'where_am_i' || intent === 'current_question') {
+                const activeQ = questions[currentQuestionIndex - 1];
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Pinpointing Location</div>
+                    <div className="bg-zinc-900/40 p-2.5 border border-zinc-850 rounded flex items-center justify-between">
+                      <div>
+                        <span className="text-[8px] text-zinc-500 uppercase font-bold block">Active Section</span>
+                        <span className="text-white font-extrabold text-sm">{activeQ ? `Section ${activeQ.section}` : 'N/A'}</span>
+                      </div>
+                      <div className="h-6 w-px bg-zinc-800"></div>
+                      <div>
+                        <span className="text-[8px] text-zinc-550 uppercase font-bold block">Question No</span>
+                        <span className="text-green-400 font-extrabold text-sm">{activeQ ? activeQ.question_no : 'N/A'}</span>
+                      </div>
+                      <div className="h-6 w-px bg-zinc-800"></div>
+                      <div>
+                        <span className="text-[8px] text-zinc-550 uppercase font-bold block">Current Marks</span>
+                        <span className="text-yellow-400 font-extrabold text-sm">
+                          {activeQ ? `${questionMarks[activeQ.question_no] !== undefined ? questionMarks[activeQ.question_no] : 'PENDING'}` : '--'}
+                        </span>
+                      </div>
+                    </div>
+                    {/* Visual Radar Indicator */}
+                    <div className="flex justify-around items-center bg-zinc-950 p-2 border border-zinc-900 rounded text-[9px] font-bold text-zinc-650">
+                      <span className={activeQ?.section === 'A' ? 'text-green-400 font-black animate-pulse' : ''}>[ SEC A ]</span>
+                      <span className={activeQ?.section === 'B' ? 'text-green-400 font-black animate-pulse' : ''}>[ SEC B ]</span>
+                      <span className={activeQ?.section === 'C' ? 'text-green-400 font-black animate-pulse' : ''}>[ SEC C ]</span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 3. Scan Files
+              if (intent === 'scan_files') {
+                return (
+                  <div className="space-y-2 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Scanned student sheets</div>
+                    <div className="bg-zinc-900/30 max-h-32 overflow-auto p-1.5 border border-zinc-900 rounded space-y-1">
+                      {availableFiles.map((f) => (
+                        <div key={f.id} className="flex items-center justify-between text-[9px] p-1 bg-zinc-950/40 border border-zinc-900 rounded hover:border-green-500/35 transition-colors">
+                          <span className="text-zinc-300 truncate w-4/5 font-bold">{f.id}. {f.name}</span>
+                          <span className="text-[8px] bg-green-500/10 text-green-400 px-1 py-0.5 rounded font-extrabold uppercase animate-pulse">Found</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="text-[9px] text-zinc-500 font-bold uppercase mt-1">
+                      Total Discovered: {availableFiles.length} Sheets
+                    </div>
+                  </div>
+                );
+              }
+
+              // 4. Show Marks / Show Total Marks
+              if (intent === 'show_marks' || intent === 'show_total_marks') {
+                const activeQ = questions[currentQuestionIndex - 1];
+                return (
+                  <div className="space-y-2 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Marks Scoreboard</div>
+                    <div className="bg-zinc-900/60 p-3 border border-zinc-850 rounded text-center space-y-1">
+                      <div className="text-[9px] text-zinc-500 uppercase font-bold">
+                        {intent === 'show_total_marks' ? 'Evaluated Total Marks' : `Question ${activeQ?.question_no || '--'} Marks`}
+                      </div>
+                      <div className="text-3xl font-black text-green-400 animate-pulse">
+                        {intent === 'show_total_marks'
+                          ? `${Object.values(questionMarks).reduce((a, b) => Number(a) + Number(b), 0)}`
+                          : `${activeQ ? (questionMarks[activeQ.question_no] !== undefined ? questionMarks[activeQ.question_no] : 'Pending') : '--'}`
+                        }
+                      </div>
+                      <div className="text-[8px] text-zinc-550 uppercase">
+                        {intent === 'show_total_marks' ? 'of Best-N sections combined' : `Max ${activeQ?.section === 'A' ? 3 : activeQ?.section === 'B' ? 5 : 10} Marks`}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 5. Yes / No Confirmation
+              if (intent === 'yes' || intent === 'no') {
+                const isYes = intent === 'yes';
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Teacher Confirmation Decision</div>
+                    <div className={`border p-3 rounded text-center font-extrabold text-sm ${isYes
+                      ? 'border-green-500 bg-green-500/10 text-green-400 shadow-md shadow-green-500/5 animate-marks-flash-green'
+                      : 'border-red-500 bg-red-500/10 text-red-400 shadow-md shadow-red-500/5 animate-marks-flash-red'
+                      }`}>
+                      {isYes ? '✓ CONFIRMED (YES)' : '✗ CANCELLED (NO)'}
+                    </div>
+                    <div className="text-[9px] text-zinc-500 text-center leading-normal">
+                      {response}
+                    </div>
+                  </div>
+                );
+              }
+
+              // 6. Give Marks / Add Marks / Reduce Marks
+              if (intent === 'give_marks' || intent === 'add_marks' || intent === 'reduce_marks') {
+                const activeQ = questions[currentQuestionIndex - 1];
+                const isIncrease = intent === 'add_marks';
+                const isDecrease = intent === 'reduce_marks';
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Marks Mutation</div>
+                    <div className={`p-4 border rounded text-center transition-all duration-500 ${
+                      isIncrease 
+                        ? 'border-green-500 bg-green-500/10 animate-marks-flash-green' 
+                        : isDecrease 
+                          ? 'border-red-500 bg-red-500/10 animate-marks-flash-red'
+                          : 'border-green-500 bg-green-500/10 animate-marks-badge-pulse'
+                    }`}>
+                      <div className="flex justify-center items-center space-x-3 mb-2">
+                        <span className="text-zinc-400 text-xs font-bold">
+                          {intent === 'give_marks' ? 'Assigned' : isIncrease ? 'Added' : 'Reduced'}
+                        </span>
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-black border ${
+                          isIncrease 
+                            ? 'border-green-400 text-green-400 bg-green-950/40 animate-bounce' 
+                            : isDecrease 
+                              ? 'border-red-400 text-red-400 bg-red-950/40 animate-bounce' 
+                              : 'border-green-400 text-green-400 bg-green-950/40 animate-pulse'
+                        }`}>
+                          {value || 0}
+                        </div>
+                      </div>
+                      <span className="text-white font-extrabold text-xs">
+                        {activeQ ? `Question ${activeQ.question_no}` : 'Active Question'} score updated
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 7. Open File
+              if (intent === 'open_file' || intent === 'open_latest_file') {
+                return (
+                  <div className="space-y-2 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Student Sheet Loaded</div>
+                    <div className="bg-zinc-900/40 p-2.5 border border-zinc-850 rounded space-y-1.5 text-[10px]">
+                      <div>
+                        <span className="text-zinc-550 uppercase tracking-wider text-[8px] font-bold block">Student Profile</span>
+                        <span className="text-white font-bold">{student?.student_name || 'N/A'}</span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-550 uppercase tracking-wider text-[8px] font-bold block">Register Number</span>
+                        <span className="text-green-400 font-mono font-bold">{student?.register_number || 'N/A'}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 8. Repeat Command
+              if (intent === 'repeat') {
+                return (
+                  <div className="space-y-2">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Repeating Last Announcement</div>
+                    <div className="bg-zinc-900/60 p-3.5 border border-zinc-850 rounded text-center animate-flash-highlight">
+                      <span className="text-[8px] text-zinc-550 uppercase font-bold block mb-1">Audio Repeated</span>
+                      <span className="text-green-400 font-extrabold text-xs">
+                        "{response}"
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 9. Load Answer Key
+              if (intent === 'load_answer_key') {
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Answer Key Loader</div>
+                    <div className="bg-green-500/10 border border-green-500 p-3 rounded text-center animate-pulse">
+                      <div className="text-green-400 font-extrabold text-xs uppercase flex items-center justify-center space-x-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping"></span>
+                        <span>ANSWER KEY LOADED SUCCESSFULLY</span>
+                      </div>
+                      <span className="text-[9px] text-zinc-400 block mt-1.5">
+                        Expected answer key is now displayed in the automated evaluation panel.
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 10. Export PDF
+              if (intent === 'export_pdf') {
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">PDF Document Exporter</div>
+                    <div className="bg-zinc-900/60 p-3 border border-zinc-850 rounded space-y-2">
+                      <div className="flex justify-between text-[10px]">
+                        <span className="text-zinc-400">Downloading PDF Report</span>
+                        <span className="text-red-400 font-bold font-mono">1.2 MB</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-zinc-950 border border-zinc-900 rounded-full overflow-hidden">
+                        <div className="h-full bg-red-500 rounded-full animate-progress-wave w-full transition-all duration-1000"></div>
+                      </div>
+                      <span className="text-[9px] text-green-400 font-bold block text-center">✓ DOWNLOAD COMPLETE</span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 11. Export Excel
+              if (intent === 'export_excel') {
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">Excel Spreadsheet Generator</div>
+                    <div className="bg-zinc-900/60 p-3 border border-zinc-850 rounded space-y-2 text-[10px]">
+                      <div className="flex justify-between font-bold">
+                        <span className="text-white">Excel Report Generated</span>
+                        <span className="text-green-400 font-mono">240 KB</span>
+                      </div>
+                      <div className="flex space-x-1.5 text-[8px] font-bold mt-1">
+                        <span className="bg-green-500/10 text-green-400 px-1 py-0.5 rounded border border-green-500/20">[ Sheet 1: Scores ]</span>
+                        <span className="bg-zinc-950 text-zinc-500 px-1 py-0.5 rounded border border-zinc-900">[ Sheet 2: Audits ]</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 12. Print Result
+              if (intent === 'print_result') {
+                return (
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">Certificate Print Service</div>
+                    <div className="bg-zinc-900/60 p-3 border border-zinc-850 rounded space-y-2 text-center text-[10px]">
+                      <span className="text-white font-extrabold block">✓ PRINT DIALOG INITIATED</span>
+                      <span className="text-zinc-550">Premium design with border certificate layout prepared.</span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 13. Help Command
+              if (intent === 'help') {
+                return (
+                  <div className="space-y-3 font-mono animate-panel-entry">
+                    <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">Quick Voice Command Reference</div>
+                    <div className="grid grid-cols-2 gap-2 text-[9px]">
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-green-400 font-extrabold block">"open file [num]"</span>
+                        <span className="text-zinc-500">Load student answer sheet</span>
+                      </div>
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-green-400 font-extrabold block">"give [num] marks"</span>
+                        <span className="text-zinc-500">Grade active question</span>
+                      </div>
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-green-400 font-extrabold block">"next" / "previous"</span>
+                        <span className="text-zinc-500">Navigate questions</span>
+                      </div>
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-green-400 font-extrabold block">"where am i"</span>
+                        <span className="text-zinc-500">Locate active question</span>
+                      </div>
+                    </div>
+                    <div className="text-[8.5px] text-zinc-550 italic text-center">Say "more commands" to view all remaining commands.</div>
+                  </div>
+                );
+              }
+
+              // 14. More Commands Reference
+              if (intent === 'more_commands') {
+                return (
+                  <div className="space-y-3 font-mono animate-panel-entry">
+                    <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">Extended Command Reference</div>
+                    <div className="grid grid-cols-2 gap-2 text-[9px]">
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-yellow-400 font-extrabold block">"revaluate [num]"</span>
+                        <span className="text-zinc-500">Submit question audit</span>
+                      </div>
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-yellow-400 font-extrabold block">"export pdf / excel"</span>
+                        <span className="text-zinc-500">Download report cards</span>
+                      </div>
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-yellow-400 font-extrabold block">"finish evaluation"</span>
+                        <span className="text-zinc-500">Calculate final score</span>
+                      </div>
+                      <div className="p-2 bg-zinc-900/60 border border-zinc-850 rounded space-y-1">
+                        <span className="text-yellow-400 font-extrabold block">"stop"</span>
+                        <span className="text-zinc-500">Save session and exit</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              // 15. Summary Section Breakdown
+              if (intent === 'summary') {
+                const breakdown = getSectionBreakdown();
+                return (
+                  <div className="space-y-3 font-mono animate-panel-entry">
+                    <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">Evaluation Summary</div>
+                    
+                    <div className="space-y-2 text-xs">
+                      {/* Section A */}
+                      <div className="bg-zinc-950 p-2 border border-zinc-900 rounded">
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-white font-bold">Section A</span>
+                          <span className="text-[10px] text-zinc-500 font-bold">{breakdown.A.graded}/{breakdown.A.total} {breakdown.A.graded === breakdown.A.total ? '✅' : '⏳'}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono text-green-400">
+                            {Array(breakdown.A.graded).fill('█').join('').padEnd(breakdown.A.total, '░')}
+                          </span>
+                          <span className="font-bold text-white">{breakdown.A.marks}/{breakdown.A.maxMarks}</span>
+                        </div>
+                      </div>
+
+                      {/* Section B */}
+                      <div className="bg-zinc-950 p-2 border border-zinc-900 rounded">
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-white font-bold">Section B</span>
+                          <span className="text-[10px] text-zinc-500 font-bold">{breakdown.B.graded}/{breakdown.B.total} {breakdown.B.graded === breakdown.B.total ? '✅' : '⏳'}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono text-green-400">
+                            {Array(breakdown.B.graded).fill('█').join('').padEnd(breakdown.B.total, '░')}
+                          </span>
+                          <span className="font-bold text-white">{breakdown.B.marks}/{breakdown.B.maxMarks}</span>
+                        </div>
+                      </div>
+
+                      {/* Section C */}
+                      <div className="bg-zinc-950 p-2 border border-zinc-900 rounded">
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-white font-bold">Section C</span>
+                          <span className="text-[10px] text-zinc-500 font-bold">{breakdown.C.graded}/{breakdown.C.total} {breakdown.C.graded === breakdown.C.total ? '✅' : '⏳'}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono text-green-400">
+                            {Array(breakdown.C.graded).fill('█').join('').padEnd(breakdown.C.total, '░')}
+                          </span>
+                          <span className="font-bold text-white">{breakdown.C.marks}/{breakdown.C.maxMarks}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              // Default standard fallback visual
+              return (
+                <div className="space-y-1.5">
+                  <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">System feedback</div>
+                  <p className="text-[10px] text-zinc-300 leading-normal font-sans">{response}</p>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       {/* Top Header */}
       <div className="flex flex-col space-y-4 mb-6 pb-4 border-b border-zinc-800">
@@ -791,7 +1262,7 @@ export const Dashboard: React.FC = () => {
                 }
               >
                 {activeQuestionData ? (
-                  <div className={`space-y-4 h-full flex flex-col ${fontClass}`}>
+                  <div key={currentQuestionIndex} className={`animate-slide-in-${slideDirection} space-y-4 h-full flex flex-col ${fontClass}`}>
                     <div className="bg-zinc-950 p-4 border border-zinc-900 rounded">
                       <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5 flex items-center space-x-1.5">
                         <div className="w-1.5 h-1.5 rounded-full bg-zinc-500"></div>
@@ -800,7 +1271,11 @@ export const Dashboard: React.FC = () => {
                       <p className="text-white font-semibold leading-relaxed">{activeQuestionData.question}</p>
                     </div>
 
-                    <div className="flex-1 overflow-auto bg-zinc-950 p-4 border border-zinc-900 rounded">
+                    <div className={`flex-1 overflow-auto bg-zinc-950 p-4 border rounded transition-all duration-300 ${
+                      isReadAnswerActive 
+                        ? 'border-blue-500/85 animate-blue-glow shadow-[0_0_15px_rgba(59,130,246,0.15)]' 
+                        : 'border-zinc-900'
+                    }`}>
                       <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5 flex items-center space-x-1.5">
                         <div className="w-1.5 h-1.5 rounded-full bg-zinc-500"></div>
                         <span>Student's Written Answer</span>
@@ -1126,38 +1601,47 @@ export const Dashboard: React.FC = () => {
                 </form>
               </TerminalPanel>
 
-              <TerminalPanel title="Revaluation Change History (Audits)" className="flex-1">
+              <TerminalPanel title="Revaluation Change History (Audits)" className="flex-1 animate-panel-entry">
                 <div className="space-y-4 h-full flex flex-col">
                   <div className="flex-1 overflow-auto pr-1">
-                    <table className="w-full text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="border-b border-zinc-850 text-zinc-500 uppercase tracking-widest font-bold bg-zinc-950/80">
-                          <th className="py-2 px-3">Qn No</th>
-                          <th className="py-2 px-3">Old Marks</th>
-                          <th className="py-2 px-3">New Marks</th>
-                          <th className="py-2 px-3">Audit Reason</th>
-                          <th className="py-2 px-3">Similarity</th>
-                          <th className="py-2 px-3 text-right">Timestamp</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-900">
+                    {auditHistory.length === 0 ? (
+                      <div className="text-center text-zinc-600 py-12 font-mono text-xs">
+                        No auditor adjustments recorded.
+                      </div>
+                    ) : (
+                      <div className="relative pl-6 border-l border-zinc-800 space-y-6 py-2 ml-3">
                         {auditHistory.map((audit) => (
-                          <tr key={audit.id} className="hover:bg-zinc-950/20 transition-colors">
-                            <td className="py-2.5 px-3 text-white font-bold">{audit.question_no}</td>
-                            <td className="py-2.5 px-3 text-red-400 font-mono">{audit.old_marks}</td>
-                            <td className="py-2.5 px-3 text-green-400 font-bold font-mono">{audit.new_marks}</td>
-                            <td className="py-2.5 px-3 text-zinc-300">{audit.reason}</td>
-                            <td className="py-2.5 px-3 text-zinc-500 font-mono">{audit.similarity}%</td>
-                            <td className="py-2.5 px-3 text-right text-zinc-500 font-mono">{audit.timestamp}</td>
-                          </tr>
+                          <div key={audit.id} className="relative group animate-panel-entry">
+                            {/* Timeline node dot */}
+                            <div className="absolute -left-[30px] top-1.5 w-3.5 h-3.5 rounded-full bg-zinc-950 border-2 border-yellow-500 flex items-center justify-center shadow-[0_0_8px_rgba(234,179,8,0.3)]">
+                              <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full animate-pulse"></div>
+                            </div>
+
+                            <div className="bg-zinc-950 p-3.5 border border-zinc-900 rounded-md hover:border-yellow-500/50 transition-all duration-300">
+                              <div className="flex justify-between items-center text-[10px] mb-1.5">
+                                <span className="text-white font-extrabold uppercase bg-yellow-500/10 border border-yellow-500/20 px-1.5 py-0.5 rounded">
+                                  Question {audit.question_no}
+                                </span>
+                                <span className="text-zinc-500 font-mono font-bold">{audit.timestamp}</span>
+                              </div>
+
+                              <p className="text-zinc-300 text-xs leading-relaxed italic mb-2">
+                                "{audit.reason}"
+                              </p>
+
+                              <div className="flex items-center space-x-3 text-[10px] font-mono border-t border-zinc-900 pt-2">
+                                <span className="text-zinc-500 uppercase font-bold">Marks Adjusted:</span>
+                                <span className="text-red-400 font-bold line-through">{audit.old_marks}m</span>
+                                <span className="text-zinc-500 font-bold">&rarr;</span>
+                                <span className="text-green-400 font-bold">{audit.new_marks}m</span>
+                                <span className="text-zinc-700 font-bold">|</span>
+                                <span className="text-zinc-500">Similarity: {audit.similarity}%</span>
+                              </div>
+                            </div>
+                          </div>
                         ))}
-                        {auditHistory.length === 0 && (
-                          <tr>
-                            <td colSpan={6} className="text-center text-zinc-600 py-10">No auditor adjustments recorded.</td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TerminalPanel>
@@ -1285,7 +1769,16 @@ export const Dashboard: React.FC = () => {
             className="flex-1"
             headerRight={
               questions.length > 0 && (
-                <span>{progressPercent}% Done</span>
+                <div className="flex items-center space-x-2">
+                  <span className="text-[9px] text-zinc-550 font-bold uppercase hidden sm:inline">Progress:</span>
+                  <div className="w-16 h-1.5 bg-zinc-950 border border-zinc-900 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-green-500 rounded-full transition-all duration-500 ease-out"
+                      style={{ width: `${progressPercent}%` }}
+                    ></div>
+                  </div>
+                  <span className="text-green-400 font-bold font-mono text-[9px]">{progressPercent}%</span>
+                </div>
               )
             }
           >
@@ -1297,6 +1790,9 @@ export const Dashboard: React.FC = () => {
                   const isPulse = lastUpdatedQ === q.question_no;
                   const isAttended = attendedQuestions?.attended.includes(q.question_no) || hasMark;
                   const isUnattended = attendedQuestions?.unattended.includes(q.question_no);
+                  const isWhereAmIActive = lastCommand && (lastCommand.intent === 'where_am_i' || lastCommand.intent === 'current_question');
+                  const isRevalTarget = currentView === 'revaluation' && revalQNo === q.question_no;
+                  const isAttendedQuestionsActive = lastCommand && lastCommand.intent === 'attended_questions';
 
                   let gridStyle: React.CSSProperties = {};
                   let gridClass = 'flex flex-col items-center justify-center py-3.5 border font-mono rounded cursor-pointer transition-all duration-300';
@@ -1313,20 +1809,32 @@ export const Dashboard: React.FC = () => {
                   }
 
                   if (isActive) {
-                    gridClass += ' border-[var(--primary-accent)] font-bold scale-102 z-10';
+                    gridClass += ` border-[var(--primary-accent)] font-bold scale-102 z-10 ${
+                      isWhereAmIActive ? 'animate-target-pulse' : ''
+                    }`;
                     gridStyle = {
                       backgroundColor: `var(${secBgVar})`,
                       color: `var(${secTextVar})`,
-                      boxShadow: `0 0 12px var(--primary-accent)`,
+                      boxShadow: isWhereAmIActive ? undefined : `0 0 12px var(--primary-accent)`,
+                    };
+                  } else if (isRevalTarget) {
+                    gridClass += ' border-yellow-500 animate-reval-pulse font-bold scale-102 z-10';
+                    gridStyle = {
+                      backgroundColor: `var(${secBgVar})`,
+                      color: `var(${secTextVar})`,
                     };
                   } else if (isAttended) {
-                    gridClass += ' border-[var(--success-color)] animate-breathe-attended';
+                    gridClass += ` border-[var(--success-color)] animate-breathe-attended ${
+                      isAttendedQuestionsActive ? 'shadow-[0_0_15px_rgba(34,197,94,0.5)] border-green-400 scale-102 z-10' : ''
+                    }`;
                     gridStyle = {
                       backgroundColor: `var(${secBgVar})`,
                       color: `var(${secTextVar})`,
                     };
                   } else if (isUnattended) {
-                    gridClass += ' border-[var(--danger-color)] animate-breathe-unattended';
+                    gridClass += ` border-[var(--danger-color)] animate-breathe-unattended ${
+                      isAttendedQuestionsActive ? 'shadow-[0_0_15px_rgba(239,68,68,0.5)] border-red-400 scale-102 z-10' : ''
+                    }`;
                     gridStyle = {
                       backgroundColor: `var(${secBgVar})`,
                       color: `var(${secTextVar})`,
@@ -1353,7 +1861,10 @@ export const Dashboard: React.FC = () => {
                         }`}
                       className={`${gridClass} ${isPulse ? 'animate-update-flash' : ''}`}
                     >
-                      <span className="text-[10px] font-bold tracking-wider">{q.question_no}</span>
+                      <span className="text-[10px] font-bold tracking-wider flex flex-col items-center">
+                        <span>{q.question_no}</span>
+                        {isActive && isWhereAmIActive && <span className="text-[7px] text-green-400 font-normal uppercase mt-0.5">(You)</span>}
+                      </span>
                       <span className="text-[8px] mt-1 uppercase font-bold">
                         {hasMark ? `${questionMarks[q.question_no]}m` : (isUnattended ? 'unattended' : 'pending')}
                       </span>
@@ -1504,8 +2015,8 @@ export const Dashboard: React.FC = () => {
             backgroundColor: isDarkMode ? 'rgba(30, 30, 32, 0.75)' : 'rgba(242, 239, 233, 0.82)',
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
-            boxShadow: isDarkMode 
-              ? '0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(255, 255, 255, 0.15)' 
+            boxShadow: isDarkMode
+              ? '0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(255, 255, 255, 0.15)'
               : '0 8px 32px 0 rgba(0, 0, 0, 0.12), inset 0 0 12px rgba(255, 255, 255, 0.65)',
             pointerEvents: 'none',
             zIndex: 99999,
@@ -1518,16 +2029,75 @@ export const Dashboard: React.FC = () => {
             fontFamily: 'monospace'
           }}
         >
-          <div className={`text-[9px] font-bold uppercase tracking-wider mb-2 flex items-center space-x-1 ${
-            isDarkMode ? 'text-zinc-400' : 'text-zinc-600'
-          }`}>
+          <div className={`text-[9px] font-bold uppercase tracking-wider mb-2 flex items-center space-x-1 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'
+            }`}>
             <Search className="w-3 h-3 text-green-400 animate-pulse" />
             <span>LENS: {magnifierTag || 'NONE'}</span>
           </div>
-          <div className={`text-[13px] font-extrabold break-words leading-normal select-none ${
-            isDarkMode ? 'text-white' : 'text-zinc-950'
-          }`}>
+          <div className={`text-[13px] font-extrabold break-words leading-normal select-none ${isDarkMode ? 'text-white' : 'text-zinc-950'
+            }`}>
             {magnifierText || '(Empty Space)'}
+          </div>
+        </div>
+      )}
+
+      {/* Finish Evaluation Fullscreen Overlay */}
+      {lastCommand && lastCommand.intent === 'finish_evaluation' && (
+        <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-[99999] flex flex-col items-center justify-center space-y-6 font-mono p-4 animate-in fade-in zoom-in-95 duration-500">
+          <div className="border border-green-500/30 bg-zinc-950 p-8 rounded shadow-2xl max-w-lg w-full text-center space-y-6 relative overflow-hidden">
+            {/* Glow corner effects */}
+            <div className="absolute -top-10 -right-10 w-24 h-24 bg-green-500/10 rounded-full blur-2xl"></div>
+            <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-green-500/10 rounded-full blur-2xl"></div>
+            
+            {/* Animated Badge */}
+            <div className="w-16 h-16 rounded-full border border-green-500 bg-green-500/10 flex items-center justify-center mx-auto animate-bounce">
+              <Award className="w-8 h-8 text-green-400" />
+            </div>
+
+            <div className="space-y-2">
+              <h1 className="text-xl font-black text-green-400 tracking-widest uppercase animate-pulse">
+                EVALUATION COMPLETE!
+              </h1>
+              <p className="text-[10px] text-zinc-550 uppercase tracking-widest font-bold">
+                Blind Evaluator Grading Engine
+              </p>
+            </div>
+
+            <div className="bg-zinc-900/60 p-4 border border-zinc-850 rounded text-left">
+              <p className="text-zinc-350 text-xs leading-relaxed font-sans">
+                {lastCommand.response}
+              </p>
+            </div>
+
+            <button
+              onClick={() => {
+                setLastCommand(null);
+                setCurrentView('result');
+              }}
+              className="w-full py-2.5 border border-green-500 bg-green-500/10 hover:bg-green-500/20 text-green-400 font-extrabold uppercase text-xs rounded transition-all cursor-pointer"
+            >
+              [ Open Results Scorecard ]
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Stop Session Fullscreen Overlay */}
+      {lastCommand && lastCommand.intent === 'stop' && (
+        <div className="fixed inset-0 bg-zinc-950/85 backdrop-grayscale z-[99999] flex flex-col items-center justify-center space-y-4 font-mono p-4 animate-in fade-in duration-700">
+          <div className="flex flex-col items-center space-y-4">
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-4 border-zinc-850"></div>
+              <div className="absolute inset-0 rounded-full border-4 border-t-zinc-400 border-r-zinc-400/30 animate-spin"></div>
+            </div>
+            <div className="text-center space-y-1.5">
+              <h2 className="text-white font-extrabold text-xs uppercase tracking-widest animate-pulse">
+                Saving Grading Session
+              </h2>
+              <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold">
+                Please wait, closing workspace...
+              </p>
+            </div>
           </div>
         </div>
       )}

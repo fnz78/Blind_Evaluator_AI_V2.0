@@ -1,0 +1,19 @@
+# 8 CONCLUSION
+
+The "Blind Evaluator AI" project has successfully demonstrated the viability of a local, voice-controlled answer paper evaluation system designed specifically for visually impaired and blind teachers. By combining local automatic speech recognition models, layout-aware document parsers, and a secure database engine, the application provides an accessible and private grading platform. The successful completion of all development phases confirms that complex academic assessment tasks can be managed entirely through voice interaction, removing the systemic barriers that previously excluded visually impaired educators from autonomous grading workflows.
+
+## 8.1 SUMMARY OF COMPLETED WORK
+
+The implementation of the system followed a structured phase-based software engineering methodology, resulting in a fully integrated, offline-first application. The backend core was established using the Python programming language and the FastAPI web framework, served locally via Uvicorn to support asynchronous API request execution. Voice infrastructure was developed by integrating the Faster-Whisper library, which performs local speech-to-text transcription, and a fuzzy string matching engine to resolve vocal commands. Document extraction parsers were created to read PDF, DOCX, and text answer sheets, which were then linked to a relational SQLite database via SQLAlchemy. Finally, an accessibility-first React frontend dashboard console was developed to provide high-visibility status matrices and synchronised visual wave indicators that match browser-based SpeechSynthesis playback.
+
+## 8.2 RESEARCH CONTRIBUTIONS AND ACCESSIBILITY ADVANCES
+
+The project makes significant contributions to the domain of assistive educational technology. By establishing a voice-first interaction loop, the application restores professional autonomy to blind educators, eliminating the need for sighted grading assistants and reducing administrative overhead. The system addresses the limitations of generic screen readers by automatically parsing document layouts to extract student answer text and read it directly, reducing user cognitive fatigue. Additionally, the offline-first execution model guarantees absolute student data confidentiality and secure local storage, fully complying with institutional data protection regulations while eliminating internet-induced speech recognition latency.
+
+## 8.3 SYSTEM LIMITATIONS AND TECHNICAL CONSTRAINTS
+
+Despite the successful implementation of the platform, several technical and system limitations were identified during evaluation. Running the Faster-Whisper automatic speech-to-text model locally on consumer-grade hardware requires a substantial system memory and processor allocation, which can cause processing latency on devices lacking dedicated graphics cards. Furthermore, the accuracy of voice command recognition remains dependent on the quality of the microphone peripheral and the background noise level of the environment. The document parsing engines are also technically restricted to typed, machine-readable digital papers or clean scanned documents, meaning the system is currently unable to process or evaluate handwritten student examinations.
+
+## 8.4 RECOMMENDATIONS FOR FUTURE WORK
+
+Future research and development will focus on expanding the capability and versatility of the evaluation system. A key recommendation is the integration of offline handwritten text recognition models to enable the autonomous grading of handwritten exam papers. Additionally, the system could be enhanced by localising the speech recognition and voice commands to support regional languages, making the application accessible to a wider demographic of educators. Finally, the subject answer key comparison engine could incorporate local, fine-tuned large language models to perform context-aware semantic similarity evaluations, providing teachers with more nuanced suggestions during revaluation.

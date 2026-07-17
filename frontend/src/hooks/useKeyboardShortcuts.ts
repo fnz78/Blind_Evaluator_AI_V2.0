@@ -52,6 +52,7 @@ export const useKeyboardShortcuts = () => {
         case 'Digit7':
         case 'Digit8':
         case 'Digit9':
+        case 'Digit 10':
           event.preventDefault();
           const marks = parseInt(event.key);
           assignMarks(marks);

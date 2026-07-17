@@ -29,7 +29,7 @@ export const Results: React.FC = () => {
     );
   }
 
-  // ✅ Use REAL data from API
+  //  Use REAL data from API
   const sections = [
     {
       name: "Section A",

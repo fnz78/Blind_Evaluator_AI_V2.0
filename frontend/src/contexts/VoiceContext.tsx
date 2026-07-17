@@ -11,6 +11,14 @@ export interface VoiceLogEntry {
   timestamp: string;
 }
 
+export interface CommandState {
+  transcript: string;
+  intent: string;
+  value: any;
+  response: string;
+  timestamp: number;
+}
+
 interface VoiceContextType {
   isListening: boolean;
   isThinking: boolean;
@@ -24,6 +32,8 @@ interface VoiceContextType {
   triggerVoiceCommand: () => Promise<void>;
   addManualCommand: (cmd: string) => Promise<void>;
   clearHistory: () => void;
+  lastCommand: CommandState | null;
+  setLastCommand: (cmd: CommandState | null) => void;
 }
 
 const VoiceContext = createContext<VoiceContextType | undefined>(undefined);
@@ -91,6 +101,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [voiceLog, setVoiceLog] = useState<VoiceLogEntry[]>([]);
   const [currentView, setCurrentView] = useState<ViewMode>('file_browser');
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [lastCommand, setLastCommand] = useState<CommandState | null>(null);
 
   // Synchronized backend-driven Text-to-Speech (TTS) engine
   React.useEffect(() => {
@@ -114,22 +125,23 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const cleanIntent = intent.toLowerCase().trim();
     if (cleanIntent === 'scan_files' || cleanIntent === 'close_file') {
       setCurrentView('file_browser');
-    } else if (cleanIntent === 'open_file' || cleanIntent === 'open_latest_file') {
+    } else if (cleanIntent === 'open_file' || cleanIntent === 'open_latest_file' || cleanIntent === 'where_am_i' || cleanIntent === 'current_question') {
       setCurrentView('workspace');
     } else if (cleanIntent === 'check_answer') {
       setCurrentView('check_answer');
-    } else if (cleanIntent === 'summary') {
+    } else if (cleanIntent === 'summary' || cleanIntent === 'evaluation_status' || cleanIntent === 'attended_questions' || cleanIntent === 'show_marks' || cleanIntent === 'show_total_marks') {
       setCurrentView('summary');
     } else if (cleanIntent === 'finish_evaluation' || cleanIntent === 'show_result') {
       setCurrentView('result');
     } else if (cleanIntent === 'revaluate' || cleanIntent === 'show_history') {
       setCurrentView('revaluation');
-    } else if (['next', 'previous', 'go_to_question', 'give_marks', 'add_marks', 'reduce_marks', 'show_marks', 'show_total_marks', 'read_answer', 'read_file', 'repeat', 'yes', 'no'].includes(cleanIntent)) {
+    } else if (['next', 'previous', 'go_to_question', 'give_marks', 'add_marks', 'reduce_marks', 'read_answer', 'read_file', 'repeat', 'yes', 'no'].includes(cleanIntent)) {
       setCurrentView(prev => (prev === 'file_browser' ? 'workspace' : prev));
     }
   };
 
   const startRecording = async () => {
+    setLastCommand(null);
     try {
       await api.startVoice();
 
@@ -152,6 +164,13 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const audioBlob = new Blob(chunks, { type: 'audio/webm' });
         try {
           const res = await api.uploadVoiceCommand(audioBlob);
+          setLastCommand({
+            transcript: res.transcript || '',
+            intent: res.intent || '',
+            value: res.value,
+            response: res.response || '',
+            timestamp: Date.now()
+          });
 
           const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           const newEntries: VoiceLogEntry[] = [
@@ -234,6 +253,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const addManualCommand = async (cmd: string) => {
+    setLastCommand(null);
     setIsThinking(true);
     setLastTranscript(cmd);
     setVoiceConfidence(100);
@@ -252,6 +272,13 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     try {
       const res = await api.sendCommand(normalized);
+      setLastCommand({
+        transcript: res.transcript || cmd,
+        intent: res.intent || '',
+        value: res.value,
+        response: res.response || '',
+        timestamp: Date.now()
+      });
       const responseText = res.response || '';
       const intent = res.intent || '';
 
@@ -297,7 +324,9 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setCurrentView,
       triggerVoiceCommand,
       addManualCommand,
-      clearHistory
+      clearHistory,
+      lastCommand,
+      setLastCommand
     }}>
       {children}
     </VoiceContext.Provider>

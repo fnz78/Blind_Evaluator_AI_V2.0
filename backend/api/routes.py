@@ -230,6 +230,39 @@ async def open_file(request: FileOpenRequest):
         session["register_number"] = details.get("register_number", f"STU{datetime.now().strftime('%Y%m%d%H%M%S')}")
         session["subject"] = details.get("subject", "DS")
         
+        # Save student to database
+        from backend.evaluation.db_integration import save_student_to_db, save_session_to_db
+        from backend.db.db_service import load_evaluations_from_db, load_session_from_db
+        
+        save_student_to_db(
+            session["student_name"],
+            session["register_number"],
+            session["subject"]
+        )
+        
+        # Load previous session & marks
+        saved_marks = load_evaluations_from_db(session["register_number"])
+        session["question_marks"] = {}
+        for item in saved_marks:
+            session["question_marks"][item.question_no] = item.marks
+            
+        saved_session = load_session_from_db(session["register_number"])
+        if saved_session:
+            session["current_question"] = saved_session.current_question
+            session["total_marks"] = saved_session.total_marks
+        else:
+            session["current_question"] = 1
+            session["total_marks"] = 0
+            save_session_to_db(session["register_number"], 1, 0)
+            
+        # Set current marks based on active question
+        current_idx = session["current_question"] - 1
+        if 0 <= current_idx < len(questions):
+            active_q = questions[current_idx]
+            session["current_marks"] = session["question_marks"].get(active_q.get("question_no"), 0)
+        else:
+            session["current_marks"] = 0
+            
         # Try to load answer key
         if session.get("subject"):
             answer_key = load_answer_key_by_subject(session["subject"])

@@ -348,3 +348,227 @@ html.eye-protection-active::after {
   z-index: 50 !important;
   box-shadow: 0 0 15px var(--success-color-40) !important;
 }
+
+/* Slide from right to left (Next) */
+@keyframes slide-in-right-left {
+  0% {
+    transform: translateX(35px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Slide from left to right (Previous) */
+@keyframes slide-in-left-right {
+  0% {
+    transform: translateX(-35px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-next {
+  animation: slide-in-right-left 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-in-prev {
+  animation: slide-in-left-right 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Flash Highlight for repeat command */
+@keyframes flash-highlight {
+
+  0%,
+  100% {
+    background-color: rgba(39, 39, 42, 0.6);
+    border-color: rgba(64, 65, 70, 1);
+    box-shadow: none;
+  }
+
+  50% {
+    background-color: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.7);
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.25);
+  }
+}
+
+.animate-flash-highlight {
+  animation: flash-highlight 1.5s ease-in-out infinite;
+}
+
+/* Blue glow pulse for read_answer command */
+@keyframes blue-glow-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 5px rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.7);
+    border-color: rgba(59, 130, 246, 1);
+  }
+}
+
+.animate-blue-glow {
+  animation: blue-glow-pulse 1.8s ease-in-out infinite;
+}
+
+/* Progress bar wave animation */
+@keyframes progress-wave {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-progress-wave {
+  background: linear-gradient(270deg, var(--success-color), #22c55e, #86efac, var(--success-color));
+  background-size: 400% 400%;
+  animation: progress-wave 3s ease infinite;
+}
+
+/* Target question matrix pulsing highlight */
+@keyframes target-pulse-highlight {
+
+  0%,
+  100% {
+    transform: scale(1.02);
+    box-shadow: 0 0 12px var(--primary-accent);
+  }
+
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 24px var(--primary-accent), 0 0 8px rgba(34, 197, 94, 0.4);
+    border-color: #22c55e !important;
+  }
+}
+
+.animate-target-pulse {
+  animation: target-pulse-highlight 1.2s ease-in-out infinite;
+}
+
+/* Revaluation target pulse */
+@keyframes reval-pulse-highlight {
+
+  0%,
+  100% {
+    border-color: #eab308;
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.2);
+  }
+
+  50% {
+    border-color: #fef08a;
+    box-shadow: 0 0 20px rgba(234, 179, 8, 0.6);
+  }
+}
+
+.animate-reval-pulse {
+  animation: reval-pulse-highlight 1.5s ease-in-out infinite;
+}
+
+/* Smooth panel entrance transition */
+@keyframes panel-entry {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-entry {
+  animation: panel-entry 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* File card slide-in transition */
+@keyframes file-card-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-file-card-entry {
+  animation: file-card-slide-in 0.4s ease-out forwards;
+}
+
+/* Premium Grade Badge pulse/glow */
+@keyframes grade-badge-glow {
+
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.15);
+  }
+
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+  }
+}
+
+.animate-grade-badge {
+  animation: grade-badge-glow 2s ease-in-out infinite;
+}
+
+/* Marks flash green/red */
+@keyframes flash-green {
+
+  0%,
+  100% {
+    background-color: rgba(34, 197, 94, 0.05);
+    box-shadow: none;
+  }
+
+  50% {
+    background-color: rgba(34, 197, 94, 0.25);
+    box-shadow: 0 0 25px rgba(34, 197, 94, 0.4);
+  }
+}
+
+@keyframes flash-red {
+
+  0%,
+  100% {
+    background-color: rgba(239, 68, 68, 0.05);
+    box-shadow: none;
+  }
+
+  50% {
+    background-color: rgba(239, 68, 68, 0.25);
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.4);
+  }
+}
+
+.animate-marks-flash-green {
+  animation: flash-green 1.2s ease-in-out forwards;
+}
+
+.animate-marks-flash-red {
+  animation: flash-red 1.2s ease-in-out forwards;
+}

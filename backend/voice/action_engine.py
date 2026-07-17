@@ -348,6 +348,13 @@ def execute_action(intent, value):
 
         session["current_question"] += 1
 
+        if session.get("register_number"):
+            save_session_to_db(
+                session["register_number"],
+                session["current_question"],
+                session["total_marks"]
+            )
+
         current_q = session[
             "current_question"
         ]
@@ -438,6 +445,13 @@ def execute_action(intent, value):
         # --------------------------------
 
         session["current_question"] -= 1
+
+        if session.get("register_number"):
+            save_session_to_db(
+                session["register_number"],
+                session["current_question"],
+                session["total_marks"]
+            )
 
         current_q = session[
             "current_question"
@@ -668,6 +682,13 @@ def execute_action(intent, value):
 
         session["current_question"] = target_index
     
+        if session.get("register_number"):
+            save_session_to_db(
+                session["register_number"],
+                session["current_question"],
+                session["total_marks"]
+            )
+
         current = questions[target_index - 1]
 
         section = current["section"]
@@ -721,9 +742,9 @@ def execute_action(intent, value):
             if value > pending_reval.get("max_marks", 10):
                 return f"Cannot give {value} marks. Max for this section is {pending_reval.get('max_marks', 10)}."
         
-        session["pending_action"] = "give_marks"
-        session["pending_value"] = value
-        return f"You want to give {value} marks to {session.get('pending_question')}. Say yes or no."
+            session["pending_action"] = "give_marks"
+            session["pending_value"] = value
+            return f"You want to give {value} marks to {session.get('pending_question')}. Say yes or no."
        
 
         # ============================================
@@ -2012,6 +2033,13 @@ def execute_action(intent, value):
         # Set current question
         session["current_question"] = q_index
 
+        if session.get("register_number"):
+            save_session_to_db(
+                session["register_number"],
+                session["current_question"],
+                session["total_marks"]
+            )
+
         # Get max marks for this section
         if section == "A":
             max_marks = config.get("per_question_a", 3)
@@ -2135,8 +2163,9 @@ def execute_action(intent, value):
             ("Evaluation", "where, status, summary"),
             ("Results", "finish, result"),
             ("Revaluation", "revaluate, history"), 
+            ("Export", "export pdf, export excel, print result"),
             ("System", "help, more, stop, yes, no")
-        ] 
+        ]
     
         session["help_index"] = 0
         category, commands = session["help_categories"][0]

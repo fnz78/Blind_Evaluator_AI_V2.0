@@ -226,7 +226,7 @@ def save_revaluation_audit_to_db(register_number, question_no, old_marks, new_ma
         db.add(audit)
         db.commit()
         db.refresh(audit)
-        print(f" Revaluation audit saved: {question_no} {old_marks}→{new_marks}")
+        print(f" Revaluation audit saved: {question_no} {old_marks}->{new_marks}")
         return audit
     except Exception as e:
         print(f" Error saving audit: {e}")
