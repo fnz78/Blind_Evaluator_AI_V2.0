@@ -24,13 +24,64 @@ The output design prioritises multi-sensory feedback to confirm actions and deli
 * **Visual Interface Outputs**: For users with partial sight, the system outputs high-contrast visual grids. The question status matrix uses distinct colours (such as vivid green for evaluated, red for unattended, and white for active questions) with glowing box shadows and smooth CSS transitions.
 * **Structured Document Exports**: The final outputs are structured, accessible Excel spreadsheets and PDF grading sheets that compile student registration numbers, individual question marks, totals, percentages, letter grades, and revaluation audit records.
 
-## 4.4 MODULARITY CRITERIA
+## 4.4 MODULARITY CRITERIA AND MODULE ARCHITECTURE
 
-The application's architecture is structured around high cohesion and low coupling to simplify maintenance and testing:
+The software architecture of "Blind Evaluator AI" is structured around the principles of high intra-module cohesion and low inter-module coupling. This modular design separates processing responsibilities into distinct software subsystems, ensuring that modifications to individual components—such as upgrading speech-to-text recognition algorithms or altering report rendering layouts—can occur without disrupting database persistence logic, document parsing operations, or evaluation state management. The system comprises eleven core modules distributed across the backend service layer and frontend presentation layer, each serving a dedicated purpose within the accessible evaluation pipeline.
 
-* **Separation of Frontend and Backend**: The application is split into a React-based frontend dashboard and a FastAPI backend service. Communication is handled entirely through a REST API layer with sixteen endpoints, allowing either layer to be refactored independently.
-* **Discrete Backend Engines**: The backend is divided into separate modules including `voice` (speech processing and intent engine), `parser` (document text extraction), `evaluation` (marks, result, and answer key engines), and `db` (database models and connections). This modular structure allowed developers to upgrade the speech engine from Vosk to Faster-Whisper without modifying the database schema or document parser logic.
-* **Auditing and Persistence Independence**: The database and revaluation audit trail operate as a standalone layer. This ensures that modifications made during revaluation are tracked and logged without interfering with the core grading calculation engine.
+### 4.4.1 Voice Infrastructure and Intent Processing Module (`backend/voice`)
+
+* **Purpose**: The primary purpose of this module is to provide an offline, voice-driven interaction pipeline for visually impaired educators. It converts continuous spoken audio input into structured text commands, identifies user intents through fuzzy string matching, routes system actions, and generates spoken text-to-speech feedback.
+* **Implementation**: Implemented in Python across core files including `speech_to_text.py`, `intent_engine.py`, `action_engine.py`, `fuzzy_matcher.py`, and `text_to_speech.py`. Speech recognition is executed using `Faster-Whisper` running locally to transcribe audio without external network dependencies. Transcribed text strings are processed through the `RapidFuzz` string-matching library to resolve command aliases and accent variations against twenty-nine recognized voice intents. Numerical parameters are extracted and routed to evaluation handlers, while verbal responses are rendered via `pyttsx3` and browser-based HTML5 SpeechSynthesis.
+
+### 4.4.2 Document Discovery and File Indexing Module (`backend/file_engine`)
+
+* **Purpose**: This module manages physical and digital answer sheet file discovery within designated local workspace directories. It allows educators to scan, list, index, and open student evaluation files hands-free using voice index numbers or explicit file commands.
+* **Implementation**: Implemented within `file_engine/scanner.py` and `file_engine/file_manager.py`, the module utilizes native Python file-system utilities (`os`, `pathlib`, and `glob`) to scan for supported document formats, including plain text (`.txt`), Portable Document Format (`.pdf`), and Microsoft Word (`.docx`). It maintains an active numeric index mapping index numbers (e.g. "open file 1") to absolute local file paths, enabling low-latency document loading.
+
+### 4.4.3 Question Parsing and OCR Extraction Module (`backend/parser` and `backend/ocr`)
+
+* **Purpose**: The document parsing module extracts structured examination data from uploaded student answer sheets and subject answer keys. It identifies student metadata (name, registration number, subject), splits content into sections (A, B, C), separates individual questions, and extracts student answer blocks for evaluation.
+* **Implementation**: Executed through `question_parser.py`, `answer_key_parser.py`, and `ocr_engine.py`, the module employs regular expressions and structural text analysis. Multi-format extraction is achieved using `PyMuPDF` (`fitz`) for digital PDFs, `python-docx` for Word documents, and `pdf2image` paired with `Poppler` and `Tesseract OCR` for scanned paper answer sheets containing embedded image text.
+
+### 4.4.4 Marks Evaluation and Result Calculation Engine Module (`backend/evaluation`)
+
+* **Purpose**: This module enforces institutional grading regulations and calculates evaluation scores. It manages question-by-question marks allocation, validates mark entries against section limits (Section A maximum 3 marks, Section B maximum 5 marks, Section C maximum 10 marks), executes "Best of N" question scoring rules, and assigns final letter grades.
+* **Implementation**: Implemented in Python within `marks_engine.py`, `result_engine.py`, and `validation_engine.py`. The "Best of N" algorithm automatically selects the highest-scoring question attempts per section (Best 5 of 7 for Section A, Best 5 of 7 for Section B, Best 2 of 3 for Section C) to yield a standard maximum total of 60 marks, scaled to percentage scores and mapped to letter grades (O, A, B, C, D, F).
+
+### 4.4.5 Answer Key Matching and Similarity Scoring Module (`backend/evaluation`)
+
+* **Purpose**: The purpose of this module is to assist teachers during answer verification by comparing student response text against authoritative subject answer keys, returning automated similarity scores, keyword match indicators, and suggested marks allocations.
+* **Implementation**: Managed by `answer_key_engine.py`, the module automatically loads subject-specific reference keys upon file opening. Text similarity is computed using `RapidFuzz` fuzzy string alignment and token set matching, which extracts matched and missing subject keywords to calculate a percentage similarity score (0–100%) and suggest appropriate mark allocations to the teacher.
+
+### 4.4.6 Revaluation and Audit Trail Module (`backend/evaluation` and `backend/db`)
+
+* **Purpose**: This module provides transparent post-evaluation mark adjustments and audit logging. It allows educators to re-examine specific questions at any time, adjust scores, record formal justifications, and generate an immutable audit record for institutional oversight.
+* **Implementation**: Implemented via `revaluation_engine.py` and `pending_action_handler.py` in coordination with the database layer. Revaluation state machines handle two-phase voice confirmation prompts ("confirm revaluation?"). Validated adjustments record the target question, pre-correction score, post-correction score, teacher justification, answer key similarity score, and timestamp directly into the database audit log.
+
+### 4.4.7 Relational Database Persistence Module (`backend/db`)
+
+* **Purpose**: The persistence module provides relational database management for student profiles, individual question marks, active session states for crash recovery, final calculated grade results, and revaluation audit records.
+* **Implementation**: Built upon `SQLite` as an embedded, serverless relational database engine, managed through `SQLAlchemy` Object Relational Mapper (ORM) within `models.py`, `database.py`, and `crud.py`. The schema enforces Third Normal Form (3NF) normalization, foreign key integrity constraints across five tables (`students`, `evaluations`, `sessions`, `final_results`, `revaluation_audit`), and transactional ACID compliance. `session_manager.py` manages auto-saving to allow seamless session restoration following system restarts.
+
+### 4.4.8 REST API Gateway Layer Module (`backend/api` and `backend/routes`)
+
+* **Purpose**: The API gateway exposes sixteen RESTful HTTP endpoints to decouple the React client interface from backend computational processing engines, facilitating stateless client-server communication.
+* **Implementation**: Implemented using `FastAPI` across modular route handlers including `voice_routes.py`, `evaluation_routes.py`, `file_routes.py`, and `export_routes.py`. Endpoints process JSON requests and binary multipart voice audio payloads, returning standardized HTTP status codes (200 OK, 400 Bad Request, 404 Not Found) alongside structured JSON responses. Interactive OpenAPI documentation is automatically generated at `/docs`.
+
+### 4.4.9 Accessible Export and Report Generation Module (`backend/services` and `export_routes.py`)
+
+* **Purpose**: This module compiles completed student evaluations into institutional grade reports, producing structured Excel workbooks and accessible PDF summary certificates for administrative archiving and distribution.
+* **Implementation**: Implemented in Python using `pandas` and `openpyxl` for tabular Excel generation (`.xlsx`), and `ReportLab` for accessible PDF compilation (`.pdf`). Exported documents embed student register numbers, section breakdown totals, overall percentages, awarded letter grades, and complete revaluation audit histories.
+
+### 4.4.10 User Interface Presentation Module (`frontend/src`)
+
+* **Purpose**: The presentation module provides an accessible visual interface optimized for partially blind teachers and administrators. It renders real-time evaluation matrices, high-contrast visual cues, interactive question views, global accessibility scaling controls, and printable scorecards.
+* **Implementation**: Developed using `React 19`, `TypeScript`, `Vite`, and `Tailwind CSS`. Core UI components residing in `frontend/src/pages` (`Dashboard.tsx`, `Results.tsx`, `Settings.tsx`) and `frontend/src/components` (`StatusMatrix.tsx`, `QuestionCard.tsx`, `AccessibilityBar.tsx`) feature glowing state indicators (green for evaluated, red for unattended), keyboard navigation shortcuts, ARIA tags, and global font resizing.
+
+### 4.4.11 Voice Context and Client State Management Module (`frontend/src/contexts`)
+
+* **Purpose**: This frontend state module maintains client-side application context, controlling global audio recording states, intercepting tactile keyboard triggers, and coordinating browser-based speech synthesis playback.
+* **Implementation**: Built using the React Context API (`VoiceContext.tsx`) and custom hooks (`useVoice.ts`, `useKeyboardShortcuts.ts`). It registers global event listeners to intercept keypresses (such as spacebar holding for push-to-talk microphone activation), streams audio payloads to the API server, and synchronizes spoken feedback using the browser HTML5 `SpeechSynthesis` API.
 
 ## 4.5 ARCHITECTURE DIAGRAMS
 
@@ -162,15 +213,16 @@ erDiagram
         DATETIME timestamp
     }
 
-    students ||--o| evaluations : "undergoes"
+    students ||--o{ evaluations : "undergoes"
     students ||--o| sessions : "has active"
     students ||--o| final_results : "obtains"
-    students ||--o| revaluation_audit : "logs changes for"
+    students ||--o{ revaluation_audit : "logs changes for"
+
 ```
 
 ## 4.6 DATA FLOW DIAGRAMS
 
-Data Flow Diagrams (DFDs) model the functional flow of information through the "Blind Evaluator AI" system. They depict how data is received, transformed by internal processes, stored within database tables, and distributed as outputs. The system's data flow is represented at two levels of detail: a Context-Level DFD (Level 0) and a Functional DFD (Level 1).
+Data Flow Diagrams (DFDs) model the functional flow of information through the "Blind Evaluator AI" system. They depict how data is received, transformed by internal processes, stored within database tables, and distributed as outputs. The system's data flow is represented at three levels of detail: a Context-Level DFD (Level 0), a Functional DFD (Level 1), and Sub-system Process DFDs (Level 2).
 
 ### 4.6.1 Level 0 DFD (Context Diagram)
 
@@ -235,6 +287,77 @@ graph TD
     P4 -->|Audit Logs| P5
     DB -->|Read Final Grades| P5
     P5 -->|Excel / PDF Reports| Admin
+```
+
+### 4.6.3 Level 2 DFD (Process 1.0 - Voice Infrastructure Sub-Decomposition)
+
+The Level 2 DFD for Process 1.0 decomposes the voice processing subsystem into five sub-processes: audio capturing, speech-to-text transcription, fuzzy intent extraction, action routing, and speech synthesis feedback generation.
+
+* **Process 1.1 (Audio Stream Capturing)**: Intercepts spacebar push-to-talk events and records raw audio streams from the user microphone.
+* **Process 1.2 (Offline STT Transcription)**: Processes local binary audio through the `Faster-Whisper` STT model to produce transcribed text strings.
+* **Process 1.3 (Fuzzy Intent Extraction)**: Runs `RapidFuzz` string alignment algorithms against 29 voice intent patterns to resolve command aliases and extract numerical parameters.
+* **Process 1.4 (Command & Action Router)**: Directs recognized intents to their corresponding downstream evaluation, document parsing, or revaluation modules.
+* **Process 1.5 (Speech Synthesis TTS)**: Renders feedback strings into spoken audio via browser-based HTML5 `SpeechSynthesis` and local `pyttsx3`.
+
+```mermaid
+graph TD
+    User["Visually Impaired Teacher"]
+  
+    P1_1(("1.1 Audio Stream Capturing"))
+    P1_2(("1.2 Offline STT Transcription"))
+    P1_3(("1.3 Fuzzy Intent Extraction"))
+    P1_4(("1.4 Command & Action Router"))
+    P1_5(("1.5 Speech Synthesis TTS"))
+
+    EvalEngine[["Process 3.0 Marks Evaluation"]]
+    RevalEngine[["Process 4.0 Revaluation Audit"]]
+
+    User -->|Spoken Voice Commands| P1_1
+    P1_1 -->|Raw PCM Audio Payload| P1_2
+    P1_2 -->|Transcribed Text String| P1_3
+    P1_3 -->|Matched Intent & Numeric Params| P1_4
+  
+    P1_4 -->|Marks Assignment Command| EvalEngine
+    P1_4 -->|Revaluation Request| RevalEngine
+  
+    EvalEngine -->|Action Result Text| P1_5
+    RevalEngine -->|Action Result Text| P1_5
+  
+    P1_5 -->|Spoken Speech Feedback| User
+```
+
+### 4.6.4 Level 2 DFD (Process 3.0 - Marks Evaluation Sub-Decomposition)
+
+The Level 2 DFD for Process 3.0 decomposes the evaluation engine into five sub-processes detailing key similarity analysis, section mark validation, Best of N score computation, grade calculation, and database persistence.
+
+* **Process 3.1 (Keyword Similarity Analysis)**: Compares extracted student text against subject answer keys using token set matching to suggest marks.
+* **Process 3.2 (Section Limit Validation)**: Enforces upper boundary limits (Section A max 3, Section B max 5, Section C max 10 marks) on incoming scores.
+* **Process 3.3 (Best-of-N Score Computation)**: Filters question attempts per section to select top-scoring attempts (Best 5/7 Sec A, Best 5/7 Sec B, Best 2/3 Sec C).
+* **Process 3.4 (Grade & Percentage Calculator)**: Converts cumulative scores to percentage values and maps scores to institutional letter grades (S, A, B, C, D, F).
+* **Process 3.5 (DB Session & Result Persistence)**: Writes atomic updates to `evaluations`, `sessions`, and `final_results` tables in SQLite.
+
+```mermaid
+graph TD
+    P1_4[["Process 1.4 Command Router"]]
+    P2_0[["Process 2.0 Document Parser"]]
+    DB[("SQLite Database")]
+  
+    P3_1(("3.1 Keyword Similarity Analysis"))
+    P3_2(("3.2 Section Limit Validation"))
+    P3_3(("3.3 Best-of-N Score Computation"))
+    P3_4(("3.4 Grade & Percentage Calculator"))
+    P3_5(("3.5 DB Session & Result Persistence"))
+
+    P2_0 -->|Student Answers & Key Text| P3_1
+    P3_1 -->|Similarity % & Keyword Match| P3_2
+  
+    P1_4 -->|Assigned Marks Value| P3_2
+    P3_2 -->|Validated Section Marks| P3_3
+    P3_3 -->|Best Question Scores Total| P3_4
+    P3_4 -->|Calculated Grade & Percentage| P3_5
+  
+    P3_5 <-->|Read / Write Evaluations & Results| DB
+    P3_5 -->|Evaluation Summary Status| P1_4
 ```
 
 ## 4.7 DATABASE DESIGN AND DETAILED SCHEMA

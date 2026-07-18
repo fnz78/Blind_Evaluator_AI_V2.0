@@ -52,4 +52,4 @@ Output Requirements
 Write only the requested section.
 Do not include introductions or conclusions unless asked.
 Do not include citations unless requested.
-Write approximately _600_ words. and give it as .md file and save it on the Record folder and also all the contents,code are all given in the backend frontend folders phase by phase development and other guides are given inside docs folder 
+Write approximately _250_ words. and give it as .md file and save it on the Record folder and also all the contents,code are all given in the backend frontend folders phase by phase development and other guides are given inside docs folder 
