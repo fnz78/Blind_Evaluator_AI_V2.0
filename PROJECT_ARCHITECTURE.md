@@ -218,7 +218,7 @@ Blind Evaluator AI is an offline, accessibility-first evaluation assistant desig
 │ Section B: Best 5 of 7 (25 marks)           │
 │ Section C: Best 2 of 3 (20 marks)           │
 │ Total: 60 marks                             │
-│ Grade Calculation (S, A, B, C, D, F)        │
+│ Grade Calculation (O, A, B, C, D, F)        │
 │ Database: final_results table               │
 │ Commands: finish evaluation, show result    │
 └─────────────────────────────────────────────┘

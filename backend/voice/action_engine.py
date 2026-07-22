@@ -1313,10 +1313,29 @@ def execute_action(intent, value):
             return "No files found"
 
         session["current_file"] = latest
+        session["current_file_name"] = os.path.basename(latest)
+
+        # Call execute_action recursively with "read_file" intent to load the file details dynamically
+        read_response = execute_action("read_file", None)
+
+        file_id = None
+        indexed_files = session.get("available_files", {})
+        if not indexed_files:
+            indexed_files = build_file_index()
+            session["available_files"] = indexed_files
+
+        for k, v in indexed_files.items():
+            if isinstance(v, dict):
+                if v["path"] == latest:
+                    file_id = k
+                    break
+            elif v == latest:
+                file_id = k
+                break
 
         return (
             
-            "Latest file opened successfully"
+            "Latest file opened successfully. " + read_response
 
         )
     
@@ -1330,6 +1349,10 @@ def execute_action(intent, value):
             "available_files", 
             {}
         )
+
+        if not indexed_files:
+            indexed_files = build_file_index()
+            session["available_files"] = indexed_files
 
         if not indexed_files:
 
@@ -1353,22 +1376,22 @@ def execute_action(intent, value):
 
         selected = indexed_files[value]
 
-        session["current_file"] = (
+        if isinstance(selected, dict):
+            file_path = selected["path"]
+            file_name = selected["name"]
+        else:
+            file_path = selected
+            file_name = os.path.basename(file_path)
 
-            selected["path"]
+        session["current_file"] = file_path
+        session["current_file_name"] = file_name
 
-        )
-        session["current_file_name"] = (
-            
-            selected["name"]
-
-        )
+        # Call execute_action recursively with "read_file" intent to load the file details dynamically
+        read_response = execute_action("read_file", None)
 
         return (
 
-            f"Opened file "
-            f"{value}."
-            f"{selected['name']}"
+            f"Opened file {value}.{file_name}. {read_response}"
 
         )
 
@@ -1848,6 +1871,11 @@ def execute_action(intent, value):
         
         if not attended:
             return "Student has not attempted any questions."
+            
+        if not unattended:
+            response = "All questions are attended."
+            session["last_spoken"] = response
+            return response
         
         total_questions = len(parsed_questions)
         attended_count = len(attended)

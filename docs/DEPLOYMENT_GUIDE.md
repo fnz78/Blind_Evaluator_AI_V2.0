@@ -28,7 +28,7 @@
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/fnz78/blind-evaluator.git
+git clone https://github.com/fnz78/blind-evaluator_v2.0.git
 cd blind-evaluator
 ```
 
@@ -121,11 +121,11 @@ npm run dev
 
 ### 4. Access the System
 
-| Service | URL |
-|---------|-----|
-| API Documentation | `http://localhost:8000/docs` |
-| Frontend Dashboard | `http://localhost:5173` |
-| Health Check | `http://localhost:8000/health` |
+| Service            | URL                              |
+| ------------------ | -------------------------------- |
+| API Documentation  | `http://localhost:8000/docs`   |
+| Frontend Dashboard | `http://localhost:5173`        |
+| Health Check       | `http://localhost:8000/health` |
 
 ---
 

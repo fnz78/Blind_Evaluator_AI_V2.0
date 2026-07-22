@@ -47,6 +47,10 @@ def parse_questions(text):
         if len(parts) == 2:
             answer_text = parts[1].strip()
             
+        # Remove "End of Section" text and any following headers (like Section B / C)
+        if answer_text:
+            answer_text = re.sub(r'(?i)End of Section.*', '', answer_text, flags=re.DOTALL).strip()
+
         # Remove trailing separator lines (e.g. ------ or =====) from the answer
         if answer_text:
             answer_text = re.sub(r'[\s\-_\*#=]{3,}\s*$', '', answer_text)
@@ -56,11 +60,7 @@ def parse_questions(text):
         if answer_text and all(c in '- ' for c in answer_text):
             answer_text = ""
         
-        # Remove "End of Section" text
-        if answer_text and "End of Section" in answer_text:
-            answer_text = ""
-        
-        #  CORRECT: If answer is just whitespace, make it truly empty
+        # If answer is just whitespace, make it truly empty
         if not answer_text or answer_text.isspace():
             answer_text = ""
         

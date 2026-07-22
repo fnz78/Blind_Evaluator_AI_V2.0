@@ -4,7 +4,7 @@
 
 |                          |                                                 |
 | ------------------------ | ----------------------------------------------- |
-| **Project Name**   | Blind Evaluator AI                              |
+| **Project Name**   | Blind Evaluator                               |
 | **Type**           | Voice-Controlled Answer Paper Evaluation System |
 | **Target Users**   | Blind and Partially Blind Teachers              |
 | **Core Principle** | Voice-First, Offline, Accessibility-First       |

@@ -1182,9 +1182,8 @@ export const Dashboard: React.FC = () => {
                   <span>{availableFiles.length} Discovered Sheets</span>
                 </span>
               }
-              className={`flex-1 transition-all duration-500 ${
-                lastCommand?.intent === 'scan_files' ? 'border-green-500/80 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : ''
-              }`}
+              className={`flex-1 transition-all duration-500 ${lastCommand?.intent === 'scan_files' ? 'border-green-500/80 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : ''
+                }`}
             >
               <div className="space-y-4 h-full flex flex-col">
                 <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
@@ -1199,11 +1198,10 @@ export const Dashboard: React.FC = () => {
                         timestamp: Date.now()
                       });
                     }}
-                    className={`flex items-center space-x-1.5 border px-3 py-1 text-xs text-white rounded cursor-pointer transition-all duration-300 ${
-                      lastCommand?.intent === 'scan_files'
-                        ? 'border-green-400 bg-green-950/60 text-green-300 shadow-[0_0_12px_rgba(34,197,94,0.4)]'
-                        : 'border-zinc-700 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-750'
-                    }`}
+                    className={`flex items-center space-x-1.5 border px-3 py-1 text-xs text-white rounded cursor-pointer transition-all duration-300 ${lastCommand?.intent === 'scan_files'
+                      ? 'border-green-400 bg-green-950/60 text-green-300 shadow-[0_0_12px_rgba(34,197,94,0.4)]'
+                      : 'border-zinc-700 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-750'
+                      }`}
                     aria-label="Scan directory for student answer sheets"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 text-green-400 ${lastCommand?.intent === 'scan_files' ? 'animate-spin' : ''}`} />
@@ -1229,10 +1227,9 @@ export const Dashboard: React.FC = () => {
                         role="button"
                         tabIndex={0}
                         aria-label={`Open answer sheet index ${file.id}, file name ${file.name}`}
-                        className={`group flex flex-col border transition-all duration-500 cursor-pointer rounded-lg overflow-hidden select-none hover:-translate-y-1 hover:shadow-lg ${
-                          isActive
-                            ? 'border-green-500 shadow-md shadow-green-500/10 scale-102 ring-1 ring-green-500 bg-zinc-950/40'
-                            : isScanning
+                        className={`group flex flex-col border transition-all duration-500 cursor-pointer rounded-lg overflow-hidden select-none hover:-translate-y-1 hover:shadow-lg ${isActive
+                          ? 'border-green-500 shadow-md shadow-green-500/10 scale-102 ring-1 ring-green-500 bg-zinc-950/40'
+                          : isScanning
                             ? 'border-green-500/80 bg-green-950/30 shadow-[0_0_20px_rgba(34,197,94,0.35)] animate-pulse scale-102 ring-1 ring-green-500/50'
                             : 'border-zinc-850 hover:border-zinc-700 bg-zinc-950/20 hover:bg-zinc-950/40'
                           }`}
@@ -1908,7 +1905,9 @@ export const Dashboard: React.FC = () => {
                         ? `Evaluated with ${questionMarks[q.question_no]} marks`
                         : isUnattended
                           ? "Unattended question"
-                          : "Pending evaluation"
+                          : isAttended
+                            ? "Attended question, pending evaluation"
+                            : "Pending evaluation"
                         }`}
                       className={`${gridClass} ${isPulse ? 'animate-update-flash' : ''}`}
                     >
@@ -1917,7 +1916,13 @@ export const Dashboard: React.FC = () => {
                         {isActive && isWhereAmIActive && <span className="text-[7px] text-green-400 font-normal uppercase mt-0.5">(You)</span>}
                       </span>
                       <span className="text-[8px] mt-1 uppercase font-bold">
-                        {hasMark ? `${questionMarks[q.question_no]}m` : (isUnattended ? 'unattended' : 'pending')}
+                        {hasMark
+                          ? `${questionMarks[q.question_no]}m`
+                          : isUnattended
+                            ? 'unattended'
+                            : isAttended
+                              ? 'attended'
+                              : 'pending'}
                       </span>
                     </button>
                   );

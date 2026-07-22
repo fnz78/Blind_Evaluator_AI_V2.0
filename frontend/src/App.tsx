@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { SessionProvider } from './contexts/SessionContext';
 import { VoiceProvider } from './contexts/VoiceContext';
-import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { Microphone } from './components/voice/Microphone';
 import { LiveAnnouncer } from './components/a11y/LiveAnnouncer';
 
@@ -12,7 +11,6 @@ import Dashboard from './pages/Dashboard';
 
 // Inner component to activate hooks within Providers context
 const AppContent: React.FC = () => {
-  useKeyboardShortcuts();
   const location = useLocation();
 
   // Load and apply accessibility font size multiplier and theme on app mount

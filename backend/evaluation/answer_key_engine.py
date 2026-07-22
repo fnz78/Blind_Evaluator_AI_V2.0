@@ -223,19 +223,19 @@ def compare_answer(student_answer, expected_answer, question_no=""):
     max_marks = get_max_marks_for_question(question_no)
     section = get_section_name(question_no)
     
+    # Proportional, continuous mark calculation
+    suggested_marks = int(round((combined_score / 100.0) * max_marks))
+    suggested_marks = max(0, min(suggested_marks, max_marks))
+    
     # Generate suggestion
     if combined_score >= 80:
-        suggestion = f"Excellent. Full marks recommended (Section {section} allows max {max_marks} marks)."
-        suggested_marks = max_marks
+        suggestion = f"Excellent. Suggested marks: {suggested_marks} (Section {section} max: {max_marks})."
     elif combined_score >= 60:
-        suggestion = f"Good. Partial marks suggested. Section {section} max is {max_marks} marks."
-        suggested_marks = max_marks // 2
+        suggestion = f"Good. Suggested marks: {suggested_marks} (Section {section} max: {max_marks})."
     elif combined_score >= 40:
-        suggestion = f"Average. Needs review before marking. Section {section} max is {max_marks} marks."
-        suggested_marks = max_marks // 3
+        suggestion = f"Average. Suggested marks: {suggested_marks} (Section {section} max: {max_marks})."
     else:
-        suggestion = f"Poor. Please review carefully. Section {section} allows max {max_marks} marks."
-        suggested_marks = 0
+        suggestion = f"Poor. Suggested marks: {suggested_marks} (Section {section} max: {max_marks})."
     
     if is_longer and combined_score >= 60:
         suggestion += f" Student wrote {student_words} words, expected {expected_words} words. Comprehensive answer."

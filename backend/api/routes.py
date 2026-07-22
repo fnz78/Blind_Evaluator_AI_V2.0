@@ -171,6 +171,8 @@ async def get_student(register_number: str):
 async def list_files():
     """List all available answer sheets"""
     try:
+        from backend.file_engine.file_indexer import build_file_index
+        session["available_files"] = build_file_index()
         files = scan_files()
         file_list = []
         
@@ -678,8 +680,10 @@ async def get_available_files():
     """Get the list of available answer sheet files"""
     try:
         from backend.file_engine.file_discovery import scan_files
+        from backend.file_engine.file_indexer import build_file_index
         import os
         
+        session["available_files"] = build_file_index()
         scanned = scan_files()
         result = []
         for idx, file_path in enumerate(scanned):
