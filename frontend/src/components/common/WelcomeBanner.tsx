@@ -12,7 +12,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({ onDismiss }) => {
     if (!force && hasSpoken.current) return;
     hasSpoken.current = true;
     try {
-      const msg = "Welcome to Blind Evaluator AI. This is a voice-controlled evaluation system. To find answer sheets, say scan files. To open a file, say open file 1. To read a file, say read file. To go to next question, say next. To go to previous question, say previous. To give marks, say give 3 marks. To go to question number, say go to question 5. To finish, say finish evaluation. For all commands, say help. To exit, say stop. Press Spacebar or click the button to dismiss.";
+      const msg = "Welcome to Blind Evaluator. This is a voice-controlled evaluation system. To find answer sheets, say scan files. To open a file, say open file 1. To read a file, say read file. To go to next question, say next. To go to previous question, say previous. To give marks, say give 3 marks. To go to question number, say go to question 5. To finish, say finish evaluation. For all commands, say help. To exit, say stop. Press Spacebar or click the button to dismiss.";
       await api.speak(msg);
     } catch (err) {
       console.error("Welcome speech failed:", err);
@@ -58,7 +58,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({ onDismiss }) => {
       </div>
 
       <div className="space-y-3 font-mono">
-        <h2 className="text-lg font-bold text-green-400">Welcome to Blind Evaluator AI</h2>
+        <h2 className="text-lg font-bold text-green-400">Welcome to Blind Evaluator</h2>
         <p className="text-sm text-zinc-300 leading-relaxed">
           This is a voice-controlled evaluation system. To find answer sheets, say <span className="text-yellow-400 font-semibold">"scan files"</span>.
           To open a file, say <span className="text-yellow-400 font-semibold">"open file 1"</span>.

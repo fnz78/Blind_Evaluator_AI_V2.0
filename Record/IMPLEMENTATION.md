@@ -73,7 +73,8 @@ Real-time processing manages low-latency microphone audio capture, offline speec
 The software development lifecycle, code compilation, version tracking, and environment management rely on standard software engineering tools:
 
 * **Visual Studio Code (VS Code IDE)**: Serves as the primary Integrated Development Environment for code editing, debugging, and project organization across Python backend files and React TypeScript frontend components. Configured with workspace settings (`.vscode/settings.json`) for automated code formatting and linting.
-* **Git Version Control System**: Manages source code version tracking, branch management, commit history, and remote synchronization with GitHub (`https://github.com/fnz78/blind-evaluator.git`).
+* **Antigravity AI Coding Assistant**: Functions as an agentic AI development environment developed by Google DeepMind, integrated with the primary IDE to assist with automated code refactoring, test verification, system architectural alignment, and academic documentation generation.
+* **Git Version Control System**: Manages source code version tracking, branch management, commit history, and remote synchronization with GitHub (`https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git`).
 * **Python Virtual Environment (`venv`)**: Isolates project dependencies locally within the `venv/` directory, preventing library version conflicts with system-level Python installations. Dependencies are installed using `pip install -r requirements.txt`.
 * **Environment Configuration Files (`.env`)**: Stores runtime settings, backend server URLs (`http://localhost:8000`), local database paths (`sqlite:///data/blind_evaluator.db`), and feature flags without exposing hardcoded configurations.
 * **Static Analysis and Quality Tools (`Oxlint` & TypeScript Compiler)**: Enforces code quality, static type verification, and syntax validation across JavaScript/TypeScript files during development and build pipelines.

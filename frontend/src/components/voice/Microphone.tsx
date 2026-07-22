@@ -6,9 +6,22 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 
 export const Microphone: React.FC = () => {
-  const { isListening, isThinking, isSpeaking, lastTranscript, commandHistory, triggerVoiceCommand, addManualCommand } = useVoice();
-  const [showConsole, setShowConsole] = useState<boolean>(false);
+  const {
+    isListening,
+    isThinking,
+    isSpeaking,
+    lastTranscript,
+    commandHistory,
+    triggerVoiceCommand,
+    addManualCommand,
+    lastCommand
+  } = useVoice();
+  const [userWantsConsoleOpen, setUserWantsConsoleOpen] = useState<boolean>(false);
   const [textCommand, setTextCommand] = useState<string>('');
+
+  // Automatically shrink console card when auto-dismissal HUD overlay (lastCommand) is active
+  const isConsoleVisible = userWantsConsoleOpen && !lastCommand;
+  const isTemporarilyShrunk = userWantsConsoleOpen && !!lastCommand;
 
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,15 +30,19 @@ export const Microphone: React.FC = () => {
     setTextCommand('');
   };
 
+  const toggleConsole = () => {
+    setUserWantsConsoleOpen((prev) => !prev);
+  };
+
   return (
     <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end space-y-4 font-sans select-none">
       {/* Console panel showing history logs & manual text input fallback */}
-      {showConsole && (
-        <Card className="w-80 p-5 bg-black border border-zinc-800 shadow-premium rounded-3xl space-y-4" variant="glass">
+      {isConsoleVisible && (
+        <Card className="w-80 p-5 bg-black border border-zinc-800 shadow-premium rounded-3xl space-y-4 animate-in fade-in zoom-in-95 duration-200" variant="glass">
           <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
             <span className="text-[13px] font-semibold text-white tracking-widest uppercase">Voice Console</span>
-            <button 
-              onClick={() => setShowConsole(false)} 
+            <button
+              onClick={() => setUserWantsConsoleOpen(false)}
               className="text-zinc-500 hover:text-white text-xs cursor-pointer focus-ring px-2 py-1 rounded-md"
               aria-label="Close Voice Console"
             >
@@ -78,17 +95,21 @@ export const Microphone: React.FC = () => {
       <div className="flex items-center space-x-3">
         {/* Toggle Manual input console */}
         <button
-          onClick={() => setShowConsole(!showConsole)}
+          onClick={toggleConsole}
           className={`
-            p-3.5 rounded-full border transition-all duration-200 cursor-pointer focus-ring
-            ${showConsole 
-              ? 'bg-white text-black border-transparent shadow-lg' 
+            relative p-3.5 rounded-full border transition-all duration-200 cursor-pointer focus-ring
+            ${userWantsConsoleOpen
+              ? 'bg-white text-black border-transparent shadow-lg'
               : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700'
             }
           `}
           aria-label="Toggle command input console"
+          title={isTemporarilyShrunk ? "Console minimized while visual HUD is active" : "Toggle Voice Console"}
         >
           <Keyboard className="w-5 h-5" />
+          {isTemporarilyShrunk && (
+            <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-ping" />
+          )}
         </button>
 
         {/* Tactile Microphone core */}
@@ -96,8 +117,8 @@ export const Microphone: React.FC = () => {
           onClick={triggerVoiceCommand}
           className={`
             relative p-6 rounded-full border transition-all duration-300 active:scale-95 cursor-pointer focus-ring
-            ${isListening 
-              ? 'bg-white text-black border-transparent shadow-[0_0_30px_rgba(255,255,255,0.2)] animate-pulse' 
+            ${isListening
+              ? 'bg-white text-black border-transparent shadow-[0_0_30px_rgba(255,255,255,0.2)] animate-pulse'
               : (isThinking || isSpeaking)
                 ? 'bg-zinc-900 text-white border-zinc-700'
                 : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:text-white hover:border-zinc-700'

@@ -16,7 +16,7 @@ interface SessionContextType {
   loading: boolean;
   announcement: string;
   triggerAnnouncement: (msg: string) => void;
-  loadFilesList: () => Promise<void>;
+  loadFilesList: () => Promise<FileData[]>;
   openFile: (fileId: number) => Promise<void>;
   nextQuestion: () => Promise<void>;
   prevQuestion: () => Promise<void>;
@@ -52,12 +52,14 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setTimeout(() => setAnnouncement(''), 1000);
   };
 
-  const loadFilesList = async () => {
+  const loadFilesList = async (): Promise<FileData[]> => {
     try {
       const files = await api.getFiles();
       setAvailableFiles(files);
+      return files;
     } catch (e) {
       console.error("Error loading files list:", e);
+      return [];
     }
   };
 

@@ -23,7 +23,7 @@ export const SplashScreen: React.FC = () => {
       </div>
 
       <h1 className="text-xl font-bold tracking-[0.3em] text-white uppercase mb-2">
-        Blind Evaluator AI
+        Blind Evaluator
       </h1>
       <span className="text-[11px] font-mono tracking-widest text-zinc-500 uppercase">
         Context System Initializing...

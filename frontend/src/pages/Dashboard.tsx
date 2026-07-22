@@ -326,7 +326,7 @@ export const Dashboard: React.FC = () => {
             lastHoveredRef.current.classList.remove('magnified-hover');
           }
           const tag = target.tagName;
-          if (['BUTTON', 'A', 'INPUT', 'SELECT', 'SPAN', 'P', 'H1', 'H2', 'H3', 'H4', 'TD', 'TH'].includes(tag) || target.getAttribute('role') === 'button') {
+          if (['BUTTON', 'A', 'INPUT', 'SELECT', 'SPAN', 'P', 'H1', 'H2', 'H3', 'H4', 'TD', 'TH', 'DIV', 'LABEL', 'SVG'].includes(tag) || target.getAttribute('role') === 'button') {
             target.classList.add('magnified-hover');
             lastHoveredRef.current = target;
           } else {
@@ -334,17 +334,22 @@ export const Dashboard: React.FC = () => {
           }
         }
 
-        let text = '';
-        if (target.tagName === 'BUTTON' || target.role === 'button') {
-          text = `[Btn] ${target.innerText || target.getAttribute('aria-label') || ''}`;
-        } else if (target.tagName === 'INPUT') {
-          text = `[Input] ${(target as HTMLInputElement).value || (target as HTMLInputElement).placeholder || ''}`;
+        let rawText = '';
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+          const inputEl = target as HTMLInputElement;
+          rawText = inputEl.value || inputEl.placeholder || inputEl.ariaLabel || '';
+        } else if (target.tagName === 'IMG') {
+          rawText = (target as HTMLImageElement).alt || 'Image';
         } else {
-          text = target.innerText || '';
+          rawText = target.getAttribute('aria-label') || target.title || target.innerText || target.textContent || '';
         }
-        if (text.length > 60) text = text.substring(0, 60) + '...';
-        setMagnifierText(text.trim());
-        setMagnifierTag(target.tagName.toLowerCase());
+
+        const cleanText = rawText.replace(/\s+/g, ' ').trim();
+        const truncated = cleanText.length > 50 ? cleanText.substring(0, 50) + '...' : cleanText;
+
+        setMagnifierText(truncated);
+        const roleOrTag = target.getAttribute('role') || target.tagName;
+        setMagnifierTag(roleOrTag.toUpperCase());
       } else {
         if (lastHoveredRef.current) {
           lastHoveredRef.current.classList.remove('magnified-hover');
@@ -594,18 +599,40 @@ export const Dashboard: React.FC = () => {
               // 3. Scan Files
               if (intent === 'scan_files') {
                 return (
-                  <div className="space-y-2 animate-panel-entry">
-                    <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Scanned student sheets</div>
-                    <div className="bg-zinc-900/30 max-h-32 overflow-auto p-1.5 border border-zinc-900 rounded space-y-1">
-                      {availableFiles.map((f) => (
-                        <div key={f.id} className="flex items-center justify-between text-[9px] p-1 bg-zinc-950/40 border border-zinc-900 rounded hover:border-green-500/35 transition-colors">
-                          <span className="text-zinc-300 truncate w-4/5 font-bold">{f.id}. {f.name}</span>
-                          <span className="text-[8px] bg-green-500/10 text-green-400 px-1 py-0.5 rounded font-extrabold uppercase animate-pulse">Found</span>
+                  <div className="space-y-2.5 animate-panel-entry">
+                    <div className="flex justify-between items-center text-[9px] font-bold uppercase tracking-widest text-green-400 border-b border-green-500/30 pb-1.5">
+                      <span className="flex items-center space-x-1.5">
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+                        <span>Radar Scan Active</span>
+                      </span>
+                      <span className="bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded border border-green-500/40 text-[8px] font-black uppercase animate-pulse">
+                        LIVE INDEXING
+                      </span>
+                    </div>
+
+                    <div className="bg-zinc-950 max-h-36 overflow-auto p-2 border border-green-500/40 rounded space-y-1.5 shadow-[inset_0_0_15px_rgba(34,197,94,0.15)]">
+                      {availableFiles.map((f, idx) => (
+                        <div
+                          key={f.id}
+                          style={{ animationDelay: `${idx * 120}ms` }}
+                          className="flex items-center justify-between text-[10px] p-2 bg-green-950/30 border border-green-500/50 rounded shadow-[0_0_12px_rgba(34,197,94,0.2)] animate-in fade-in slide-in-from-left-2 duration-300 transition-all hover:border-green-400"
+                        >
+                          <div className="flex items-center space-x-2 truncate w-3/4">
+                            <span className="w-4 h-4 rounded-full bg-green-500/20 text-green-400 font-extrabold flex items-center justify-center text-[8px] border border-green-500/40">
+                              {f.id}
+                            </span>
+                            <span className="text-white font-bold truncate">{f.name}</span>
+                          </div>
+                          <span className="text-[8px] bg-green-500/25 text-green-300 border border-green-400 px-1.5 py-0.5 rounded font-black tracking-wider uppercase animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.5)]">
+                            ✓ DISCOVERED
+                          </span>
                         </div>
                       ))}
                     </div>
-                    <div className="text-[9px] text-zinc-500 font-bold uppercase mt-1">
-                      Total Discovered: {availableFiles.length} Sheets
+
+                    <div className="flex justify-between items-center text-[9px] text-zinc-400 font-bold uppercase pt-1">
+                      <span>Total Discovered: <strong className="text-green-400 font-black">{availableFiles.length} Sheets</strong></span>
+                      <span className="text-green-400/90 text-[8px] tracking-wider font-extrabold">READY FOR EVALUATION</span>
                     </div>
                   </div>
                 );
@@ -662,24 +689,22 @@ export const Dashboard: React.FC = () => {
                 return (
                   <div className="space-y-2.5 animate-panel-entry">
                     <div className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Marks Mutation</div>
-                    <div className={`p-4 border rounded text-center transition-all duration-500 ${
-                      isIncrease 
-                        ? 'border-green-500 bg-green-500/10 animate-marks-flash-green' 
-                        : isDecrease 
-                          ? 'border-red-500 bg-red-500/10 animate-marks-flash-red'
-                          : 'border-green-500 bg-green-500/10 animate-marks-badge-pulse'
-                    }`}>
+                    <div className={`p-4 border rounded text-center transition-all duration-500 ${isIncrease
+                      ? 'border-green-500 bg-green-500/10 animate-marks-flash-green'
+                      : isDecrease
+                        ? 'border-red-500 bg-red-500/10 animate-marks-flash-red'
+                        : 'border-green-500 bg-green-500/10 animate-marks-badge-pulse'
+                      }`}>
                       <div className="flex justify-center items-center space-x-3 mb-2">
                         <span className="text-zinc-400 text-xs font-bold">
                           {intent === 'give_marks' ? 'Assigned' : isIncrease ? 'Added' : 'Reduced'}
                         </span>
-                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-black border ${
-                          isIncrease 
-                            ? 'border-green-400 text-green-400 bg-green-950/40 animate-bounce' 
-                            : isDecrease 
-                              ? 'border-red-400 text-red-400 bg-red-950/40 animate-bounce' 
-                              : 'border-green-400 text-green-400 bg-green-950/40 animate-pulse'
-                        }`}>
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-black border ${isIncrease
+                          ? 'border-green-400 text-green-400 bg-green-950/40 animate-bounce'
+                          : isDecrease
+                            ? 'border-red-400 text-red-400 bg-red-950/40 animate-bounce'
+                            : 'border-green-400 text-green-400 bg-green-950/40 animate-pulse'
+                          }`}>
                           {value || 0}
                         </div>
                       </div>
@@ -855,7 +880,7 @@ export const Dashboard: React.FC = () => {
                 return (
                   <div className="space-y-3 font-mono animate-panel-entry">
                     <div className="text-[9px] text-zinc-550 uppercase tracking-widest font-bold">Evaluation Summary</div>
-                    
+
                     <div className="space-y-2 text-xs">
                       {/* Section A */}
                       <div className="bg-zinc-950 p-2 border border-zinc-900 rounded">
@@ -925,7 +950,7 @@ export const Dashboard: React.FC = () => {
             </div>
             <div>
               <h1 className="font-bold text-white tracking-wider uppercase flex items-center space-x-2 text-lg md:text-xl">
-                <span>BLIND EVALUATOR AI</span>
+                <span>BLIND EVALUATOR</span>
                 <span className="text-[9px] py-0.5 px-2 bg-green-500/10 border border-green-500/20 text-green-400 rounded-full lowercase tracking-normal">
                   v2.0-backend
                 </span>
@@ -1151,25 +1176,45 @@ export const Dashboard: React.FC = () => {
           {currentView === 'file_browser' && (
             <TerminalPanel
               title="File Browser"
-              headerRight={<span>{availableFiles.length} Discovered Sheets</span>}
-              className="flex-1"
+              headerRight={
+                <span className={`flex items-center space-x-1.5 ${lastCommand?.intent === 'scan_files' ? 'text-green-400 font-extrabold animate-pulse' : ''}`}>
+                  {lastCommand?.intent === 'scan_files' && <span className="w-2 h-2 rounded-full bg-green-400 animate-ping"></span>}
+                  <span>{availableFiles.length} Discovered Sheets</span>
+                </span>
+              }
+              className={`flex-1 transition-all duration-500 ${
+                lastCommand?.intent === 'scan_files' ? 'border-green-500/80 shadow-[0_0_30px_rgba(34,197,94,0.2)]' : ''
+              }`}
             >
               <div className="space-y-4 h-full flex flex-col">
                 <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
-                  <p className="text-zinc-400 text-xs">Say <span className="text-yellow-400">"open file [number]"</span> to start evaluating a student answer sheet.</p>
+                  <p className="text-zinc-400 text-xs">Say <span className="text-yellow-400 font-bold">"open file [number]"</span> to start evaluating a student answer sheet.</p>
                   <button
-                    onClick={loadFilesList}
-                    className="flex items-center space-x-1.5 border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs text-white hover:bg-zinc-800 active:bg-zinc-750 cursor-pointer"
+                    onClick={async () => {
+                      const freshFiles = await loadFilesList();
+                      setLastCommand({
+                        intent: 'scan_files',
+                        transcript: 'scan files',
+                        response: `Directory scan completed. Found ${freshFiles.length} student sheets.`,
+                        timestamp: Date.now()
+                      });
+                    }}
+                    className={`flex items-center space-x-1.5 border px-3 py-1 text-xs text-white rounded cursor-pointer transition-all duration-300 ${
+                      lastCommand?.intent === 'scan_files'
+                        ? 'border-green-400 bg-green-950/60 text-green-300 shadow-[0_0_12px_rgba(34,197,94,0.4)]'
+                        : 'border-zinc-700 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-750'
+                    }`}
                     aria-label="Scan directory for student answer sheets"
                   >
-                    <RefreshCw className="w-3 h-3 text-green-400" />
-                    <span>Scan Directory</span>
+                    <RefreshCw className={`w-3.5 h-3.5 text-green-400 ${lastCommand?.intent === 'scan_files' ? 'animate-spin' : ''}`} />
+                    <span>{lastCommand?.intent === 'scan_files' ? 'Scanning Directory...' : 'Scan Directory'}</span>
                   </button>
                 </div>
 
                 <div className="flex-1 overflow-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 pr-1 py-2">
-                  {availableFiles.map((file) => {
+                  {availableFiles.map((file, idx) => {
                     const isActive = activeFile?.id === file.id;
+                    const isScanning = lastCommand?.intent === 'scan_files';
                     return (
                       <div
                         key={file.id}
@@ -1180,20 +1225,30 @@ export const Dashboard: React.FC = () => {
                             openFile(file.id);
                           }
                         }}
+                        style={{ animationDelay: `${idx * 100}ms` }}
                         role="button"
                         tabIndex={0}
                         aria-label={`Open answer sheet index ${file.id}, file name ${file.name}`}
-                        className={`group flex flex-col border transition-all duration-300 cursor-pointer bg-zinc-950/20 rounded-lg overflow-hidden select-none hover:-translate-y-1 hover:shadow-lg ${isActive
-                          ? 'border-green-500 shadow-md shadow-green-500/10 scale-102 ring-1 ring-green-500'
-                          : 'border-zinc-850 hover:border-zinc-700 hover:bg-zinc-950/40'
+                        className={`group flex flex-col border transition-all duration-500 cursor-pointer rounded-lg overflow-hidden select-none hover:-translate-y-1 hover:shadow-lg ${
+                          isActive
+                            ? 'border-green-500 shadow-md shadow-green-500/10 scale-102 ring-1 ring-green-500 bg-zinc-950/40'
+                            : isScanning
+                            ? 'border-green-500/80 bg-green-950/30 shadow-[0_0_20px_rgba(34,197,94,0.35)] animate-pulse scale-102 ring-1 ring-green-500/50'
+                            : 'border-zinc-850 hover:border-zinc-700 bg-zinc-950/20 hover:bg-zinc-950/40'
                           }`}
                       >
                         {/* Thumbnail View */}
                         <div className="p-3 bg-zinc-900/50 flex-shrink-0 flex items-center justify-center border-b border-zinc-850 relative">
-                          <FileThumbnail name={file.name} isActive={isActive} />
+                          <FileThumbnail name={file.name} isActive={isActive || isScanning} />
                           {isActive && (
                             <span className="absolute top-2 right-2 text-[8px] bg-green-500/20 text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">
                               Evaluating
+                            </span>
+                          )}
+                          {isScanning && !isActive && (
+                            <span className="absolute top-2 right-2 text-[8px] bg-green-500/30 text-green-300 border border-green-400 px-1.5 py-0.5 rounded uppercase font-black tracking-wider animate-bounce shadow-[0_0_10px_rgba(34,197,94,0.6)] flex items-center space-x-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-ping"></span>
+                              <span>SCANNED</span>
                             </span>
                           )}
                         </div>
@@ -1271,11 +1326,10 @@ export const Dashboard: React.FC = () => {
                       <p className="text-white font-semibold leading-relaxed">{activeQuestionData.question}</p>
                     </div>
 
-                    <div className={`flex-1 overflow-auto bg-zinc-950 p-4 border rounded transition-all duration-300 ${
-                      isReadAnswerActive 
-                        ? 'border-blue-500/85 animate-blue-glow shadow-[0_0_15px_rgba(59,130,246,0.15)]' 
-                        : 'border-zinc-900'
-                    }`}>
+                    <div className={`flex-1 overflow-auto bg-zinc-950 p-4 border rounded transition-all duration-300 ${isReadAnswerActive
+                      ? 'border-blue-500/85 animate-blue-glow shadow-[0_0_15px_rgba(59,130,246,0.15)]'
+                      : 'border-zinc-900'
+                      }`}>
                       <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5 flex items-center space-x-1.5">
                         <div className="w-1.5 h-1.5 rounded-full bg-zinc-500"></div>
                         <span>Student's Written Answer</span>
@@ -1809,9 +1863,8 @@ export const Dashboard: React.FC = () => {
                   }
 
                   if (isActive) {
-                    gridClass += ` border-[var(--primary-accent)] font-bold scale-102 z-10 ${
-                      isWhereAmIActive ? 'animate-target-pulse' : ''
-                    }`;
+                    gridClass += ` border-[var(--primary-accent)] font-bold scale-102 z-10 ${isWhereAmIActive ? 'animate-target-pulse' : ''
+                      }`;
                     gridStyle = {
                       backgroundColor: `var(${secBgVar})`,
                       color: `var(${secTextVar})`,
@@ -1824,17 +1877,15 @@ export const Dashboard: React.FC = () => {
                       color: `var(${secTextVar})`,
                     };
                   } else if (isAttended) {
-                    gridClass += ` border-[var(--success-color)] animate-breathe-attended ${
-                      isAttendedQuestionsActive ? 'shadow-[0_0_15px_rgba(34,197,94,0.5)] border-green-400 scale-102 z-10' : ''
-                    }`;
+                    gridClass += ` border-[var(--success-color)] animate-breathe-attended ${isAttendedQuestionsActive ? 'shadow-[0_0_15px_rgba(34,197,94,0.5)] border-green-400 scale-102 z-10' : ''
+                      }`;
                     gridStyle = {
                       backgroundColor: `var(${secBgVar})`,
                       color: `var(${secTextVar})`,
                     };
                   } else if (isUnattended) {
-                    gridClass += ` border-[var(--danger-color)] animate-breathe-unattended ${
-                      isAttendedQuestionsActive ? 'shadow-[0_0_15px_rgba(239,68,68,0.5)] border-red-400 scale-102 z-10' : ''
-                    }`;
+                    gridClass += ` border-[var(--danger-color)] animate-breathe-unattended ${isAttendedQuestionsActive ? 'shadow-[0_0_15px_rgba(239,68,68,0.5)] border-red-400 scale-102 z-10' : ''
+                      }`;
                     gridStyle = {
                       backgroundColor: `var(${secBgVar})`,
                       color: `var(${secTextVar})`,
@@ -1993,7 +2044,7 @@ export const Dashboard: React.FC = () => {
       </form>
 
       <div className="mt-4 flex flex-col sm:flex-row justify-between items-center text-[10px] text-zinc-600 font-mono select-none border-t border-zinc-900 pt-3 gap-2">
-        <div>Blind Evaluator AI &copy; 2026. All rights reserved.</div>
+        <div>Blind Evaluator  &copy; 2026. All rights reserved.</div>
         <div className="flex items-center space-x-1.5">
           <span>Press</span>
           <kbd className="bg-zinc-950 text-green-400 border border-zinc-800 px-2 py-0.5 rounded text-[8px] font-bold">H</kbd>
@@ -2006,37 +2057,99 @@ export const Dashboard: React.FC = () => {
         <div
           style={{
             position: 'fixed',
-            left: (magnifierPos.x / zoomLevel) - 90,
-            top: (magnifierPos.y / zoomLevel) - 90,
-            width: 180,
-            height: 180,
-            borderRadius: '50%',
-            border: '3px solid var(--success-color)',
-            backgroundColor: isDarkMode ? 'rgba(30, 30, 32, 0.75)' : 'rgba(242, 239, 233, 0.82)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            boxShadow: isDarkMode
-              ? '0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(255, 255, 255, 0.15)'
-              : '0 8px 32px 0 rgba(0, 0, 0, 0.12), inset 0 0 12px rgba(255, 255, 255, 0.65)',
+            left: (magnifierPos.x / zoomLevel) - 105,
+            top: (magnifierPos.y / zoomLevel) - 105,
+            width: 210,
+            height: 210,
             pointerEvents: 'none',
             zIndex: 99999,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-            textAlign: 'center',
-            fontFamily: 'monospace'
           }}
+          className="relative flex items-center justify-center select-none"
         >
-          <div className={`text-[9px] font-bold uppercase tracking-wider mb-2 flex items-center space-x-1 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'
-            }`}>
-            <Search className="w-3 h-3 text-green-400 animate-pulse" />
-            <span>LENS: {magnifierTag || 'NONE'}</span>
-          </div>
-          <div className={`text-[13px] font-extrabold break-words leading-normal select-none ${isDarkMode ? 'text-white' : 'text-zinc-950'
-            }`}>
-            {magnifierText || '(Empty Space)'}
+          {/* Metallic Glass Handle */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: -45,
+              right: -45,
+              width: 14,
+              height: 70,
+              transform: 'rotate(-45deg)',
+              transformOrigin: 'top left',
+              borderRadius: '7px',
+              background: isDarkMode
+                ? 'linear-gradient(135deg, #52525b 0%, #18181b 50%, #09090b 100%)'
+                : 'linear-gradient(135deg, #d4d4d8 0%, #71717a 50%, #27272a 100%)',
+              boxShadow: isDarkMode
+                ? '0 4px 12px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.3)'
+                : '0 4px 12px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.8)',
+              border: isDarkMode ? '1px solid #3f3f46' : '1px solid #a1a1aa'
+            }}
+          />
+
+          {/* Outer Lens Frame (Realistic Circular Glass Rim) */}
+          <div
+            style={{
+              width: 210,
+              height: 210,
+              borderRadius: '50%',
+              backgroundColor: isDarkMode ? 'rgba(18, 18, 22, 0.92)' : 'rgba(255, 255, 255, 0.96)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              border: isDarkMode ? '3px solid #22c55e' : '3px solid #15803d',
+              boxShadow: isDarkMode
+                ? '0 16px 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(34, 197, 94, 0.2), 0 0 15px rgba(34, 197, 94, 0.4)'
+                : '0 16px 40px rgba(0, 0, 0, 0.25), inset 0 0 20px rgba(0, 0, 0, 0.05), 0 0 15px rgba(21, 128, 61, 0.3)',
+            }}
+            className="relative flex flex-col items-center justify-center p-4 text-center overflow-hidden"
+          >
+            {/* Glass Lens Reflection Overlay */}
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: '45%',
+                background: isDarkMode
+                  ? 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 100%)'
+                  : 'linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)',
+                borderRadius: '50% 50% 0 0',
+                pointerEvents: 'none'
+              }}
+            />
+
+            {/* Focal Point Reticle / Crosshair */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-15">
+              <div className={`w-full h-px ${isDarkMode ? 'bg-green-400' : 'bg-green-700'}`}></div>
+              <div className={`h-full w-px absolute ${isDarkMode ? 'bg-green-400' : 'bg-green-700'}`}></div>
+              <div className={`w-3 h-3 rounded-full border ${isDarkMode ? 'border-green-400' : 'border-green-700'}`}></div>
+            </div>
+
+            {/* Component Tag Badge */}
+            <div
+              style={{
+                backgroundColor: isDarkMode ? 'rgba(24, 24, 27, 0.9)' : '#E8F5E9',
+                color: isDarkMode ? '#4ADE80' : '#15803D',
+                border: isDarkMode ? '1px solid rgba(74, 222, 128, 0.4)' : '1px solid #86EFAC'
+              }}
+              className="relative z-10 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-widest mb-1.5 flex items-center space-x-1"
+            >
+              <Search className="w-3 h-3 text-green-600 animate-pulse" />
+              <span>{magnifierTag || 'FOCUS'}</span>
+            </div>
+
+            {/* ENLARGED TEXT / WORD DISPLAY */}
+            <div
+              className="relative z-10 font-extrabold tracking-wide leading-tight break-words px-2 select-none max-h-[110px] overflow-hidden flex items-center justify-center"
+              style={{
+                fontSize: magnifierText.length > 25 ? '15px' : magnifierText.length > 12 ? '18px' : '23px',
+                color: isDarkMode ? '#FFFFFF' : '#09090B',
+                textShadow: isDarkMode ? '0 2px 4px rgba(0,0,0,0.9)' : 'none'
+              }}
+            >
+              {magnifierText || '(Empty Space)'}
+            </div>
           </div>
         </div>
       )}
@@ -2048,7 +2161,7 @@ export const Dashboard: React.FC = () => {
             {/* Glow corner effects */}
             <div className="absolute -top-10 -right-10 w-24 h-24 bg-green-500/10 rounded-full blur-2xl"></div>
             <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-green-500/10 rounded-full blur-2xl"></div>
-            
+
             {/* Animated Badge */}
             <div className="w-16 h-16 rounded-full border border-green-500 bg-green-500/10 flex items-center justify-center mx-auto animate-bounce">
               <Award className="w-8 h-8 text-green-400" />

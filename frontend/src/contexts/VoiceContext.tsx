@@ -14,9 +14,9 @@ export interface VoiceLogEntry {
 export interface CommandState {
   transcript: string;
   intent: string;
-  value: any;
+  value?: any;
   response: string;
-  timestamp: number;
+  timestamp?: number;
 }
 
 interface VoiceContextType {
@@ -58,7 +58,7 @@ const cleanSystemResponse = (text: string): string => {
   if (!text) return '';
 
   // 1. Welcome Guide / Onboarding instructions
-  if (text.includes("Welcome to Blind Evaluator AI") && text.includes("scan files")) {
+  if (text.includes("Welcome to Blind Evaluator") && text.includes("scan files")) {
     return "System Ready. Voice controls scan, open, read, next, previous, give marks, go to question, finish, help, stop active.";
   }
 

@@ -364,6 +364,8 @@ graph TD
 
 The database design utilizes SQLite, a serverless, relational database system chosen for its zero-configuration local deployment and high reliability. The database is accessed via SQLAlchemy Object Relational Mapper (ORM) to decouple the SQL query logic from the FastAPI service routes. The schema design is normalized to the Third Normal Form (3NF) to prevent data redundancy and update anomalies. Foreign key constraints are enforced to maintain referential integrity, ensuring that evaluation entries, active session recovery flags, and revaluation logs are always bound to a valid student registration number.
 
+### 4.7.1 Database Schema Architecture
+
 ### 4.7.1 Students Table (`students`)
 
 The `students` table acts as the master record for student details. The register number is defined as a unique key and serves as the primary foreign key target for other tables.
