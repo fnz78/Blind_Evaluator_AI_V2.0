@@ -13,6 +13,9 @@ export const useKeyboardShortcuts = () => {
       const isInput = activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement;
       if (isInput) return;
 
+      // Ignore if user is holding down modifiers (e.g. Ctrl, Alt, Meta) to prevent overriding browser shortcuts
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+
       const key = event.code;
 
       switch (key) {
@@ -41,8 +44,7 @@ export const useKeyboardShortcuts = () => {
           setCurrentView('check_answer');
           break;
 
-        // Digits 0-9: Quick marks assignment
-        case 'Digit0':
+        // Digits 1-9 & Numpad 1-9: Assign 1-9 marks
         case 'Digit1':
         case 'Digit2':
         case 'Digit3':
@@ -52,17 +54,40 @@ export const useKeyboardShortcuts = () => {
         case 'Digit7':
         case 'Digit8':
         case 'Digit9':
-        case 'Digit 10':
+        case 'Numpad1':
+        case 'Numpad2':
+        case 'Numpad3':
+        case 'Numpad4':
+        case 'Numpad5':
+        case 'Numpad6':
+        case 'Numpad7':
+        case 'Numpad8':
+        case 'Numpad9':
           event.preventDefault();
-          const marks = parseInt(event.key);
-          assignMarks(marks);
+          const parsedVal = parseInt(event.key);
+          if (!isNaN(parsedVal)) {
+            assignMarks(parsedVal);
+          }
+          break;
+
+        // Digit 0 & Numpad 0: Assign 0 marks
+        case 'Digit0':
+        case 'Numpad0':
+          event.preventDefault();
+          assignMarks(0);
+          break;
+
+        // T Key: Assign 10 marks
+        case 'KeyT':
+          event.preventDefault();
+          assignMarks(10);
           break;
 
         // H Key: Speak Help commands announcement
         case 'KeyH':
           event.preventDefault();
           triggerAnnouncement(
-            "Keyboard shortcuts list. Press Spacebar to record voice commands. Use Left and Right Arrow keys to change active questions. Press C key to check current answer. Press numbers 0 through 9 to assign marks."
+            "Keyboard shortcuts list. Press Spacebar to record voice commands. Use Left and Right Arrow keys to change active questions. Press C key to check current answer. Press numbers 0 through 9, or press key T to assign 10 marks."
           );
           break;
 

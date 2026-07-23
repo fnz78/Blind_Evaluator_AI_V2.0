@@ -32,6 +32,7 @@ VALID_COMMANDS = [
     "open_file",
     "read_file",
     "close_file",
+    
     # Phase 10: Revaluation Commands
     "revaluate",
     "show_history",

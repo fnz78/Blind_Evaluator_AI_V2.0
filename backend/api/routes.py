@@ -397,6 +397,7 @@ async def save_marks(request: MarkRequest):
         if "question_marks" not in session:
             session["question_marks"] = {}
         session["question_marks"][request.question_no] = request.marks
+        session["current_marks"] = request.marks
         
         total = sum(session["question_marks"].values())
         session["total_marks"] = total
@@ -727,18 +728,27 @@ async def get_current_session():
         except Exception as ex:
             print("Error loading audit history in session DTO:", ex)
 
+    # Dynamically resolve current_marks from active question to avoid sync issues
+    current_q = session.get("current_question", 1)
+    questions = session.get("parsed_questions", [])
+    current_marks = 0
+    if questions and 1 <= current_q <= len(questions):
+        active_q_no = questions[current_q - 1].get("question_no")
+        current_marks = session.get("question_marks", {}).get(active_q_no, 0)
+    session["current_marks"] = current_marks
+
     return {
         "register_number": session.get("register_number", ""),
         "student_name": session.get("student_name", ""),
         "subject": session.get("subject", ""),
         "current_file": session.get("current_file", None),
         "current_question": session.get("current_question", 1),
-        "current_marks": session.get("current_marks", 0),
+        "current_marks": current_marks,
         "total_marks": session.get("total_marks", 0),
         "best_n_total": session.get("best_n_total", 0),
         "evaluation_started": session.get("evaluation_started", False),
         "evaluation_finished": session.get("evaluation_finished", False),
-        "questions": session.get("parsed_questions", []),
+        "questions": questions,
         "question_marks": session.get("question_marks", {}),
         "attended": attended,
         "unattended": unattended,

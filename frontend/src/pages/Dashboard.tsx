@@ -1124,7 +1124,7 @@ export const Dashboard: React.FC = () => {
                       </div>
                       <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded col-span-2">
                         <span className="text-zinc-550">Assign Marks (0 to 10)</span>
-                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">0 - 10</kbd>
+                        <kbd className="bg-black text-green-400 px-1.5 py-0.5 rounded border border-zinc-850 text-[8px] font-bold">0 - 9, T</kbd>
                       </div>
                       <div className="flex justify-between items-center bg-zinc-900/40 p-1.5 border border-zinc-900 rounded col-span-2">
                         <span className="text-zinc-550">Voice Assistance Guide</span>
@@ -1493,12 +1493,11 @@ export const Dashboard: React.FC = () => {
                   </div>
 
                   <div className="flex justify-end pt-1">
-                    <button
-                      onClick={() => assignMarks(comparison.suggested_marks)}
-                      className="border border-green-500 bg-green-500/10 hover:bg-green-500/20 text-green-400 font-bold uppercase text-xs py-2 px-5 cursor-pointer rounded transition-all"
+                    <span
+                      className="border border-green-500 bg-green-500/10 text-green-400 font-bold uppercase text-xs py-2 px-5 rounded select-none"
                     >
-                      [ Accept Suggested Marks ]
-                    </button>
+                      [ Suggested Marks: {comparison.suggested_marks} ]
+                    </span>
                   </div>
                 </div>
               ) : (

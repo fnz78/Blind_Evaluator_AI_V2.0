@@ -4,7 +4,7 @@ Prevents duplication across give_marks, add_marks, reduce_marks, revaluate
 """
 
 from backend.voice.session_state import session
-from backend.config import get_subject_config
+from backend.config import get_subject_config, get_section_config
 
 
 def get_section_limits(question_no):
@@ -18,7 +18,7 @@ def get_section_limits(question_no):
         "A": {"max_per_question": 3, "best_n": 5, "section_max": 15},
         "B": {"max_per_question": 5, "best_n": 5, "section_max": 25},
         "C": {"max_per_question": 10, "best_n": 2, "section_max": 20}
-    }
+        }
     
     return section_limits.get(section, {"max_per_question": 10, "best_n": 999, "section_max": 999})
 
@@ -93,10 +93,15 @@ def validate_marks_change(question_no, new_marks, old_marks=0):
     # VALIDATION 4: Overall total limit (60 marks)
     # ============================================
     
-    total = sum(question_marks.values())
-    if total > 60:
+    from backend.evaluation.result_engine import calculate_best_marks
+    best_n_result = calculate_best_marks(question_marks)
+    total = best_n_result["total_marks"]
+    subject = session.get("subject", "")
+    config = get_subject_config(subject)
+    total_max = config.get("total_max", 60)
+    if total > total_max:
         return False, (
-            f"Total marks would exceed 60. "
+            f"Total marks would exceed {total_max}. "
             f"Current total would be {total}. "
             f"Please choose a lower mark."
         ), None

@@ -54,7 +54,7 @@ from backend.evaluation.answer_key_engine import (
     compare_answer
 )
 from backend.evaluation.result_engine import calculate_best_marks
-from backend.config import get_subject_config
+from backend.config import get_subject_config, get_section_config
 from backend.evaluation.revaluation_engine import confirm_revaluation_intent, confirm_revaluation
 import os
 
@@ -66,15 +66,18 @@ import os
 def get_section_best_total(section, question_marks):
     """
     Calculate the best N marks for a given section
-    
-    Section A: Best 5 of 7 (max 3 each) = max 15
-    Section B: Best 5 of 7 (max 5 each) = max 25
-    Section C: Best 2 of 3 (max 10 each) = max 20
     """
-    
+    subject = session.get("subject", "")
+    if section in ["A", "B", "C"]:
+        sec_config = get_section_config(section, subject)
+        max_per_question = sec_config["per_question"]
+        best_limit = sec_config["best"]
+    else:
+        max_per_question = 10
+        best_limit = 999
+
     # Collect all marks in this section
     marks_list = []
-    max_per_question = 3 if section == "A" else (5 if section == "B" else 10)
     
     # Find all questions in this section
     for q_no, marks in question_marks.items():
@@ -85,14 +88,7 @@ def get_section_best_total(section, question_marks):
     marks_list.sort(reverse=True)
     
     # Take best N
-    if section == "A":
-        best_n = marks_list[:5]
-    elif section == "B":
-        best_n = marks_list[:5]
-    elif section == "C":
-        best_n = marks_list[:2]
-    else:
-        best_n = marks_list
+    best_n = marks_list[:best_limit]
     
     return sum(best_n)
 
@@ -774,22 +770,18 @@ def execute_action(intent, value):
         # STEP 1: Check PER-QUESTION LIMIT
         # --------------------------------
 
-        if section == "A":
-            max_marks = 3
-            section_max = 15
-            best_n_count = 5
-        elif section == "B":
-            max_marks = 5
-            section_max = 25
-            best_n_count = 5
-        elif section == "C":
-            max_marks = 10
-            section_max = 20
-            best_n_count = 2
+        subject = session.get("subject", "")
+        if section in ["A", "B", "C"]:
+            sec_config = get_section_config(section, subject)
+            max_marks = sec_config["per_question"]
+            section_max = sec_config["max"]
+            best_n_count = sec_config["best"]
+            total_questions_in_section = sec_config["count"]
         else:
             max_marks = 10
             section_max = 999
             best_n_count = 999
+            total_questions_in_section = 999
 
         if value > max_marks:
             return f"Question {question_no} has max {max_marks} marks. You gave {value}. Please give up to {max_marks} marks."
@@ -811,13 +803,7 @@ def execute_action(intent, value):
         # STEP 3: Check if best N total exceeds section max
         # --------------------------------
         
-        total_questions_in_section = 0
-        for q_no in session["question_marks"]:
-            if q_no.startswith(section):
-                total_questions_in_section += 1
-        # Add the current question if not already counted
-        if question_no not in session["question_marks"]:
-            total_questions_in_section += 1
+        # Already loaded dynamically from config
         
         if best_n_total > section_max:
             return (
@@ -859,11 +845,12 @@ def execute_action(intent, value):
         pending_reval = session.get("pending_revaluation", {})
         if pending_reval and pending_reval.get("step") == "change":
             # This IS a revaluation - allow it!
+            pq = session.get("pending_question")
+            current_marks = session["question_marks"].get(pq, 0) if pq else session.get("current_marks", 0)
             if value <= 0:
-                return f"How many marks to add? (current: {session['current_marks']})"
+                return f"How many marks to add? (current: {current_marks})"
         
             # Calculate new marks
-            current_marks = session["current_marks"]
             max_marks = pending_reval.get("max_marks", 10)
             new_marks = current_marks + value
         
@@ -897,28 +884,24 @@ def execute_action(intent, value):
         current_question = questions[current_index]
         question_no = current_question["question_no"]
         section = current_question["section"]
-        current_marks = session["current_marks"]
+        current_marks = session["question_marks"].get(question_no, 0)
 
         # --------------------------------
         # STEP 1: Check PER-QUESTION LIMIT
         # --------------------------------
 
-        if section == "A":
-            max_marks = 3
-            section_max = 15
-            best_n_count = 5
-        elif section == "B":
-            max_marks = 5
-            section_max = 25
-            best_n_count = 5
-        elif section == "C":
-            max_marks = 10
-            section_max = 20
-            best_n_count = 2
+        subject = session.get("subject", "")
+        if section in ["A", "B", "C"]:
+            sec_config = get_section_config(section, subject)
+            max_marks = sec_config["per_question"]
+            section_max = sec_config["max"]
+            best_n_count = sec_config["best"]
+            total_questions_in_section = sec_config["count"]
         else:
             max_marks = 10
             section_max = 999
             best_n_count = 999
+            total_questions_in_section = 999
 
         future_marks = current_marks + value
 
@@ -950,10 +933,7 @@ def execute_action(intent, value):
         # STEP 3: Check if best N total exceeds section max
         # --------------------------------
         
-        total_questions_in_section = 0
-        for q_no in session["question_marks"]:
-            if q_no.startswith(section):
-                total_questions_in_section += 1
+        # Already loaded dynamically from config
         
         if best_n_total > section_max:
             return (

@@ -163,8 +163,8 @@ export const Settings: React.FC = () => {
               <kbd className="bg-zinc-900 text-white px-2 py-0.5 rounded border border-zinc-800">C</kbd>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-zinc-500">Assign Grade</span>
-              <kbd className="bg-zinc-900 text-white px-2 py-0.5 rounded border border-zinc-800">0 - 9</kbd>
+              <span className="text-zinc-500">Assign Marks</span>
+              <kbd className="bg-zinc-900 text-white px-2 py-0.5 rounded border border-zinc-800">0 - 9, T</kbd>
             </div>
           </div>
         </Card>

@@ -232,6 +232,8 @@ def confirm_revaluation(question_no, new_marks, reason=None):
         session["pending_value"] = 0
         return {
             "success": True,
+            "old_marks": old_marks,
+            "new_marks": new_marks,
             "message": f"Question {question_no} marks unchanged ({new_marks} marks). No changes recorded."
         }
 

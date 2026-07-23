@@ -4,6 +4,7 @@ import { Award, Printer } from 'lucide-react';
 import { useSession } from '../contexts/SessionContext';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
+import { api } from '../services/api';
 
 export const Results: React.FC = () => {
   const navigate = useNavigate();
@@ -63,11 +64,33 @@ export const Results: React.FC = () => {
           <p className="text-zinc-500 font-light text-sm">Calculated best-of-N grades and totals for student {student?.student_name}.</p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button onClick={() => window.print()} variant="outline" className="flex items-center space-x-2" aria-label="Save PDF">
+          <Button
+            onClick={() => {
+              if (student?.register_number) {
+                api.exportPDF(student.register_number);
+              } else {
+                alert("No active session to export.");
+              }
+            }}
+            variant="outline"
+            className="flex items-center space-x-2"
+            aria-label="Export PDF"
+          >
             <Printer className="w-4 h-4 text-white" />
-            <span>Save PDF</span>
+            <span>Export PDF</span>
           </Button>
-          <Button onClick={() => alert("Excel Export triggered.")} variant="outline" className="flex items-center space-x-2" aria-label="Export Excel">
+          <Button
+            onClick={() => {
+              if (student?.register_number) {
+                api.exportExcel(student.register_number);
+              } else {
+                alert("No active session to export.");
+              }
+            }}
+            variant="outline"
+            className="flex items-center space-x-2"
+            aria-label="Export Excel"
+          >
             <span>Export Excel</span>
           </Button>
           <Button onClick={() => navigate('/dashboard')} variant="primary" className="flex items-center space-x-2">

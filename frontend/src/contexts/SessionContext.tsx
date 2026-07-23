@@ -382,6 +382,30 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         subject: data.subject
       });
     }
+    if (data.evaluation_finished && data.register_number) {
+      api.getResult(data.register_number).then(res => {
+        setFinalResult({
+          section_a_total: res.section_a_total,
+          section_a_max: res.section_a_max,
+          section_a_best_used: res.section_a_best_used || [],
+          section_b_total: res.section_b_total,
+          section_b_max: res.section_b_max,
+          section_b_best_used: res.section_b_best_used || [],
+          section_c_total: res.section_c_total,
+          section_c_max: res.section_c_max,
+          section_c_best_used: res.section_c_best_used || [],
+          total_marks: res.total_marks,
+          max_marks: res.max_marks,
+          percentage: res.percentage,
+          grade: res.grade,
+          grade_description: res.grade_description
+        });
+      }).catch(err => {
+        console.error("Error fetching result during sync:", err);
+      });
+    } else {
+      setFinalResult(null);
+    }
     if (data.questions && data.questions.length > 0) {
       setQuestions(data.questions.map((q: any) => ({
         index: q.index,

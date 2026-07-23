@@ -203,6 +203,16 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const sessionData = await api.getSession();
           syncWithBackend(sessionData);
 
+          if (sessionData.register_number) {
+            if (res.intent === 'export_pdf') {
+              api.exportPDF(sessionData.register_number);
+            } else if (res.intent === 'export_excel') {
+              api.exportExcel(sessionData.register_number);
+            } else if (res.intent === 'print_result') {
+              api.exportPrint(sessionData.register_number);
+            }
+          }
+
         } catch (err) {
           console.error("Voice execution failed:", err);
           triggerAnnouncement("Voice command failed. Please try again.");
@@ -298,6 +308,16 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // Sync session
       const sessionData = await api.getSession();
       syncWithBackend(sessionData);
+
+      if (sessionData.register_number) {
+        if (intent === 'export_pdf') {
+          api.exportPDF(sessionData.register_number);
+        } else if (intent === 'export_excel') {
+          api.exportExcel(sessionData.register_number);
+        } else if (intent === 'print_result') {
+          api.exportPrint(sessionData.register_number);
+        }
+      }
     } catch (error) {
       console.error("Manual command execution failed:", error);
       triggerAnnouncement("Command failed. Please try again.");
