@@ -1,5 +1,5 @@
 
-# Blind Evaluator AI - User Manual
+# Blind Evaluator - User Manual
 
 ## 👤 For Blind Teachers
 

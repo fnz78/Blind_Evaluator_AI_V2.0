@@ -1,4 +1,4 @@
-# Blind Evaluator AI - Project Architecture
+# Blind Evaluator - Project Architecture
 
 ## 1. System Overview
 

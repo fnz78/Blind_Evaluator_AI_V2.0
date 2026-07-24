@@ -1,10 +1,10 @@
-# Blind Evaluator AI — Complete Project Summary
+# Blind Evaluator — Complete Project Summary
 
 ## 🎯 Project Overview
 
 |                          |                                                 |
 | ------------------------ | ----------------------------------------------- |
-| **Project Name**   | Blind Evaluator                               |
+| **Project Name**   | Blind Evaluator                                 |
 | **Type**           | Voice-Controlled Answer Paper Evaluation System |
 | **Target Users**   | Blind and Partially Blind Teachers              |
 | **Core Principle** | Voice-First, Offline, Accessibility-First       |

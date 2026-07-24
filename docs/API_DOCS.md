@@ -1,4 +1,4 @@
-# Blind Evaluator AI - API Documentation
+# Blind Evaluator - API Documentation
 
 ## Base URL
 

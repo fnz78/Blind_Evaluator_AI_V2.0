@@ -1,4 +1,4 @@
-# Blind Evaluator AI
+# Blind Evaluator
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -81,6 +81,14 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 - **Database Persistence**: All revaluations saved with audit trail
 - **Commands**: `revaluate`, `history`, `yes`, `no`
 
+### Recent Updates & Technical Enhancements (Phase 11-12 Details)
+
+- **Comprehensive Academic Documentation**: Added full system reports, methodology descriptions, architectural designs, data-flow diagrams (DFD), and testing protocols under the `Record/` directory.
+- **Dynamic Configuration System**: Section parameters (maximum marks, question counts, and best-of-N criteria) are now dynamically loaded from `backend/config.py` based on the evaluated subject instead of being hardcoded.
+- **Unified FastAPI Backend Server**: Implemented a unified backend entry point (`backend/main.py` delegating to `backend/app.py`) with support for development reload and customizable hosts/ports.
+- **Premium Frontend Voice Console**: Upgraded the microphone UI component with smooth glow and heartbeat animation feedback reflecting the voice engine's active, listening, processing, and idle states.
+- **Advanced Keyboard Access**: Designed robust keyboard shortcut mappings (`frontend/src/hooks/useKeyboardShortcuts.ts`) to improve tactile accessibility for visually impaired users.
+
 ### Database Schema
 
 #### Tables
@@ -124,7 +132,7 @@ text
 
 ##  Project Status
 
-**Blind Evaluator AI is 99% Complete!**
+**Blind Evaluator AI is 100% Complete!**
 
 - ✅ Backend: 100% Complete
 - ✅ Commands: 29/29 Working
@@ -132,15 +140,15 @@ text
 - ✅ Phase 10: 100% Complete
 - ✅ Phase 11 (Frontend Dashboard): 100% Complete
 - ✅ Phase 12 (Documentation & Export): 100% Complete
-- ⬜ Phase 13: In Progress
+- ✅ Phase 13 (Security & Optimization): 100% Complete
 
 **Ready for Production Deployment!** 
 
-### Upcoming Phases
+### Phase Breakdown
 
 | Phase | Feature                 | Status |
 | ----- | ----------------------- | ------ |
-| 13    | Security & Optimization | ⏳     |
+| 13    | Security & Optimization | ✅     |
 
 ---
 
@@ -284,13 +292,29 @@ pip install -r requirements.txt
 
 The model downloads automatically on first run.
 
-### 5. Run the Assistant
+### 5. Run the Backend API Server
+
+Start the Uvicorn web server using the unified backend script:
+
+```bash
+python -m backend.main
+```
+
+Alternatively, you can start it directly via Uvicorn (useful for binding to custom hosts and ports):
+
+```bash
+python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
+```
+
+### 6. Run the Local Voice Assistant
+
+To run the standalone local voice assistant terminal application:
 
 ```bash
 python -m backend.voice.local_voice_assistant
 ```
 
-### 6. Run the Web Frontend (Optional)
+### 7. Run the Web Frontend
 
 The system includes a premium, accessibility-first React 19 + TypeScript + Vite + Tailwind CSS dashboard located in the `frontend/` directory.
 
@@ -303,6 +327,17 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser. The frontend links to the local FastAPI backend (port `8000`). If the backend server is offline, the interface automatically runs in an active simulator/sandbox mode for developer preview.
+
+### 8. Easy Access Runner Scripts (Windows/PowerShell)
+
+For convenience on Windows machines, startup scripts have been added to the root of the repository so you do not need to manually activate virtual environments or type out commands:
+
+- **Run Everything (Backend + Frontend)**:
+  - Double-click **`run_project.bat`** (or execute `.\run_project.ps1` in PowerShell). This launches both the backend and frontend in separate, persistent windows.
+- **Run Backend Only**:
+  - Run **`run_backend.bat`** (or `.\run_backend.ps1` in PowerShell).
+- **Run Frontend Only**:
+  - Run **`run_frontend.bat`** (or `.\run_frontend.ps1` in PowerShell).
 
 ### Database Migration
 

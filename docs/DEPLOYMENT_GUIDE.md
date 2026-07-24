@@ -1,4 +1,4 @@
-# Blind Evaluator AI - Deployment Guide
+# Blind Evaluator - Deployment Guide
 
 ## 📋 System Requirements
 

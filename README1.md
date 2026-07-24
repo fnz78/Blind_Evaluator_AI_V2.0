@@ -1,5 +1,5 @@
 
-# Blind Evaluator AI
+# Blind Evaluator
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -13,7 +13,7 @@
 
 ## 📋 Overview
 
-Blind Evaluator AI is a fully voice-controlled system that allows blind and partially blind teachers to:
+Blind Evaluator is a fully voice-controlled system that allows blind and partially blind teachers to:
 
 - 📁 Discover and open answer sheets via voice
 - 📖 Read questions and student answers aloud
