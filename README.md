@@ -344,14 +344,17 @@ For convenience, automation scripts are provided in the `scripts/` directory:
 #### Option B: Manual Execution
 
 - **Run the Standalone Voice Assistant (Terminal)**:
+
   ```bash
   python -m backend.voice.local_voice_assistant
   ```
 - **Run the FastAPI API Server**:
+
   ```bash
   python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
   ```
 - **Run the Frontend Web Console**:
+
   ```bash
   cd frontend
   npm run dev
