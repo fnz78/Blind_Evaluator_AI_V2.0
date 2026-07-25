@@ -9,14 +9,14 @@ echo.
 
 :: Launch backend in a new cmd window
 echo [INFO] Starting Backend Server...
-start "Blind Evaluator AI - Backend" cmd /k "run_backend.bat"
+start "Blind Evaluator AI - Backend" cmd /k "%~dp0run_backend.bat"
 
 :: Small delay to let backend start initializing
 timeout /t 2 /nobreak >nul
 
 :: Launch frontend in a new cmd window
 echo [INFO] Starting Frontend Console...
-start "Blind Evaluator AI - Frontend" cmd /k "run_frontend.bat"
+start "Blind Evaluator AI - Frontend" cmd /k "%~dp0run_frontend.bat"
 
 echo.
 echo [SUCCESS] Both servers have been launched!

@@ -7,6 +7,9 @@ echo.
 echo Activating virtual environment and starting Uvicorn...
 echo.
 
+:: Change directory to the project root (one level up from where the script is located)
+cd /d "%~dp0.."
+
 :: Check if venv exists
 if not exist "venv\Scripts\activate.bat" (
     echo [ERROR] Virtual environment (venv) not found at: .\venv

@@ -6,7 +6,11 @@ Write-Host "      Blind Evaluator AI - Frontend Console" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$frontendDir = Join-Path $PSScriptRoot "frontend"
+# Change location to the project root (one level up from where the script is located)
+$rootPath = Split-Path $PSScriptRoot -Parent
+Set-Location $rootPath
+
+$frontendDir = Join-Path $rootPath "frontend"
 
 if (Test-Path $frontendDir) {
     Write-Host "[INFO] Entering frontend directory..." -ForegroundColor Yellow

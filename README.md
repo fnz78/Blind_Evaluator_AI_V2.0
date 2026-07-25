@@ -2,14 +2,15 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-green.svg)](https://fastapi.tiangolo.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-green.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-blue.svg)](https://reactjs.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-3.0+-blue.svg)](https://sqlite.org/)
 
 **An accessibility-first offline AI evaluation assistant for blind and partially blind teachers.**
 
 ---
 
-## Overview
+## 📋 Overview
 
 Blind Evaluator AI is a fully voice-controlled system that allows blind and partially blind teachers to:
 
@@ -18,15 +19,16 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 - ✏️ Assign, add, and reduce marks using voice
 - 📊 Calculate final results with Best of N logic
 - 💾 Automatically save evaluations to database
-- 📧 Generate and email Excel reports
+- 📄 Generate Excel and PDF reports
+- 🔄 Revaluate any question with full audit trail
 
 **No mouse, no keyboard, no visual interaction required.**
 
 ---
 
-## Features
+## 🎯 Features
 
-### Completed Phases (1-12)
+### ✅ Completed Phases (1-13)
 
 | Phase | Feature                           | Status |
 | ----- | --------------------------------- | ------ |
@@ -49,8 +51,23 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 | 10    | Revaluation Engine                | ✅     |
 | 11    | Frontend Dashboard (React)        | ✅     |
 | 12    | Documentation & Export System     | ✅     |
+| 13    | Security & Optimization           | ✅     |
 
-### Phase 8 Features
+### Core Features
+
+| Feature               | Description                                 |
+| --------------------- | ------------------------------------------- |
+| **Voice-First** | All interactions are voice-driven           |
+| **Offline**     | No internet dependency                      |
+| **Accessible**  | Designed for blind/partially blind teachers |
+| **Best of N**   | Automatic section-wise calculation          |
+| **Revaluation** | Full audit trail for marks changes          |
+| **Export**      | Excel and PDF report generation             |
+| **Frontend**    | React dashboard for sighted assistants      |
+
+### Phase-specific Feature Breakdown
+
+#### Phase 8: Result Engine
 
 - **Best of N Logic**: Section A (5/7), Section B (5/7), Section C (2/3)
 - **Grade Calculation**: O, A, B, C, D, F grades
@@ -58,7 +75,7 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 - **Database Storage**: `final_results` table
 - **Total Marks**: 60 marks
 
-### Phase 9 Features
+#### Phase 9: Answer Key & Smart Reading
 
 - **Answer Key Comparison**: Compare student answers with expected answers
 - **Attended Questions**: Show only questions student attempted
@@ -67,7 +84,7 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 - **Voice Guide**: Auto-welcome on first launch
 - **Commands**: `attended questions`, `check answer`, `load answer key`
 
-### Phase 10 Features (NEW! 🚀)
+#### Phase 10: Revaluation Engine
 
 - **Revaluation System**: Re-evaluate any question anytime
 - **Audit Trail**: Full history of all marks changes
@@ -81,7 +98,7 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 - **Database Persistence**: All revaluations saved with audit trail
 - **Commands**: `revaluate`, `history`, `yes`, `no`
 
-### Recent Updates & Technical Enhancements (Phase 11-12 Details)
+#### Recent Updates & Technical Enhancements (Phase 11-12 Details)
 
 - **Comprehensive Academic Documentation**: Added full system reports, methodology descriptions, architectural designs, data-flow diagrams (DFD), and testing protocols under the `Record/` directory.
 - **Dynamic Configuration System**: Section parameters (maximum marks, question counts, and best-of-N criteria) are now dynamically loaded from `backend/config.py` based on the evaluated subject instead of being hardcoded.
@@ -89,9 +106,11 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 - **Premium Frontend Voice Console**: Upgraded the microphone UI component with smooth glow and heartbeat animation feedback reflecting the voice engine's active, listening, processing, and idle states.
 - **Advanced Keyboard Access**: Designed robust keyboard shortcut mappings (`frontend/src/hooks/useKeyboardShortcuts.ts`) to improve tactile accessibility for visually impaired users.
 
-### Database Schema
+---
 
-#### Tables
+## 🗄️ Database Schema
+
+### Tables
 
 | Table                 | Purpose                                          |
 | --------------------- | ------------------------------------------------ |
@@ -101,7 +120,7 @@ Blind Evaluator AI is a fully voice-controlled system that allows blind and part
 | `final_results`     | Final grades and percentages                     |
 | `revaluation_audit` | Audit trail for all revaluations                 |
 
-#### RevaluationAudit Table
+### RevaluationAudit Table
 
 ```sql
 CREATE TABLE revaluation_audit (
@@ -114,10 +133,11 @@ CREATE TABLE revaluation_audit (
     similarity INTEGER,                    -- Similarity score (%)
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+```
 
-Sample Record:
+#### Sample Record:
 
-
+```text
 id: 7
 register_number: MCA2026004
 question_no: A1
@@ -126,61 +146,20 @@ new_marks: 1
 reason: Teacher re-evaluated the answer
 similarity: 27.47
 timestamp: 2026-06-28T14:30:22
-text
+```
 
 ---
 
-##  Project Status
-
-**Blind Evaluator AI is 100% Complete!**
-
-- ✅ Backend: 100% Complete
-- ✅ Commands: 29/29 Working
-- ✅ Database: 100% Complete
-- ✅ Phase 10: 100% Complete
-- ✅ Phase 11 (Frontend Dashboard): 100% Complete
-- ✅ Phase 12 (Documentation & Export): 100% Complete
-- ✅ Phase 13 (Security & Optimization): 100% Complete
-
-**Ready for Production Deployment!** 
-
-### Phase Breakdown
-
-| Phase | Feature                 | Status |
-| ----- | ----------------------- | ------ |
-| 13    | Security & Optimization | ✅     |
-
----
-
----
-
-##  Technology Stack
-
-| Layer             | Technology                    |
-| ----------------- | ----------------------------- |
-| Backend           | FastAPI                       |
-| Speech-to-Text    | Faster-Whisper (Vosk removed) |
-| Text-to-Speech    | pyttsx3 & Browser HTML5 SpeechSynthesis |
-| Database          | SQLite (SQLAlchemy)           |
-| OCR               | Tesseract                     |
-| PDF Processing    | PyMuPDF + Poppler             |
-| DOCX Processing   | python-docx                   |
-| Similarity Engine | rapidfuzz                     |
-| Frontend          | React 19 + TypeScript + Vite + Tailwind CSS |
-| Export Engine     | pandas + openpyxl (Excel), reportlab (PDF) |
-
----
-
-##  Voice Commands
+## 🎤 Voice Commands (29 Commands)
 
 ### Navigation
 
-| Command               | Purpose                    |
-| --------------------- | -------------------------- |
-| `next`              | Move to next question      |
-| `previous`          | Move to previous question  |
-| `repeat`            | Repeat last spoken content |
-| `question [number]` | Go to specific question    |
+| Command                 | Purpose                    |
+| ----------------------- | -------------------------- |
+| `next`                | Move to next question      |
+| `previous`            | Move to previous question  |
+| `repeat`              | Repeat last spoken content |
+| `question [A1/B1/C1]` | Go to specific question    |
 
 ### File Management
 
@@ -212,7 +191,7 @@ text
 | `finish evaluation` | Calculate final result |
 | `show result`       | Show final result      |
 
-### Answer Key (Phase 9)
+### Answer Key
 
 | Command                | Purpose                       |
 | ---------------------- | ----------------------------- |
@@ -221,14 +200,22 @@ text
 | `check answer`       | Compare with answer key       |
 | `load answer key`    | Manual load (auto-load works) |
 
-### Revaluation (Phase 10)
+### Revaluation
 
-| Command | Purpose | Example |
-|---------|---------|---------|
-| `revaluate [question]` | Start revaluation for a question | `revaluate A1`, `revaluate 11` |
-| `history [question]` | Show revaluation history | `history A1`, `history` |
-| `yes` | Confirm revaluation or marks change | `yes` |
-| `no` | Cancel revaluation | `no` |
+| Command                  | Purpose                             | Example                            |
+| ------------------------ | ----------------------------------- | ---------------------------------- |
+| `revaluate <question>` | Start revaluation                   | `revaluate A1`, `revaluate 11` |
+| `history <question>`   | Show revaluation history            | `history A1`, `history`        |
+| `yes`                  | Confirm revaluation or marks change | `yes`                            |
+| `no`                   | Cancel revaluation                  | `no`                             |
+
+### Export
+
+| Command          | Purpose               |
+| ---------------- | --------------------- |
+| `export excel` | Generate Excel report |
+| `export pdf`   | Generate PDF report   |
+| `print result` | Print/Save as PDF     |
 
 ### System
 
@@ -240,37 +227,82 @@ text
 
 ---
 
-##  Project Structure
+## 🛠️ Technology Stack
+
+| Layer             | Technology                                 |
+| ----------------- | ------------------------------------------ |
+| Backend           | FastAPI 0.111+                             |
+| Speech-to-Text    | Faster-Whisper 1.0+                        |
+| Text-to-Speech    | pyttsx3 2.90 & Web Speech API              |
+| Database          | SQLite (SQLAlchemy)                        |
+| OCR               | Tesseract                                  |
+| PDF Processing    | PyMuPDF + Poppler                          |
+| DOCX Processing   | python-docx                                |
+| Similarity Engine | rapidfuzz                                  |
+| Frontend          | React 19 + TypeScript + Vite               |
+| CSS Framework     | Tailwind CSS                               |
+| UI Assets         | Lucide React, Framer Motion                |
+| Export Engine     | pandas + openpyxl (Excel), reportlab (PDF) |
+
+---
+
+## 📁 Project Structure
 
 ```text
 blind-evaluator/
 ├── backend/
-│ ├── api/ # API endpoints
-│ ├── db/ # Database models & connection
-│ ├── evaluation/ # Evaluation logic
-│ ├── file_engine/ # File discovery & reading
-│ ├── parser/ # Question & student parser
-│ ├── voice/ # Speech recognition & intent
-│ └── main.py # FastAPI entry point
+│   ├── api/
+│   │   ├── routes.py          # 16 REST endpoints
+│   │   ├── models.py          # Pydantic schemas
+│   │   └── export_routes.py   # Excel/PDF export
+│   ├── db/
+│   │   ├── models.py          # SQLAlchemy models
+│   │   ├── crud.py            # CRUD operations
+│   │   └── db_service.py      # Service layer
+│   ├── evaluation/
+│   │   ├── result_engine.py   # Best of N + Grade
+│   │   ├── answer_key_engine.py
+│   │   └── revaluation_engine.py
+│   ├── voice/
+│   │   ├── local_voice_assistant.py
+│   │   ├── speech_to_text.py
+│   │   ├── text_to_speech.py
+│   │   ├── intent_engine.py
+│   │   └── action_engine.py
+│   ├── file_engine/
+│   ├── parser/
+│   ├── config.py              # Subject limits & server settings
+│   └── app.py                 # FastAPI app initialization
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   └── App.tsx
+│   └── package.json
 ├── data/
-│ ├── answer_sheets/ # Student answer sheets
-│ └── reports/ # Generated reports
-├── frontend/ # Web dashboard
-├── models/ # AI models
-├── tests/ # Test suites
-├── requirements.txt # Dependencies
+│   ├── answer_sheets/
+│   ├── answer_keys/
+│   └── blind_evaluator.db
+├── scripts/
+│   ├── run_project.bat        # Runs both backend & frontend
+│   ├── run_project.ps1
+│   ├── run_backend.bat        # Runs backend only
+│   ├── run_backend.ps1
+│   ├── run_frontend.bat       # Runs frontend only
+│   └── run_frontend.ps1
+├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## Installation
+## 🚀 Installation
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/fnz78/blind-evaluator.git
-cd blind-evaluator
+git clone https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git
+cd Blind_Evaluator_AI_V2.0
 ```
 
 ### 2. Create Virtual Environment
@@ -282,73 +314,79 @@ venv\Scripts\activate  # Windows
 source venv/bin/activate  # Mac/Linux
 ```
 
-### 3. Install Dependencies
+### 3. Install Backend Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Download Faster-Whisper Model
-
-The model downloads automatically on first run.
-
-### 5. Run the Backend API Server
-
-Start the Uvicorn web server using the unified backend script:
-
-```bash
-python -m backend.main
-```
-
-Alternatively, you can start it directly via Uvicorn (useful for binding to custom hosts and ports):
-
-```bash
-python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
-```
-
-### 6. Run the Local Voice Assistant
-
-To run the standalone local voice assistant terminal application:
-
-```bash
-python -m backend.voice.local_voice_assistant
-```
-
-### 7. Run the Web Frontend
-
-The system includes a premium, accessibility-first React 19 + TypeScript + Vite + Tailwind CSS dashboard located in the `frontend/` directory.
-
-To run the web console locally:
+### 4. Install Frontend Dependencies
 
 ```bash
 cd frontend
 npm install
-npm run dev
+cd ..
 ```
 
-Open `http://localhost:5173` in your browser. The frontend links to the local FastAPI backend (port `8000`). If the backend server is offline, the interface automatically runs in an active simulator/sandbox mode for developer preview.
+### 5. Run the Project
 
-### 8. Easy Access Runner Scripts (Windows/PowerShell)
+#### Option A: One-Click Startup Scripts (Windows/PowerShell)
 
-For convenience on Windows machines, startup scripts have been added to the root of the repository so you do not need to manually activate virtual environments or type out commands:
+For convenience, automation scripts are provided in the `scripts/` directory:
 
 - **Run Everything (Backend + Frontend)**:
-  - Double-click **`run_project.bat`** (or execute `.\run_project.ps1` in PowerShell). This launches both the backend and frontend in separate, persistent windows.
+  - Double-click **`scripts/run_project.bat`** (or execute `.\scripts\run_project.ps1` in PowerShell). This launches both the backend and frontend in separate, persistent windows.
 - **Run Backend Only**:
-  - Run **`run_backend.bat`** (or `.\run_backend.ps1` in PowerShell).
+  - Run **`scripts/run_backend.bat`** (or `.\scripts\run_backend.ps1` in PowerShell).
 - **Run Frontend Only**:
-  - Run **`run_frontend.bat`** (or `.\run_frontend.ps1` in PowerShell).
+  - Run **`scripts/run_frontend.bat`** (or `.\scripts\run_frontend.ps1` in PowerShell).
 
-### Database Migration
+#### Option B: Manual Execution
 
-After Phase 10, the database includes a new `revaluation_audit` table.
-Run this to update your database:
+- **Run the Standalone Voice Assistant (Terminal)**:
+  ```bash
+  python -m backend.voice.local_voice_assistant
+  ```
+- **Run the FastAPI API Server**:
+  ```bash
+  python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
+  ```
+- **Run the Frontend Web Console**:
+  ```bash
+  cd frontend
+  npm run dev
+  ```
+
+  Open `http://localhost:5173` in your browser. The frontend links to the local FastAPI backend (port `8000`). If the backend server is offline, the interface automatically runs in an active simulator/sandbox mode for developer preview.
+
+---
+
+## 📊 Project Status
+
+| Component          | Status              |
+| ------------------ | ------------------- |
+| Backend            | ✅ 100% Complete    |
+| Voice Commands     | ✅ 29/29 Working    |
+| Database           | ✅ 100% Complete    |
+| API Layer          | ✅ 16 Endpoints     |
+| Revaluation        | ✅ Full Audit Trail |
+| Frontend           | ✅ 100% Complete    |
+| Export (Excel/PDF) | ✅ 100% Complete    |
+| Documentation      | ✅ 100% Complete    |
+
+---
+
+## 💾 Database Migration
+
+After Phase 10, the database includes a new `revaluation_audit` table. Run this command to update/create your database tables if needed:
 
 ```bash
 python -c "from backend.db.database import Base, engine; Base.metadata.create_all(engine)"
 ```
 
-### Grading System
+---
+
+## 📊 Grading System
 
 | Percentage | Grade | Description |
 | ---------- | ----- | ----------- |
@@ -359,7 +397,9 @@ python -c "from backend.db.database import Base, engine; Base.metadata.create_al
 | 50-59%     | D     | Pass        |
 | Below 50%  | F     | Fail        |
 
-### Contributing
+---
+
+## 🤝 Contributing
 
 - Fork the repository
 - Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -367,22 +407,31 @@ python -c "from backend.db.database import Base, engine; Base.metadata.create_al
 - Push to branch (`git push origin feature/amazing-feature`)
 - Open a Pull Request
 
-### License
+---
 
-Distributed under the MIT License. See LICENSE for more information.
+## 📄 License
 
-### Contact
+Distributed under the MIT License. See `LICENSE` for more information.
 
-Project Link: https://github.com/fnz78/blind-evaluator
+---
 
-### Acknowledgments
+## 📞 Contact
 
-- Faster-Whisper - Speech recognition
-- FastAPI - Backend framework
-- SQLAlchemy - ORM
-- pyttsx3 - Text-to-Speech
+Project Link: [https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git](https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git)
 
-### Tags
+---
+
+## 🙏 Acknowledgments
+
+- [Faster-Whisper](https://github.com/guillaumekln/faster-whisper) - Speech recognition
+- [FastAPI](https://fastapi.tiangolo.com/) - Backend framework
+- [SQLAlchemy](https://www.sqlalchemy.org/) - ORM
+- [pyttsx3](https://pypi.org/project/pyttsx3/) - Text-to-Speech
+- [React](https://reactjs.org/) - Frontend framework
+
+---
+
+## 🏷️ Tags
 
 - `blind-teacher`
 - `accessibility`

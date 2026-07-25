@@ -2,8 +2,10 @@
 
 | Chapter / Section | Description | Page No. |
 | :--- | :--- | :---: |
-| **DECLARATION** | Candidate Declaration of Originality | i |
-| **ABSTRACT** | Project Synopsis and Key Contributions | ii |
+| **CERTIFICATE** | Institutional Project Verification | i |
+| **DECLARATION** | Candidate Declaration of Originality | ii |
+| **ACKNOWLEDGEMENTS** | Recognition of Academic & Personal Support | iii |
+| **ABSTRACT** | Project Synopsis and Key Contributions | iv |
 | **1. INTRODUCTION** | **Introduction to Assessment Accessibility** | **1** |
 | 1.1 | Visual Paradigged Platforms and Accessibility Barriers | 1 |
 | 1.2 | Limitations of Assistant-Dependent Grading | 1 |

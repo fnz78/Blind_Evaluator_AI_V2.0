@@ -6,7 +6,11 @@ Write-Host "      Blind Evaluator AI - Backend Server" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$venvPath = Join-Path $PSScriptRoot "venv\Scripts\Activate.ps1"
+# Change location to the project root (one level up from where the script is located)
+$rootPath = Split-Path $PSScriptRoot -Parent
+Set-Location $rootPath
+
+$venvPath = Join-Path $rootPath "venv\Scripts\Activate.ps1"
 
 if (Test-Path $venvPath) {
     Write-Host "[INFO] Activating virtual environment..." -ForegroundColor Yellow

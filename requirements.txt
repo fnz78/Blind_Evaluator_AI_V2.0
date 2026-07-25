@@ -1,43 +1,38 @@
 # ============================================
-# CORE
+# CORE API & SERVER LAYERS
 # ============================================
-fastapi>=0.111.0
-uvicorn>=0.30.1
-pydantic>=2.7.0
-python-multipart>=0.0.7
+fastapi>=0.111.0         # Web API framework connecting React frontend with Python backend
+uvicorn>=0.30.1          # ASGI server implementation to run and host the FastAPI application
+pydantic>=2.7.0          # Data validation schemas and structured settings management
+python-multipart>=0.0.7  # Support for parsing multipart/form-data requests (e.g. file uploads)
 
 # ============================================
-# DATABASE
+# RELATIONAL DATABASE PERSISTENCE
 # ============================================
-sqlalchemy>=2.0.31
+sqlalchemy>=2.0.31       # SQL database toolkit and Object-Relational Mapper (ORM) for SQLite database
 
 # ============================================
-# VOICE
+# OFFLINE VOICE & AUDIO SPEECH PROCESSING
 # ============================================
-faster-whisper>=1.0.3
-sounddevice>=0.4.6
-pyttsx3>=2.90
+faster-whisper>=1.0.3    # High-performance speech-to-text (STT) engine for voice command recognition
+sounddevice>=0.4.6       # Python bindings for PortAudio to record audio from microphone inputs
+pyttsx3>=2.90            # Local offline text-to-speech (TTS) engine for speech feedback
 
 # ============================================
-# DOCUMENT PROCESSING
+# DOCUMENT READING & PARSING LAYERS
 # ============================================
-pymupdf>=1.28.0
-python-docx>=1.1.2
+pymupdf>=1.28.0          # PDF rendering and text parsing engine (used to read student answer sheets)
+python-docx>=1.1.2       # Library for creating, reading, and modifying Microsoft Word (.docx) files
 
 # ============================================
-# EXPORT (Phase 12)
+# EXPORTS & OFFICIAL DOCUMENT GENERATION (Phase 12)
 # ============================================
-pandas>=2.2.2
-openpyxl>=3.1.5
-reportlab>=5.0.0
+pandas>=2.2.2            # Data manipulation toolkit used to format and structured Excel spreadsheet exports
+openpyxl>=3.1.5          # Write-engine supporting pandas export to Microsoft Excel (.xlsx) files
+reportlab>=5.0.0         # PDF generation toolkit used to dynamically create official grade certificates
 
 # ============================================
-# UTILITIES
+# TEXT COMPARISON & SCIENTIFIC UTILITIES
 # ============================================
-rapidfuzz>=3.9.4
-numpy>=1.26.4
-
-# ============================================
-# FRONTEND (If needed)
-# ============================================
-# React dependencies are in frontend/package.json
+rapidfuzz>=3.9.4         # High-speed fuzzy matching for intent detection and answer similarity check
+numpy>=1.26.4            # Multi-dimensional array and math package supporting raw audio calculations

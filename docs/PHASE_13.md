@@ -24,10 +24,10 @@ Implemented in `backend/db/db_service.py` and backend routes:
 - **Automatic Session Restore**: If the browser is refreshed or the system crashes, the frontend queries `/api/sessions/{register}` on initialization to reload the exact current question, student profiles, and marked answers.
 
 ### 4. Production Readiness & Automation Scripts
-- **One-Click Startup**: Added runner scripts in the root directory to automate activating virtual environments and executing Uvicorn servers or React Vite servers:
-  - **`run_project.bat` / `run_project.ps1`**: Orchestrates both servers in separate, persistent terminal windows.
-  - **`run_backend.bat` / `run_backend.ps1`**: Runs the backend server directly with `--reload`, `--host 0.0.0.0`, and `--port 8000`.
-  - **`run_frontend.bat` / `run_frontend.ps1`**: Launches the web UI dev server on `http://localhost:5173`.
+- **One-Click Startup**: Added runner scripts in the `scripts/` directory to automate activating virtual environments and executing Uvicorn servers or React Vite servers:
+  - **`scripts/run_project.bat` / `scripts/run_project.ps1`**: Orchestrates both servers in separate, persistent terminal windows.
+  - **`scripts/run_backend.bat` / `scripts/run_backend.ps1`**: Runs the backend server directly with `--reload`, `--host 0.0.0.0`, and `--port 8000`.
+  - **`scripts/run_frontend.bat` / `scripts/run_frontend.ps1`**: Launches the web UI dev server on `http://localhost:5173`.
 
 ---
 
@@ -84,9 +84,9 @@ graph TD
 - `backend/db/db_service.py`
 - `backend/config.py`
 - `backend/main.py`
-- `run_project.bat` & `run_project.ps1`
-- `run_backend.bat` & `run_backend.ps1`
-- `run_frontend.bat` & `run_frontend.ps1`
+- `scripts/run_project.bat` & `scripts/run_project.ps1`
+- `scripts/run_backend.bat` & `scripts/run_backend.ps1`
+- `scripts/run_frontend.bat` & `scripts/run_frontend.ps1`
 
 ## ✅ Completion Status
 *   **Centralized Marks Validation Engine**: ✅ Complete (100%)
