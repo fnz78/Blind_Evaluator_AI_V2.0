@@ -13,8 +13,12 @@ def speak(text, rate=None, volume=None):
             except:
                 pass
                 
-        # CREATE NEW ENGINE EVERY TIME
-        engine = pyttsx3.init('sapi5')
+        # CREATE NEW ENGINE EVERY TIME (sapi5 for Windows, fallback to default for Linux cloud)
+        try:
+            engine = pyttsx3.init('sapi5')
+        except Exception:
+            engine = pyttsx3.init()
+            
         active_engine = engine
         
         voices = engine.getProperty('voices')

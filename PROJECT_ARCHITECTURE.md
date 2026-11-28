@@ -2,7 +2,7 @@
 
 ## 1. System Overview
 
-Blind Evaluator AI is an offline, accessibility-first evaluation assistant designed for visually impaired teachers. The system operates primarily through voice commands, removing the need for a mouse, keyboard, or screen interaction.
+Blind Evaluator is an offline, accessibility-first evaluation assistant designed for visually impaired teachers. The system operates primarily through voice commands, removing the need for a mouse, keyboard, or screen interaction.
 
 ### Core Principles
 
@@ -570,4 +570,4 @@ column | type| constraint
 
 ## Conclusion
 
-The Blind Evaluator AI architecture follows a modular, phase-based approach that prioritizes accessibility, offline functionality, and voice-first interaction. Phase 12 (Documentation & Export System) is now complete, bringing the project close to final production readiness.
+The Blind Evaluator architecture follows a modular, phase-based approach that prioritizes accessibility, offline functionality, and voice-first interaction. Phase 12 (Documentation & Export System) is now complete, bringing the project close to final production readiness.

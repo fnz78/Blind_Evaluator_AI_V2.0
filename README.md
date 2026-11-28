@@ -6,13 +6,13 @@
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://reactjs.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-3.0+-blue.svg)](https://sqlite.org/)
 
-**An accessibility-first offline AI evaluation assistant for blind and partially blind teachers.**
+**An accessibility-first offline  evaluation assistant for blind and partially blind teachers.**
 
 ---
 
 ## 📋 Overview
 
-Blind Evaluator AI is a fully voice-controlled system that allows blind and partially blind teachers to:
+Blind Evaluator  is a fully voice-controlled system that allows blind and partially blind teachers to:
 
 - 📁 Discover and open answer sheets via voice
 - 📖 Read questions and student answers aloud

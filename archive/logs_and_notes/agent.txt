@@ -1,4 +1,4 @@
-@backend this is the project blind evaluator ai analyse the backend according to it built the @frontend the design the frontend BLIND Tteacher  (Speaks) VOICE ASSISTANT (Backend)   - Listens to microphone  - Converts speech to text - Understands intent - Executes action  , - Speaks response and API LAYER (Backend)- Exposes data to frontend and  FRONTEND DASHBOARD      Shows what's happening (For sighted assistants)  show the working on the frontend the frontend should convey what is happening on the backend it show perform what backend does actions it in this ui is alraedy  the ideal users are blinnd tecaher and partially blind teacher so ui fonts should be good to see for them the virtual keyboard is good but how to know that feed back should be ther for partially blind user,voice feedback on each command ie setted on backend the frontend should convey that there is already the ui of the voice feedback is there for the partially blind users but not there for blind teachersystem font compatible for partially blind user and blind teacher is for convey wht is the process in backend use the voice id on backend in the @text_to_speech.py         # ============================================
+@backend this is the project blind evaluator analyse the backend according to it built the @frontend the design the frontend BLIND Tteacher  (Speaks) VOICE ASSISTANT (Backend)   - Listens to microphone  - Converts speech to text - Understands intent - Executes action  , - Speaks response and API LAYER (Backend)- Exposes data to frontend and  FRONTEND DASHBOARD      Shows what's happening (For sighted assistants)  show the working on the frontend the frontend should convey what is happening on the backend it show perform what backend does actions it in this ui is alraedy  the ideal users are blinnd tecaher and partially blind teacher so ui fonts should be good to see for them the virtual keyboard is good but how to know that feed back should be ther for partially blind user,voice feedback on each command ie setted on backend the frontend should convey that there is already the ui of the voice feedback is there for the partially blind users but not there for blind teachersystem font compatible for partially blind user and blind teacher is for convey wht is the process in backend use the voice id on backend in the @text_to_speech.py         # ============================================
         # FIX: Set Female Voice + Memory Release
         # ============================================
 
@@ -28,14 +28,14 @@
 │       ▼                                                                              │
 │  🔊 SYSTEM SPEAKS:                                                                  │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐
-│  │  "Welcome to Blind Evaluator AI. Say 'help' for commands."                     │ │
+│  │  "Welcome to Blind Evaluator . Say 'help' for commands."                     │ │
 │  └─────────────────────────────────────────────────────────────────────────────────┘
 │       │                                                                              │
 │       ▼                                                                              │
 │  🖥️ FRONTEND:                                                                       │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐
 │  │  [Connected] Status: Online                                                     │ │
-│  │  🤖 Welcome to Blind Evaluator AI. Say 'help' for commands.     welcome guid eis on local assistant file in backend
+│  │  🤖 Welcome to Blind Evaluator . Say 'help' for commands.     welcome guid eis on local assistant file in backend
 │  └─────────────────────────────────────────────────────────────────────────────────┘
   ┌─────────────────────────────────────────────────────────────────────────────────────┐
 │  PROCESS 2: SCAN FILES                                                               │
@@ -1503,7 +1503,7 @@ text
 ├─────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                       │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
-│  │  BLIND EVALUATOR AI - VOICE COMMANDS                                            │ │
+│  │  BLIND EVALUATOR  - VOICE COMMANDS                                            │ │
 │  ├─────────────────────────────────────────────────────────────────────────────────┤ │
 │  │                                                                                   │ │
 │  │  🗺️ NAVIGATION                                                                   │ │

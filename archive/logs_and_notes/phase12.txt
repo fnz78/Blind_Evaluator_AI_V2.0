@@ -103,7 +103,7 @@ async def export_pdf(register_number: str):
     c = canvas.Canvas(filename, pagesize=letter)
     
     # Write content (simplified)
-    c.drawString(100, 750, "BLIND EVALUATOR AI - FINAL RESULT")
+    c.drawString(100, 750, "BLIND EVALUATOR  - FINAL RESULT")
     c.drawString(100, 720, f"Student: {student.student_name}")
     c.drawString(100, 700, f"Register: {register_number}")
     c.drawString(100, 680, f"Subject: {student.subject}")
@@ -424,7 +424,7 @@ async def export_pdf(register_number: str):
         story = []
         
         # Title
-        story.append(Paragraph("BLIND EVALUATOR AI", title_style))
+        story.append(Paragraph("BLIND EVALUATOR ", title_style))
         story.append(Paragraph("Evaluation Result Certificate", title_style))
         story.append(Spacer(1, 0.5*inch))
         

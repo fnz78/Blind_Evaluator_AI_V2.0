@@ -99,7 +99,7 @@ text
 │                                                                                       │
 │  ✅ SHOULD BE:                                                                       │
 │  // From backend local_voice_assistant.py:                                          │
-│  "Welcome to Blind Evaluator AI. "                                                  │
+│  "Welcome to Blind Evaluator . "                                                  │
 │  "This is a voice-controlled evaluation system. "                                   │
 │  "To find answer sheets, say scan files. "                                         │
 │  "To open a file, say open file 1. "                                               │
