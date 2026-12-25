@@ -715,8 +715,9 @@ async def process_voice_command(audio: UploadFile = File(...)):
     """Process a voice command uploaded as an audio file"""
     temp_file_path = ""
     try:
-        # Save uploaded file to temp file
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as temp_file:
+        # Save uploaded file to temp file preserving its extension
+        suffix = Path(audio.filename or "command.webm").suffix or ".webm"
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
             shutil.copyfileobj(audio.file, temp_file)
             temp_file_path = temp_file.name
 
@@ -724,7 +725,11 @@ async def process_voice_command(audio: UploadFile = File(...)):
         transcript = transcribe_file(temp_file_path)
         
         if not transcript:
-            return {"transcript": "", "intent": "unknown", "response": "Could not understand audio."}
+            from backend.voice import speech_to_text
+            payload = {"transcript": "", "intent": "unknown", "response": "Could not understand audio."}
+            if speech_to_text.last_stt_error:
+                payload["error"] = speech_to_text.last_stt_error
+            return payload
 
         # Normalize command
         normalized = normalize_command(transcript)

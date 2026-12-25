@@ -1,4 +1,8 @@
 import queue
+import os
+import shutil
+import subprocess
+import tempfile
 import numpy as np
 from faster_whisper import WhisperModel
 import time
@@ -23,6 +27,7 @@ LISTEN_DURATION = 3.5
 audio_queue = queue.Queue()
 model = None
 is_recording = False
+last_stt_error = ""
 
 # ============================================
 # LOAD MODEL (ONCE AT STARTUP)
@@ -30,19 +35,26 @@ is_recording = False
 
 def load_model():
     """Load Faster-Whisper model - called once"""
-    global model
+    global model, last_stt_error
     print(" Loading Faster-Whisper model...")
     try:
-        model = WhisperModel(
-            MODEL_SIZE,
+        model_kwargs = dict(
             device="cpu",
             compute_type="int8",  # int8 = faster, float16 = more accurate
             cpu_threads=4,
             num_workers=1
         )
+        # On Linux/cloud containers, ensure a writable model cache directory
+        hf_home = os.getenv("HF_HOME")
+        if hf_home:
+            model_kwargs["download_root"] = os.path.join(hf_home, "hub")
+            os.makedirs(model_kwargs["download_root"], exist_ok=True)
+        model = WhisperModel(MODEL_SIZE, **model_kwargs)
+        last_stt_error = ""
         print("Model loaded successfully!")
         return True
     except Exception as e:
+        last_stt_error = f"Model load failed: {e}"
         print(f" Failed to load model: {e}")
         return False
 
@@ -161,7 +173,8 @@ def transcribe_file(file_path: str):
     Transcribe audio from a file path using Faster-Whisper
     Returns: transcribed text in lowercase
     """
-    global model
+    global model, last_stt_error
+    last_stt_error = ""
     
     # Load model if not loaded
     if model is None:
@@ -169,16 +182,33 @@ def transcribe_file(file_path: str):
             return ""
     
     print(f"\n Transcribing file: {file_path}...")
+    wav_path = ""
+    target_path = file_path
+
+    # Convert browser audio (e.g., .webm/.ogg/.mp4) to 16 kHz mono WAV if ffmpeg is available
+    if shutil.which("ffmpeg"):
+        try:
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_wav:
+                wav_path = tmp_wav.name
+            proc = subprocess.run(
+                ["ffmpeg", "-y", "-i", file_path, "-ar", "16000", "-ac", "1", wav_path],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                timeout=30
+            )
+            if proc.returncode == 0 and os.path.exists(wav_path) and os.path.getsize(wav_path) > 0:
+                target_path = wav_path
+            else:
+                print(f" ffmpeg conversion warning: {proc.stderr.decode(errors='ignore')[:300]}")
+        except Exception as conv_err:
+            print(f" ffmpeg conversion skipped: {conv_err}")
     
     try:
         segments, info = model.transcribe(
-            file_path,
+            target_path,
             beam_size=5,              # Higher = more accurate, slower
             language="en",            # English only
-            vad_filter=True,          # Voice activity detection
-            vad_parameters=dict(
-                min_silence_duration_ms=500
-            )
+            vad_filter=False          # Avoid stripping short 1-2 word voice commands
         )
         
         # Combine all segments
@@ -196,8 +226,15 @@ def transcribe_file(file_path: str):
         return result_text
         
     except Exception as e:
+        last_stt_error = f"Transcription failed: {e}"
         print(f" Transcription error (file): {e}")
         return ""
+    finally:
+        if wav_path and os.path.exists(wav_path):
+            try:
+                os.remove(wav_path)
+            except OSError:
+                pass
 
 # ============================================
 # TEST FUNCTION (Run directly to test)
