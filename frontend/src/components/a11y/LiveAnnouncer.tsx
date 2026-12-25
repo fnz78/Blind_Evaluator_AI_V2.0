@@ -1,3 +1,10 @@
+/**
+ * components/a11y/LiveAnnouncer.tsx — Screen Reader ARIA Live Region
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Rendered globally in App.tsx (on both SplashScreen and Dashboard).
+ * Purpose: Visually hidden box (sr-only) that pushes `announcement` text from
+ *          SessionContext to screen readers (NVDA, JAWS, VoiceOver) immediately.
+ */
 import React from 'react';
 import { useSession } from '../../contexts/SessionContext';
 

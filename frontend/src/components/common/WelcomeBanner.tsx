@@ -1,3 +1,13 @@
+/**
+ * components/common/WelcomeBanner.tsx — First-Load Onboarding Modal
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Rendered by Dashboard.tsx while `showWelcome` is true.
+ * Purpose:
+ *   - Displays the voice command quick-start guide when the dashboard opens.
+ *   - Speaks welcome instructions aloud via `api.speak()` on mount.
+ *   - Dismisses when the user clicks the button or presses Spacebar
+ *     (and calls `api.stopSpeak()` to stop the greeting audio).
+ */
 import React, { useCallback, useEffect, useRef } from 'react';
 import { api } from '../../services/api';
 

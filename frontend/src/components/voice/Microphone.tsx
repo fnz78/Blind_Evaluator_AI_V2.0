@@ -1,3 +1,15 @@
+/**
+ * components/voice/Microphone.tsx — Floating Mic Button & Voice Console
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Rendered globally in App.tsx on the Dashboard layout.
+ * Purpose:
+ *   - Floating bottom-right microphone button to start/stop recording.
+ *   - Keyboard button that toggles a collapsible Voice Console panel
+ *     (shows last transcript, command history, and a manual text command box).
+ *   - Displays <WaveAnimation /> badge while listening, thinking, or speaking.
+ * Note: Automatically hides the console card while the HUD overlay (`lastCommand`)
+ *       is visible so the two panels don't overlap.
+ */
 import React, { useState } from 'react';
 import { Mic, Keyboard } from 'lucide-react';
 import { useVoice } from '../../contexts/VoiceContext';

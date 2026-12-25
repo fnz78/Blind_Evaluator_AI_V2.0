@@ -1,3 +1,15 @@
+/**
+ * hooks/useKeyboardShortcuts.ts — Global Keyboard Accessibility Hook
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Called by Dashboard.tsx.
+ * Purpose: Lets teachers operate the app without a mouse (ignored while typing in an input):
+ *   - Space             -> Start / stop microphone recording
+ *   - ArrowRight / Left -> Next / previous question
+ *   - C                 -> Check answer against answer key & open check view
+ *   - 0-9 (or Numpad)   -> Assign 0-9 marks to current question
+ *   - T                 -> Assign 10 marks to current question
+ *   - H                 -> Speak keyboard shortcut help
+ */
 import { useEffect } from 'react';
 import { useSession } from '../contexts/SessionContext';
 import { useVoice } from '../contexts/VoiceContext';

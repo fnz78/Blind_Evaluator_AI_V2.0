@@ -13,7 +13,7 @@ An accessibility-first, voice-controlled answer sheet evaluation assistant desig
 
 ## Key Features
 
-- **Voice-Controlled Evaluation**: Browser microphone capture (`MediaRecorder`) uploaded to `/api/voice/command` and transcribed locally with **Faster-Whisper** (`int8` CPU). Also supports a standalone offline CLI assistant.
+- **Voice-Controlled Evaluation**: Browser microphone capture (`MediaRecorder`) uploaded to the FastAPI backend and transcribed locally with **Faster-Whisper** (`int8` CPU). Also supports a standalone offline CLI assistant.
 - **Fuzzy Intent Recognition**: Normalizes misheard transcripts and matches commands with **RapidFuzz** across navigation, marking, answer checking, revaluation, and export intents.
 - **Answer Sheet Parsing**: Extracts student metadata, sections (`A`, `B`, `C`), questions, and answers from `.txt`, `.pdf` (PyMuPDF), and `.docx` (`python-docx`) files.
 - **Answer Key Comparison**: Auto-loads subject answer keys and combines fuzzy similarity (40%) with keyword matching (60%) to suggest marks and highlight matched/missing keywords.
@@ -160,24 +160,9 @@ python -m backend.voice.local_voice_assistant
 
 ---
 
-## API Endpoints
+## API Documentation
 
-| Group | Method & Path | Description |
-| --- | --- | --- |
-| **Health** | `GET /`, `GET /health`, `GET /api/health` | Service status |
-| **Students** | `GET /api/students`, `GET /api/students/{register_number}` | List or retrieve students |
-| **Files** | `GET /api/files`, `POST /api/files/open` | List and open answer sheets |
-| **Session** | `GET /api/session` | Active evaluation session state |
-| **Evaluation** | `GET /api/evaluation/{register_number}` | Full question & mark listing |
-| **Status** | `GET /api/evaluation/status/{register_number}` | Progress & active question |
-| **Marks** | `POST /api/evaluation/marks` | Save or update question marks |
-| **Attended** | `GET /api/attended/{register_number}` | Attended vs. skipped questions |
-| **Answer Key** | `GET /api/answerkey/{subject}`, `POST /api/answerkey/check` | Load key & score answer |
-| **Results** | `GET /api/result/{register_number}`, `POST /api/result/calculate/{register_number}` | Fetch or calculate Best-of-N result |
-| **Revaluation** | `POST /api/revaluation/update`, `GET /api/revaluation/history/{register_number}` | Update marks with audit trail |
-| **Voice** | `POST /api/voice/command`, `POST /api/text-command`, `POST /api/voice/start`, `POST /api/voice/stop` | Process voice/text commands |
-| **TTS** | `POST /api/speak`, `POST /api/speak/stop` | Local backend speech control |
-| **Exports** | `GET /api/export/excel/{register_number}`, `GET /api/export/pdf/{register_number}`, `GET /api/export/html/{register_number}` | Download Excel, PDF, or print view |
+Interactive REST API documentation is available automatically via Swagger UI at `http://localhost:8000/docs` when the backend server is running locally.
 
 ---
 

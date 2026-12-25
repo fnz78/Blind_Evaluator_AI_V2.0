@@ -1,3 +1,13 @@
+/**
+ * components/voice/WaveAnimation.tsx — Audio State Visualizer
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Rendered by components/voice/Microphone.tsx.
+ * Purpose: Shows animated bars/dots depending on voice engine state:
+ *   - isListening -> 5 vertical pulsing wave bars
+ *   - isThinking  -> 3 bouncing dots
+ *   - isSpeaking  -> 5 pulsing equalizer bars
+ *   - idle        -> 3 static dots
+ */
 import React from 'react';
 
 interface WaveAnimationProps {

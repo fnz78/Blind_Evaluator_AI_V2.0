@@ -1,3 +1,10 @@
+/**
+ * pages/SplashScreen.tsx — Animated Intro Screen
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Rendered by App.tsx for the "/" route.
+ * Purpose: Shows the pulsing Blind Evaluator logo for 2.8 seconds, then
+ *          automatically navigates to "/dashboard".
+ */
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 

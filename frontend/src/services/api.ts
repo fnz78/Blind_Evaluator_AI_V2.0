@@ -1,3 +1,14 @@
+/**
+ * services/api.ts — Backend REST API Client (Axios)
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Imported by SessionContext, VoiceContext, Dashboard, and WelcomeBanner.
+ * Purpose: Single place holding every HTTP call to the FastAPI backend
+ *          (`VITE_API_BASE_URL`, defaulting to http://127.0.0.1:8000).
+ *
+ * Unused methods flagged below:
+ *   - [UNUSED] api.checkStatus      (0 external uses)
+ *   - [UNUSED] api.revaluateMarks   (0 external uses; UI uses api.updateRevaluation instead)
+ */
 import axios from 'axios';
 import type { FileData, FinalResult, RevaluationAudit } from '../types';
 
@@ -32,7 +43,7 @@ export interface ApiResponseSession {
 }
 
 export const api = {
-  // Check if backend is running
+  // [UNUSED] Health check helper (not called anywhere in the UI currently)
   checkStatus: async (): Promise<boolean> => {
     try {
       const res = await client.get('/api/health');
@@ -142,7 +153,7 @@ export const api = {
     return updatedSession.data;
   },
 
-  // Revaluate marks using standardized API POST /api/revaluation/update
+  // [UNUSED] Duplicate revaluation helper — UI calls `updateRevaluation` below instead
   revaluateMarks: async (qNo: string, newMarks: number, reason: string): Promise<ApiResponseSession> => {
     const sessionRes = await client.get<ApiResponseSession>('/api/session');
     const registerNumber = sessionRes.data.register_number;

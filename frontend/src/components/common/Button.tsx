@@ -1,3 +1,11 @@
+/**
+ * components/common/Button.tsx — Reusable Styled Button
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Only imported by components/voice/Microphone.tsx (the "Run" button).
+ * Note:   Only `variant="primary"` is currently used.
+ *         [UNUSED OPTIONS] variants `secondary`, `outline`, `ghost`, sizes `sm`/`lg`,
+ *         and the `loading` spinner prop are not currently passed anywhere.
+ */
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

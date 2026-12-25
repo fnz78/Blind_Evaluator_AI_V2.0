@@ -1,3 +1,22 @@
+/**
+ * contexts/VoiceContext.tsx — Global Voice Recording & View State (React Context)
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Provider wraps the whole app in App.tsx; consumed via `useVoice()`
+ *         by Dashboard, Microphone, and useKeyboardShortcuts.
+ * Purpose:
+ *   - Records microphone audio via browser MediaRecorder and uploads it to
+ *     `POST /api/voice/command` (Faster-Whisper STT on the backend).
+ *   - Sends typed/manual commands to `POST /api/text-command`.
+ *   - Speaks responses using backend `pyttsx3` locally, with automatic browser
+ *     Web Speech API (`window.speechSynthesis`) fallback when deployed remotely.
+ *   - Maps recognized intents (e.g. "check_answer", "summary") to `currentView`
+ *     so Dashboard automatically switches panels on voice commands.
+ *   - Triggers PDF/Excel/Print downloads when export intents run.
+ *
+ * Unused exported state/functions flagged below:
+ *   - [UNUSED] voiceConfidence  (set to 95/100, never displayed in the UI)
+ *   - [UNUSED] clearHistory     (defined and exposed, never called by any button)
+ */
 import React, { createContext, useContext, useState } from 'react';
 import { api } from '../services/api';
 import { useSession } from './SessionContext';
@@ -96,6 +115,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isThinking, setIsThinking] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [lastTranscript, setLastTranscript] = useState<string>('');
+  // [UNUSED] Exposed in VoiceContext but never rendered in any component
   const [voiceConfidence, setVoiceConfidence] = useState<number>(0);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [voiceLog, setVoiceLog] = useState<VoiceLogEntry[]>([]);
@@ -351,6 +371,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  // [UNUSED] Exposed in VoiceContext but no UI button calls it
   const clearHistory = () => {
     setCommandHistory([]);
     setVoiceLog([]);

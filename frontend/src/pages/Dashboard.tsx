@@ -1,3 +1,26 @@
+/**
+ * pages/Dashboard.tsx — Main Single-Page Evaluation Console
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Rendered by App.tsx for all routes except "/".
+ * Purpose: Contains the entire interactive UI, switching panels via `currentView`
+ *          from VoiceContext:
+ *            - 'file_browser'  -> List of answer sheets (.pdf/.docx/.txt) to open
+ *            - 'workspace'     -> Active question, student answer, marking controls
+ *            - 'check_answer'  -> Answer key comparison, similarity score & keywords
+ *            - 'summary'       -> Section-wise progress & attended/skipped matrix
+ *            - 'result'        -> Final Best-of-N result, grade & Excel/PDF/Print export
+ *            - 'revaluation'   -> Update marks with reason & view audit trail
+ *
+ * Also includes:
+ *   - Helper components: `FileThumbnail`, `TerminalPanel`, and helper `getGradeColor`
+ *   - Accessibility tools: Read Aloud on hover/focus, Magnifier overlay,
+ *     Eye Protection filter, Zoom toggle, Light/Dark theme, Dashboard Summary TTS
+ *   - Active Command Visualizer HUD overlay (bottom-right, driven by `lastCommand`)
+ *   - Keyboard shortcuts wired through `useKeyboardShortcuts()`
+ *
+ * Note: This file is large (~2,225 lines) because all views live in one page.
+ *       Every helper component, handler, and lucide icon import here is actively used.
+ */
 import React, { useEffect, useState, useRef } from 'react';
 import { useSession } from '../contexts/SessionContext';
 import { useVoice } from '../contexts/VoiceContext';

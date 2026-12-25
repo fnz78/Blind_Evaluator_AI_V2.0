@@ -1,3 +1,11 @@
+/**
+ * components/common/Card.tsx — Reusable Container Card
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Only imported by components/voice/Microphone.tsx.
+ * Note:   Only `variant="glass"` is currently used.
+ *         [UNUSED OPTIONS] variants `default`, `borderless`, and `hoverEffect`
+ *         are not currently passed anywhere.
+ */
 import React from 'react';
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {

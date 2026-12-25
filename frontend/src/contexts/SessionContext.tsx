@@ -1,3 +1,17 @@
+/**
+ * contexts/SessionContext.tsx — Global Evaluation State (React Context)
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Provider wraps the whole app in App.tsx; consumed via `useSession()`
+ *         by Dashboard, VoiceContext, LiveAnnouncer, and useKeyboardShortcuts.
+ * Purpose: Stores and syncs student details, answer sheets, questions, marks,
+ *          answer-key comparisons, final results, revaluation history, and
+ *          screen-reader announcements with the FastAPI backend.
+ *
+ * Unused exported functions flagged below:
+ *   - [UNUSED] addMarks     (0 external uses; voice commands go via /api/text-command or /api/voice/command)
+ *   - [UNUSED] reduceMarks  (0 external uses)
+ *   - [UNUSED] undoReval    (0 external uses; backend action_engine also has no "undo" intent handler)
+ */
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import type { Student, Question, FileData, ComparisonResult, FinalResult, RevaluationAudit } from '../types';
@@ -271,6 +285,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  // [UNUSED] Not called by any UI component (voice commands handle add marks on the backend)
   const addMarks = async (marks: number) => {
     if (!student || questions.length === 0) return;
     setLoading(true);
@@ -289,6 +304,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  // [UNUSED] Not called by any UI component (voice commands handle reduce marks on the backend)
   const reduceMarks = async (marks: number) => {
     if (!student || questions.length === 0) return;
     setLoading(true);
@@ -359,6 +375,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  // [UNUSED] Not called by any UI component (and backend has no "undo" intent handler)
   const undoReval = async (qNo: string) => {
     if (!student) return;
     setLoading(true);

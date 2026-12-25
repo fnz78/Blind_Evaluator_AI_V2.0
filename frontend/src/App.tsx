@@ -1,3 +1,16 @@
+/**
+ * App.tsx — Root Layout & Router
+ * ---------------------------------------------------------------------------
+ * Status: [USED] Imported and rendered by main.tsx.
+ * Purpose:
+ *   - Wraps the entire app in global state providers:
+ *       1. SessionProvider (student, questions, marks, files, results)
+ *       2. VoiceProvider   (microphone recording, voice logs, active view)
+ *   - Sets up React Router routes:
+ *       - "/"  -> SplashScreen (auto-redirects to /dashboard after 2.8s)
+ *       - "*"  -> Dashboard    (single main screen with Microphone + LiveAnnouncer)
+ *   - Applies saved accessibility preferences (large font mode & light/dark theme) on mount.
+ */
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { SessionProvider } from './contexts/SessionContext';

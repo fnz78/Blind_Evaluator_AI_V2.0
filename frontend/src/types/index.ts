@@ -1,3 +1,16 @@
+/**
+ * types/index.ts — Shared TypeScript Data Shapes
+ * ---------------------------------------------------------------------------
+ * Purpose: Defines the structure (interfaces) of data shared between the API
+ *          and React components. Types are removed automatically at build time
+ *          and have zero runtime impact.
+ *
+ * Usage summary:
+ *   [USED]   Student, Question, RevaluationAudit, FinalResult, FileData, ComparisonResult
+ *   [UNUSED] Evaluation, SessionState (never imported anywhere in frontend/src)
+ */
+
+// [USED] Imported in SessionContext.tsx
 export interface Student {
   id?: number;
   student_name: string;
@@ -5,6 +18,7 @@ export interface Student {
   subject: string;
 }
 
+// [USED] Imported in SessionContext.tsx
 export interface Question {
   index: number;
   question_no: string;
@@ -13,6 +27,7 @@ export interface Question {
   answer: string;
 }
 
+// [UNUSED] Never imported anywhere in frontend/src
 export interface Evaluation {
   id?: number;
   register_number: string;
@@ -21,6 +36,7 @@ export interface Evaluation {
   marks: number;
 }
 
+// [UNUSED] Never imported anywhere in frontend/src
 export interface SessionState {
   id?: number;
   register_number: string;
@@ -28,6 +44,7 @@ export interface SessionState {
   total_marks: number;
 }
 
+// [USED] Imported in SessionContext.tsx and services/api.ts
 export interface RevaluationAudit {
   id: number;
   register_number: string;
@@ -39,6 +56,7 @@ export interface RevaluationAudit {
   timestamp: string;
 }
 
+// [USED] Imported in SessionContext.tsx and services/api.ts
 export interface FinalResult {
   section_a_total: number;
   section_a_max: number;
@@ -56,12 +74,14 @@ export interface FinalResult {
   grade_description: string;
 }
 
+// [USED] Imported in SessionContext.tsx and services/api.ts
 export interface FileData {
   id: number;
   name: string;
   path: string;
 }
 
+// [USED] Imported in SessionContext.tsx
 export interface ComparisonResult {
   question_no: string;
   student_answer: string;
