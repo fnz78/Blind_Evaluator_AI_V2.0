@@ -185,13 +185,14 @@ def transcribe_file(file_path: str):
     wav_path = ""
     target_path = file_path
 
-    # Convert browser audio (e.g., .webm/.ogg/.mp4) to 16 kHz mono WAV if ffmpeg is available
+    # Convert browser audio (e.g., .webm/.ogg/.mp4) to 16 kHz mono 16-bit PCM WAV if ffmpeg is available
+    audio_input = file_path
     if shutil.which("ffmpeg"):
         try:
             with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_wav:
                 wav_path = tmp_wav.name
             proc = subprocess.run(
-                ["ffmpeg", "-y", "-i", file_path, "-ar", "16000", "-ac", "1", wav_path],
+                ["ffmpeg", "-y", "-i", file_path, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav_path],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
                 timeout=30
@@ -202,10 +203,27 @@ def transcribe_file(file_path: str):
                 print(f" ffmpeg conversion warning: {proc.stderr.decode(errors='ignore')[:300]}")
         except Exception as conv_err:
             print(f" ffmpeg conversion skipped: {conv_err}")
+
+    # Load WAV directly via Python's built-in `wave` module into float32 numpy array
+    # (bypasses PyAV `av.open(..., metadata_errors=...)` version mismatch bugs!)
+    if target_path.lower().endswith(".wav"):
+        try:
+            import wave
+            with wave.open(target_path, "rb") as wf:
+                if wf.getnchannels() == 1 and wf.getsampwidth() == 2 and wf.getframerate() == 16000:
+                    raw = wf.readframes(wf.getnframes())
+                    audio_input = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+                else:
+                    audio_input = target_path
+        except Exception as wav_err:
+            print(f" WAV direct load skipped: {wav_err}")
+            audio_input = target_path
+    else:
+        audio_input = target_path
     
     try:
         segments, info = model.transcribe(
-            target_path,
+            audio_input,
             beam_size=5,              # Higher = more accurate, slower
             language="en",            # English only
             vad_filter=False          # Avoid stripping short 1-2 word voice commands
