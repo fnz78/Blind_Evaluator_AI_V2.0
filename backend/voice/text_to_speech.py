@@ -1,4 +1,3 @@
-import pyttsx3
 import time
 
 active_engine = None
@@ -6,6 +5,8 @@ active_engine = None
 def speak(text, rate=None, volume=None):
     global active_engine
     try:
+        import pyttsx3
+
         # If there is already an active engine, try to stop it first
         if active_engine is not None:
             try:
