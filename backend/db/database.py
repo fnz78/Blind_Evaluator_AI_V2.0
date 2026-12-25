@@ -13,9 +13,11 @@ db_path = os.path.join(BASE_DIR, "data", "blind_evaluator.db")
 env_db_url = os.getenv("DATABASE_URL", "").strip()
 
 if env_db_url:
-    # SQLAlchemy 2.0 expects "postgresql://" rather than legacy "postgres://"
+    # Normalize URL to use psycopg2 driver explicitly (SQLAlchemy 2.x may default to psycopg v3)
     if env_db_url.startswith("postgres://"):
-        env_db_url = env_db_url.replace("postgres://", "postgresql://", 1)
+        env_db_url = env_db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif env_db_url.startswith("postgresql://"):
+        env_db_url = env_db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     DATABASE_URL = env_db_url
     is_sqlite = False
     print("Database backend: PostgreSQL (via DATABASE_URL)")
