@@ -1,13 +1,10 @@
 /**
  * types/index.ts — Shared TypeScript Data Shapes
  * ---------------------------------------------------------------------------
+ * Status: [USED] Imported by SessionContext.tsx and services/api.ts.
  * Purpose: Defines the structure (interfaces) of data shared between the API
  *          and React components. Types are removed automatically at build time
  *          and have zero runtime impact.
- *
- * Usage summary:
- *   [USED]   Student, Question, RevaluationAudit, FinalResult, FileData, ComparisonResult
- *   [UNUSED] Evaluation, SessionState (never imported anywhere in frontend/src)
  */
 
 // [USED] Imported in SessionContext.tsx
@@ -25,23 +22,6 @@ export interface Question {
   section: string;
   question: string;
   answer: string;
-}
-
-// [UNUSED] Never imported anywhere in frontend/src
-export interface Evaluation {
-  id?: number;
-  register_number: string;
-  question_no: string;
-  section: string;
-  marks: number;
-}
-
-// [UNUSED] Never imported anywhere in frontend/src
-export interface SessionState {
-  id?: number;
-  register_number: string;
-  current_question: number;
-  total_marks: number;
 }
 
 // [USED] Imported in SessionContext.tsx and services/api.ts

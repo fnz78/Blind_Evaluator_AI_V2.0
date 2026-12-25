@@ -4,10 +4,6 @@
  * Status: [USED] Imported by SessionContext, VoiceContext, Dashboard, and WelcomeBanner.
  * Purpose: Single place holding every HTTP call to the FastAPI backend
  *          (`VITE_API_BASE_URL`, defaulting to http://127.0.0.1:8000).
- *
- * Unused methods flagged below:
- *   - [UNUSED] api.checkStatus      (0 external uses)
- *   - [UNUSED] api.revaluateMarks   (0 external uses; UI uses api.updateRevaluation instead)
  */
 import axios from 'axios';
 import type { FileData, FinalResult, RevaluationAudit } from '../types';
@@ -43,16 +39,6 @@ export interface ApiResponseSession {
 }
 
 export const api = {
-  // [UNUSED] Health check helper (not called anywhere in the UI currently)
-  checkStatus: async (): Promise<boolean> => {
-    try {
-      const res = await client.get('/api/health');
-      return res.status === 200;
-    } catch {
-      return false;
-    }
-  },
-
   sendCommand: async (command: string): Promise<any> => {
     const res = await client.post<any>('/api/text-command', { command });
     return res.data;
@@ -146,27 +132,6 @@ export const api = {
       question_no: qNo,
       section: section,
       marks: target
-    });
-
-    // Return the updated session
-    const updatedSession = await client.get<ApiResponseSession>('/api/session');
-    return updatedSession.data;
-  },
-
-  // [UNUSED] Duplicate revaluation helper — UI calls `updateRevaluation` below instead
-  revaluateMarks: async (qNo: string, newMarks: number, reason: string): Promise<ApiResponseSession> => {
-    const sessionRes = await client.get<ApiResponseSession>('/api/session');
-    const registerNumber = sessionRes.data.register_number;
-    if (!registerNumber) {
-      throw new Error("No active student session");
-    }
-
-    // Call the correct POST /api/revaluation/update endpoint
-    await client.post('/api/revaluation/update', {
-      register_number: registerNumber,
-      question_no: qNo,
-      new_marks: newMarks,
-      reason: reason
     });
 
     // Return the updated session

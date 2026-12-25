@@ -12,10 +12,6 @@
  *   - Maps recognized intents (e.g. "check_answer", "summary") to `currentView`
  *     so Dashboard automatically switches panels on voice commands.
  *   - Triggers PDF/Excel/Print downloads when export intents run.
- *
- * Unused exported state/functions flagged below:
- *   - [UNUSED] voiceConfidence  (set to 95/100, never displayed in the UI)
- *   - [UNUSED] clearHistory     (defined and exposed, never called by any button)
  */
 import React, { createContext, useContext, useState } from 'react';
 import { api } from '../services/api';
@@ -43,14 +39,12 @@ interface VoiceContextType {
   isThinking: boolean;
   isSpeaking: boolean;
   lastTranscript: string;
-  voiceConfidence: number;
   commandHistory: string[];
   voiceLog: VoiceLogEntry[];
   currentView: ViewMode;
   setCurrentView: (view: ViewMode) => void;
   triggerVoiceCommand: () => Promise<void>;
   addManualCommand: (cmd: string) => Promise<void>;
-  clearHistory: () => void;
   lastCommand: CommandState | null;
   setLastCommand: (cmd: CommandState | null) => void;
 }
@@ -115,8 +109,6 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isThinking, setIsThinking] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [lastTranscript, setLastTranscript] = useState<string>('');
-  // [UNUSED] Exposed in VoiceContext but never rendered in any component
-  const [voiceConfidence, setVoiceConfidence] = useState<number>(0);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [voiceLog, setVoiceLog] = useState<VoiceLogEntry[]>([]);
   const [currentView, setCurrentView] = useState<ViewMode>('file_browser');
@@ -235,7 +227,6 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
           setVoiceLog(prev => [...prev, ...newEntries]);
           setLastTranscript(res.transcript || '');
-          setVoiceConfidence(95);
           setCommandHistory(prev => [res.transcript || '...', ...prev.slice(0, 9)]);
 
           triggerAnnouncement(res.response || '');
@@ -311,7 +302,6 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setLastCommand(null);
     setIsThinking(true);
     setLastTranscript(cmd);
-    setVoiceConfidence(100);
 
     const processedCmd = convertNumberWordsToDigits(cmd);
     const normalized = processedCmd.toLowerCase().trim();
@@ -371,26 +361,18 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  // [UNUSED] Exposed in VoiceContext but no UI button calls it
-  const clearHistory = () => {
-    setCommandHistory([]);
-    setVoiceLog([]);
-  };
-
   return (
     <VoiceContext.Provider value={{
       isListening,
       isThinking,
       isSpeaking,
       lastTranscript,
-      voiceConfidence,
       commandHistory,
       voiceLog,
       currentView,
       setCurrentView,
       triggerVoiceCommand,
       addManualCommand,
-      clearHistory,
       lastCommand,
       setLastCommand
     }}>

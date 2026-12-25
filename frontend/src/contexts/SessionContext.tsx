@@ -6,11 +6,6 @@
  * Purpose: Stores and syncs student details, answer sheets, questions, marks,
  *          answer-key comparisons, final results, revaluation history, and
  *          screen-reader announcements with the FastAPI backend.
- *
- * Unused exported functions flagged below:
- *   - [UNUSED] addMarks     (0 external uses; voice commands go via /api/text-command or /api/voice/command)
- *   - [UNUSED] reduceMarks  (0 external uses)
- *   - [UNUSED] undoReval    (0 external uses; backend action_engine also has no "undo" intent handler)
  */
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
@@ -37,11 +32,8 @@ interface SessionContextType {
   goToQuestion: (indexOrNo: number | string) => Promise<void>;
   checkAnswer: () => Promise<void>;
   assignMarks: (marks: number) => Promise<void>;
-  addMarks: (marks: number) => Promise<void>;
-  reduceMarks: (marks: number) => Promise<void>;
   finishGrading: () => Promise<void>;
   revaluateQuestion: (qNo: string, newMarks: number, reason: string) => Promise<void>;
-  undoReval: (qNo: string) => Promise<void>;
   syncWithBackend: (data: any) => void;
 }
 
@@ -285,44 +277,6 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  // [UNUSED] Not called by any UI component (voice commands handle add marks on the backend)
-  const addMarks = async (marks: number) => {
-    if (!student || questions.length === 0) return;
-    setLoading(true);
-    try {
-      const activeQ = questions[currentQuestionIndex - 1];
-      const res = await api.mutateMarks(activeQ.question_no, marks, "add");
-      setQuestionMarks(res.question_marks || {});
-
-      await syncStateFromBackend(student.register_number);
-      triggerAnnouncement(`Added ${marks} marks to question ${activeQ.question_no}.`);
-    } catch (e) {
-      console.error("addMarks error:", e);
-      throw e;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // [UNUSED] Not called by any UI component (voice commands handle reduce marks on the backend)
-  const reduceMarks = async (marks: number) => {
-    if (!student || questions.length === 0) return;
-    setLoading(true);
-    try {
-      const activeQ = questions[currentQuestionIndex - 1];
-      const res = await api.mutateMarks(activeQ.question_no, marks, "reduce");
-      setQuestionMarks(res.question_marks || {});
-
-      await syncStateFromBackend(student.register_number);
-      triggerAnnouncement(`Reduced question ${activeQ.question_no} marks by ${marks}.`);
-    } catch (e) {
-      console.error("reduceMarks error:", e);
-      throw e;
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const finishGrading = async () => {
     if (!student) return;
     setLoading(true);
@@ -370,21 +324,6 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } catch (e) {
       console.error("revaluateQuestion error:", e);
       throw e;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // [UNUSED] Not called by any UI component (and backend has no "undo" intent handler)
-  const undoReval = async (qNo: string) => {
-    if (!student) return;
-    setLoading(true);
-    try {
-      await api.sendCommand(`undo ${qNo}`);
-      await syncStateFromBackend(student.register_number);
-      triggerAnnouncement(`Reverted Question ${qNo}.`);
-    } catch (e) {
-      console.error("undoReval error:", e);
     } finally {
       setLoading(false);
     }
@@ -498,11 +437,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       goToQuestion,
       checkAnswer,
       assignMarks,
-      addMarks,
-      reduceMarks,
       finishGrading,
       revaluateQuestion,
-      undoReval,
       syncWithBackend
     }}>
       {children}
