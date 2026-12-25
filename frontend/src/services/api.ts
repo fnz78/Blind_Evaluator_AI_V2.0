@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { FileData, ComparisonResult, FinalResult, RevaluationAudit } from '../types';
+import type { FileData, FinalResult, RevaluationAudit } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
@@ -45,12 +45,6 @@ export const api = {
   sendCommand: async (command: string): Promise<any> => {
     const res = await client.post<any>('/api/text-command', { command });
     return res.data;
-  },
-
-  // Trigger host microphone listener
-  triggerMic: async (): Promise<string> => {
-    const res = await client.post<{ response: string }>('/api/voice-command');
-    return res.data.response;
   },
 
   // Upload voice command blob from browser
@@ -108,12 +102,6 @@ export const api = {
   // Get current session
   getSession: async (): Promise<ApiResponseSession> => {
     const res = await client.get<ApiResponseSession>('/api/session');
-    return res.data;
-  },
-
-  // Get question details (retains legacy path, though not used by UI components)
-  getQuestionDetails: async (qNo: string): Promise<ComparisonResult> => {
-    const res = await client.get<ComparisonResult>(`/api/question/${qNo}`);
     return res.data;
   },
 

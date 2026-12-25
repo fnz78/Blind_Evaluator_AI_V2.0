@@ -19,7 +19,7 @@ from backend.config import API_HOST, API_PORT
 # ============================================
 
 app = FastAPI(
-    title="Blind Evaluator  API",
+    title="Blind Evaluator API",
     description="Voice-Controlled Evaluation System for Blind Teachers",
     version="1.0.0",
     docs_url="/docs",
@@ -30,16 +30,23 @@ app = FastAPI(
 # CORS MIDDLEWARE
 # ============================================
 
+default_origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:3000",
+]
+env_origins = os.getenv("ALLOWED_ORIGINS", "")
+allowed_origins = (
+    [origin.strip() for origin in env_origins.split(",") if origin.strip()]
+    if env_origins
+    else default_origins
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",    # Vite dev server
-        "http://localhost:3000",    # React dev server
-        "http://localhost:8000",    # API itself
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:3000",
-        "*"  # Allow all for development (remove in production)
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -61,7 +68,7 @@ async def root():
     """Root endpoint - API health check"""
     return {
         "status": "online",
-        "service": "Blind Evaluator ",
+        "service": "Blind Evaluator",
         "version": "1.0.0",
         "timestamp": datetime.now().isoformat(),
         "docs": "/docs"
@@ -79,7 +86,7 @@ async def health_check():
     
     return {
         "status": "healthy",
-        "service": "Blind Evaluator ",
+        "service": "Blind Evaluator",
         "version": "1.0.0",
         "timestamp": datetime.now().isoformat(),
         "database_connected": True,

@@ -463,7 +463,7 @@ export const Dashboard: React.FC = () => {
       try {
         await revaluateQuestion(revalQNo, revalMarks, revalReason);
         setRevalReason('');
-      } catch (err) {
+      } catch {
         alert("Failed to submit revaluation. Please check rules.");
       }
     }

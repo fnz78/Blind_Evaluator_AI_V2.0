@@ -1013,6 +1013,8 @@ def execute_action(intent, value):
         # FIX 1: Check if current marks are already 0
         # ============================================
         
+        current_question = questions[current_index]
+        question_no = current_question["question_no"]
         current_marks = session["current_marks"]
         
         if current_marks == 0:

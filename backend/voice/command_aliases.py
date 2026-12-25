@@ -114,7 +114,7 @@ COMMAND_ALIASES = {
 
    "show_total_marks":[
 
-    "total","total marks","totl","totall","tutal","toetal","todal","towtal""tawtal","tewtal","total mark"
+    "total","total marks","totl","totall","tutal","toetal","todal","towtal","tawtal","tewtal","total mark"
 
     ],
 
@@ -145,7 +145,7 @@ COMMAND_ALIASES = {
 
     "open_file": [
 
-    "open","opun","opn","opne"
+    "open","opun","opn","opne",
     "open file",
     "open one",
     "open two",
@@ -174,7 +174,7 @@ COMMAND_ALIASES = {
     "finish_evaluation": [
         "finish",
         "finish evaluation",
-        "complete evaluation"
+        "complete evaluation",
         "submit",
         "finalize",
         "end evaluation",
@@ -263,7 +263,7 @@ COMMAND_ALIASES = {
     ],
 
     "stop": [
-    "stop","tarp""stop it","stop now","stopp","stope","stob","top"
+    "stop","tarp","stop it","stop now","stopp","stope","stob","top"
    ],
 
     "export_pdf": [

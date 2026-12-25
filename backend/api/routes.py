@@ -3,12 +3,14 @@ API Routes - All REST Endpoints
 Blind Evaluator  Backend API
 """
 
-from fastapi import APIRouter, HTTPException
-from typing import List, Optional
+from fastapi import APIRouter, HTTPException, UploadFile, File
+from pydantic import BaseModel
+from typing import Optional
 import os
 from datetime import datetime
 from pathlib import Path
-import re
+import shutil
+import tempfile
 
 # Import models
 from backend.api.models import (
@@ -53,7 +55,7 @@ from backend.parser.question_parser import parse_questions
 from backend.parser.student_parser import extract_student_details
 
 # Import evaluation engines
-from backend.evaluation.result_engine import calculate_best_marks, finalize_evaluation
+from backend.evaluation.result_engine import calculate_best_marks
 from backend.evaluation.answer_key_engine import (
     load_answer_key_by_subject,
     check_question,
@@ -69,40 +71,12 @@ from backend.voice.intent_engine import detect_intent
 from backend.voice.action_engine import execute_action
 from backend.voice.text_to_speech import speak
 from backend.voice.command_normalizer import normalize_command
-from fastapi import UploadFile, File
-import shutil
-import tempfile
 
 # ============================================
 # CREATE ROUTER
 # ============================================
 
 router = APIRouter()
-
-# ============================================
-# HELPER: Extract student from filename
-# ============================================
-
-def extract_student_from_filename(filename: str):
-    """
-    Extract student details from filename
-    """
-    name = Path(filename).stem
-    register = ""
-    subject = "DS"  # Default
-    
-    # Try to extract register number
-    register_match = re.search(r'MCA\d{7}', name, re.IGNORECASE)
-    if register_match:
-        register = register_match.group(0)
-        name = name.replace(register, "").strip()
-        name = name.replace("_", " ").replace("-", " ").strip()
-    
-    return {
-        "student_name": name if name else "Unknown Student",
-        "register_number": register if register else f"STU{datetime.now().strftime('%Y%m%d%H%M%S')}",
-        "subject": subject
-    }
 
 # ============================================
 # HEALTH ENDPOINTS
@@ -673,32 +647,6 @@ async def get_attended_questions(register_number: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 # ============================================
-# FILES ENDPOINT
-# ============================================
-
-@router.get("/files", response_model=List[dict], tags=["Files"])
-async def get_available_files():
-    """Get the list of available answer sheet files"""
-    try:
-        from backend.file_engine.file_discovery import scan_files
-        from backend.file_engine.file_indexer import build_file_index
-        import os
-        
-        session["available_files"] = build_file_index()
-        scanned = scan_files()
-        result = []
-        for idx, file_path in enumerate(scanned):
-            filename = os.path.basename(file_path)
-            result.append({
-                "id": idx + 1,
-                "name": filename,
-                "path": file_path
-            })
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-# ============================================
 # SESSION ENDPOINT
 # ============================================
 
@@ -806,8 +754,6 @@ async def process_voice_command(audio: UploadFile = File(...)):
             os.remove(temp_file_path)
 
 
-from pydantic import BaseModel
-
 class TextCommandRequest(BaseModel):
     command: str
 
@@ -844,8 +790,6 @@ async def stop_voice_listening():
     session["is_listening"] = False
     return {"status": "success", "message": "Voice listening stopped"}
 
-
-from typing import Optional
 
 class SpeakRequest(BaseModel):
     text: str

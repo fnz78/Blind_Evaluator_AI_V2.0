@@ -4,10 +4,9 @@ Phase 12: Documentation & Output Generation
 """
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse, HTMLResponse
+from fastapi.responses import StreamingResponse, HTMLResponse
 from datetime import datetime
 import io
-import os
 
 # Import database services
 from backend.db.db_service import (
@@ -16,9 +15,6 @@ from backend.db.db_service import (
     get_final_result_from_db,
     get_revaluation_history_from_db
 )
-
-# Import session
-from backend.voice.session_state import session
 
 router = APIRouter()
 
@@ -161,7 +157,6 @@ async def export_pdf(register_number: str):
         if not student:
             raise HTTPException(status_code=404, detail="Student not found")
         
-        evaluations = load_evaluations_from_db(register_number)
         result = get_final_result_from_db(register_number)
         history = get_revaluation_history_from_db(register_number)
         

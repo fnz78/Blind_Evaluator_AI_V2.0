@@ -103,21 +103,46 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [lastCommand, setLastCommand] = useState<CommandState | null>(null);
 
-  // Synchronized backend-driven Text-to-Speech (TTS) engine
+  // Text-to-Speech: use backend SAPI5 locally, with browser Web Speech API fallback for web/cloud deployment
   React.useEffect(() => {
-    if (announcement && announcement.trim() !== '') {
-      const speakAnnouncement = async () => {
-        setIsSpeaking(true);
-        try {
-          await api.speak(announcement);
-        } catch (err) {
-          console.error("Backend speech failed:", err);
-        } finally {
-          setIsSpeaking(false);
+    if (!announcement || announcement.trim() === '') return;
+
+    const speakWithBrowser = (text: string): Promise<void> => {
+      return new Promise((resolve) => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+          resolve();
+          return;
         }
-      };
-      speakAnnouncement();
-    }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const savedSpeed = parseFloat(localStorage.getItem('speech_speed') || '1.0');
+        const savedVolume = parseFloat(localStorage.getItem('speech_volume') || '1.0');
+        utterance.rate = Number.isFinite(savedSpeed) ? savedSpeed : 1.0;
+        utterance.volume = Number.isFinite(savedVolume) ? savedVolume : 1.0;
+        utterance.onend = () => resolve();
+        utterance.onerror = () => resolve();
+        window.speechSynthesis.speak(utterance);
+      });
+    };
+
+    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+    const isLocalBackend = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(apiBase);
+
+    const speakAnnouncement = async () => {
+      setIsSpeaking(true);
+      try {
+        if (isLocalBackend) {
+          await api.speak(announcement);
+        } else {
+          await speakWithBrowser(announcement);
+        }
+      } catch {
+        await speakWithBrowser(announcement);
+      } finally {
+        setIsSpeaking(false);
+      }
+    };
+    speakAnnouncement();
   }, [announcement]);
 
   const updateViewFromIntent = (intent: string) => {

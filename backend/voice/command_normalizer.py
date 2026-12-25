@@ -1,13 +1,25 @@
-def normalize_command(command):
-    fixes = {
-        # ============================================
-        # NUMBER ALIASES (Misheard numbers)
-        # ============================================
-        
+import re
+
+
+def normalize_command(command: str) -> str:
+    """Normalize misheard voice commands using word-boundary replacement."""
+    phrase_fixes = {
+        "export to excel": "export_excel",
+        "export excel": "export_excel",
+        "export pdf": "export_pdf",
+        "but in": "question",
+        "mor commands": "more",
+        "mor command": "more",
+        "more comma nds": "more",
+        "more comma nd": "more",
+        "more comma": "more",
+    }
+
+    word_fixes = {
+        # Number aliases (misheard words)
         "yo": "two",
         "tim": "ten",
         "then": "ten",
-        "to": "two",
         "too": "two",
         "tu": "two",
         "won": "one",
@@ -18,7 +30,7 @@ def normalize_command(command):
         "thri": "three",
         "fower": "four",
         "fourr": "four",
-        "for": "four",           # ← This is CRITICAL
+        "for": "four",
         "fiv": "five",
         "faiv": "five",
         "sicks": "six",
@@ -36,34 +48,28 @@ def normalize_command(command):
         "tenn": "ten",
         "twin": "twenty",
         "tventy": "twenty",
-        "export excel":"export_excel",
-        "export pdf":"export_pdf",
-        "export to excel":"export_to_excel",
-        
-        # Commands
+
+        # Command aliases
         "opener": "open",
         "given": "give",
-        "but in": "question",
         "kitchen": "question",
         "questing": "question",
-        "mor commands": "more",
-        "mor command": "more",
-        "more comma": "more",
-        "more comma nd": "more",
-        "more comma nds": "more",
         "moe": "more",
-        
-        # Yes/No
+
+        # Confirmation aliases
         "yep": "yes",
         "yeah": "yes",
         "yup": "yes",
         "nope": "no",
         "nah": "no",
     }
-    
-    command = command.lower()
-    
-    for wrong, correct in fixes.items():
-        command = command.replace(wrong, correct)
-    
-    return command
+
+    normalized = command.lower().strip()
+
+    for wrong, correct in phrase_fixes.items():
+        normalized = re.sub(rf"\b{re.escape(wrong)}\b", correct, normalized)
+
+    for wrong, correct in word_fixes.items():
+        normalized = re.sub(rf"\b{re.escape(wrong)}\b", correct, normalized)
+
+    return normalized

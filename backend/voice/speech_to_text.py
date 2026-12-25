@@ -1,9 +1,7 @@
 import queue
 import numpy as np
-import sounddevice as sd
 from faster_whisper import WhisperModel
 import time
-import threading
 
 # ============================================
 # CONFIGURATION
@@ -82,6 +80,8 @@ def listen():
     recording = []
     
     try:
+        import sounddevice as sd
+
         # Open microphone stream
         with sd.InputStream(
             samplerate=16000,

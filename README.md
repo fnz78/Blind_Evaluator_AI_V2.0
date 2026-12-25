@@ -1,428 +1,250 @@
-# Blind Evaluator
+# Blind Evaluator v2.0
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-green.svg)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19-blue.svg)](https://reactjs.org/)
-[![SQLite](https://img.shields.io/badge/SQLite-3.0+-blue.svg)](https://sqlite.org/)
+An accessibility-first, voice-controlled answer sheet evaluation assistant designed for visually impaired teachers. It pairs a **FastAPI** backend, **SQLite** persistence, **Faster-Whisper** speech recognition, and a **React + TypeScript** dashboard so teachers can open answer sheets, compare student answers against keys, assign/revaluate marks, and export reports with voice or keyboard shortcuts.
 
-**An accessibility-first offline  evaluation assistant for blind and partially blind teachers.**
-
----
-
-## 📋 Overview
-
-Blind Evaluator  is a fully voice-controlled system that allows blind and partially blind teachers to:
-
-- 📁 Discover and open answer sheets via voice
-- 📖 Read questions and student answers aloud
-- ✏️ Assign, add, and reduce marks using voice
-- 📊 Calculate final results with Best of N logic
-- 💾 Automatically save evaluations to database
-- 📄 Generate Excel and PDF reports
-- 🔄 Revaluate any question with full audit trail
-
-**No mouse, no keyboard, no visual interaction required.**
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688.svg)
+![React](https://img.shields.io/badge/React-19-61DAFB.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6.svg)
+![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy-003B57.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ---
 
-## 🎯 Features
+## Key Features
 
-### ✅ Completed Phases (1-13)
-
-| Phase | Feature                           | Status |
-| ----- | --------------------------------- | ------ |
-| 1     | Project Setup & Environment       | ✅     |
-| 2     | Voice Infrastructure (Vosk)       | ✅     |
-| 2.5   | Fuzzy Intent Engine               | ✅     |
-| 2.6   | Marks Engine                      | ✅     |
-| 3     | File Discovery & Document Reading | ✅     |
-| 4     | Question Parser & Navigation      | ✅     |
-| 5A    | Database Integration              | ✅     |
-| 5B    | Session Recovery                  | ✅     |
-| 6A    | Answer Extraction                 | ✅     |
-| 6B    | Answer Reading                    | ✅     |
-| 6C    | Smart Repeat Context              | ✅     |
-| 6D    | Evaluation Status Commands        | ✅     |
-| 6E    | Summary Engine                    | ✅     |
-| 7     | Voice Upgrade (Faster-Whisper)    | ✅     |
-| 8     | Result Calculation Engine         | ✅     |
-| 9     | Answer Key & Smart Reading        | ✅     |
-| 10    | Revaluation Engine                | ✅     |
-| 11    | Frontend Dashboard (React)        | ✅     |
-| 12    | Documentation & Export System     | ✅     |
-| 13    | Security & Optimization           | ✅     |
-
-### Core Features
-
-| Feature               | Description                                 |
-| --------------------- | ------------------------------------------- |
-| **Voice-First** | All interactions are voice-driven           |
-| **Offline**     | No internet dependency                      |
-| **Accessible**  | Designed for blind/partially blind teachers |
-| **Best of N**   | Automatic section-wise calculation          |
-| **Revaluation** | Full audit trail for marks changes          |
-| **Export**      | Excel and PDF report generation             |
-| **Frontend**    | React dashboard for sighted assistants      |
-
-### Phase-specific Feature Breakdown
-
-#### Phase 8: Result Engine
-
-- **Best of N Logic**: Section A (5/7), Section B (5/7), Section C (2/3)
-- **Grade Calculation**: O, A, B, C, D, F grades
-- **Voice Commands**: `finish evaluation`, `show result`
-- **Database Storage**: `final_results` table
-- **Total Marks**: 60 marks
-
-#### Phase 9: Answer Key & Smart Reading
-
-- **Answer Key Comparison**: Compare student answers with expected answers
-- **Attended Questions**: Show only questions student attempted
-- **Check Answer**: Shows expected answer, student answer, similarity score
-- **Auto-Load Answer Key**: Loads automatically by subject
-- **Voice Guide**: Auto-welcome on first launch
-- **Commands**: `attended questions`, `check answer`, `load answer key`
-
-#### Phase 10: Revaluation Engine
-
-- **Revaluation System**: Re-evaluate any question anytime
-- **Audit Trail**: Full history of all marks changes
-- **Flexible Marks Changes**: Give, add, or reduce marks during revaluation
-- **Evidence Display**: Shows student answer vs expected answer with similarity score
-- **History Command**: View complete revaluation history
-- **Validation**: Automatic validation of per-question and section maximum marks
-- **Cancellation Support**: Cancel revaluation anytime
-- **Works After Finish**: Revaluate even after final result is generated
-- **Multiple Question Formats**: Works with A1, B4, C3 and numeric formats (1, 11, 15)
-- **Database Persistence**: All revaluations saved with audit trail
-- **Commands**: `revaluate`, `history`, `yes`, `no`
-
-#### Recent Updates & Technical Enhancements (Phase 11-12 Details)
-
-- **Comprehensive Academic Documentation**: Added full system reports, methodology descriptions, architectural designs, data-flow diagrams (DFD), and testing protocols under the `Record/` directory.
-- **Dynamic Configuration System**: Section parameters (maximum marks, question counts, and best-of-N criteria) are now dynamically loaded from `backend/config.py` based on the evaluated subject instead of being hardcoded.
-- **Unified FastAPI Backend Server**: Implemented a unified backend entry point (`backend/main.py` delegating to `backend/app.py`) with support for development reload and customizable hosts/ports.
-- **Premium Frontend Voice Console**: Upgraded the microphone UI component with smooth glow and heartbeat animation feedback reflecting the voice engine's active, listening, processing, and idle states.
-- **Advanced Keyboard Access**: Designed robust keyboard shortcut mappings (`frontend/src/hooks/useKeyboardShortcuts.ts`) to improve tactile accessibility for visually impaired users.
+- **Voice-Controlled Evaluation**: Browser microphone capture (`MediaRecorder`) uploaded to `/api/voice/command` and transcribed locally with **Faster-Whisper** (`int8` CPU). Also supports a standalone offline CLI assistant.
+- **Fuzzy Intent Recognition**: Normalizes misheard transcripts and matches commands with **RapidFuzz** across navigation, marking, answer checking, revaluation, and export intents.
+- **Answer Sheet Parsing**: Extracts student metadata, sections (`A`, `B`, `C`), questions, and answers from `.txt`, `.pdf` (PyMuPDF), and `.docx` (`python-docx`) files.
+- **Answer Key Comparison**: Auto-loads subject answer keys and combines fuzzy similarity (40%) with keyword matching (60%) to suggest marks and highlight matched/missing keywords.
+- **Best-of-N Grading & Validation**: Enforces non-negative, per-question, section, and total caps; computes grades (`O`, `A`, `B`, `C`, `D`, `F`) using Best-of-N rules (Section A: 5/7, Section B: 5/7, Section C: 2/3, total 60).
+- **Revaluation & Audit Trail**: Supports post-evaluation mark updates while storing every change (`old_marks`, `new_marks`, `reason`, `similarity`, `timestamp`) in SQLite.
+- **Session Persistence**: Saves evaluation progress and marks to SQLite so sessions can be resumed after restarts.
+- **Report Exports**: Generates downloadable **Excel** (`.xlsx`), **PDF** certificates (`reportlab`), and printable **HTML** reports.
+- **Accessible Web Console**: High-contrast React UI with ARIA live announcements, keyboard shortcuts, zoom/font controls, eye-protection mode, and browser Web Speech API fallback for TTS.
 
 ---
 
-## 🗄️ Database Schema
+## Tech Stack
 
-### Tables
+| Layer | Technologies |
+| --- | --- |
+| **Backend API** | FastAPI, Uvicorn, Pydantic |
+| **Database** | SQLite, SQLAlchemy ORM |
+| **Speech-to-Text** | Faster-Whisper (`base`, CPU `int8`), `sounddevice` (CLI mode only) |
+| **Text-to-Speech** | `pyttsx3` (local desktop) + Web Speech API fallback (browser) |
+| **Document Parsing** | PyMuPDF (`fitz`), `python-docx` |
+| **Matching & Scoring** | RapidFuzz |
+| **Exports** | pandas, openpyxl, ReportLab |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS, Axios, Lucide React |
 
-| Table                 | Purpose                                          |
-| --------------------- | ------------------------------------------------ |
-| `students`          | Student details (name, register number, subject) |
-| `evaluations`       | Marks for each question                          |
-| `sessions`          | Current evaluation progress                      |
-| `final_results`     | Final grades and percentages                     |
-| `revaluation_audit` | Audit trail for all revaluations                 |
+---
 
-### RevaluationAudit Table
-
-```sql
-CREATE TABLE revaluation_audit (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    register_number VARCHAR(50) NOT NULL,  -- Student ID
-    question_no VARCHAR(10) NOT NULL,      -- A1, B4, etc.
-    old_marks INTEGER NOT NULL,            -- Marks before revaluation
-    new_marks INTEGER NOT NULL,            -- Marks after revaluation
-    reason TEXT,                           -- Why marks changed
-    similarity INTEGER,                    -- Similarity score (%)
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-#### Sample Record:
+## Project Structure
 
 ```text
-id: 7
-register_number: MCA2026004
-question_no: A1
-old_marks: 3
-new_marks: 1
-reason: Teacher re-evaluated the answer
-similarity: 27.47
-timestamp: 2026-06-28T14:30:22
-```
-
----
-
-## 🎤 Voice Commands (29 Commands)
-
-### Navigation
-
-| Command                 | Purpose                    |
-| ----------------------- | -------------------------- |
-| `next`                | Move to next question      |
-| `previous`            | Move to previous question  |
-| `repeat`              | Repeat last spoken content |
-| `question [A1/B1/C1]` | Go to specific question    |
-
-### File Management
-
-| Command                | Purpose              |
-| ---------------------- | -------------------- |
-| `scan files`         | Find answer sheets   |
-| `open file [number]` | Open a file          |
-| `read file`          | Load student details |
-| `close file`         | Close current file   |
-
-### Marks
-
-| Command                  | Purpose            |
-| ------------------------ | ------------------ |
-| `give [marks] marks`   | Assign marks       |
-| `add [marks] marks`    | Add marks          |
-| `reduce [marks] marks` | Reduce marks       |
-| `show marks`           | Show current marks |
-| `total marks`          | Show total marks   |
-
-### Evaluation
-
-| Command               | Purpose                |
-| --------------------- | ---------------------- |
-| `where am i`        | Current location       |
-| `current question`  | Current question       |
-| `status`            | Evaluation progress    |
-| `summary`           | Full marks summary     |
-| `finish evaluation` | Calculate final result |
-| `show result`       | Show final result      |
-
-### Answer Key
-
-| Command                | Purpose                       |
-| ---------------------- | ----------------------------- |
-| `attended questions` | Show attempted questions      |
-| `attended summary`   | Detailed overview             |
-| `check answer`       | Compare with answer key       |
-| `load answer key`    | Manual load (auto-load works) |
-
-### Revaluation
-
-| Command                  | Purpose                             | Example                            |
-| ------------------------ | ----------------------------------- | ---------------------------------- |
-| `revaluate <question>` | Start revaluation                   | `revaluate A1`, `revaluate 11` |
-| `history <question>`   | Show revaluation history            | `history A1`, `history`        |
-| `yes`                  | Confirm revaluation or marks change | `yes`                            |
-| `no`                   | Cancel revaluation                  | `no`                             |
-
-### Export
-
-| Command          | Purpose               |
-| ---------------- | --------------------- |
-| `export excel` | Generate Excel report |
-| `export pdf`   | Generate PDF report   |
-| `print result` | Print/Save as PDF     |
-
-### System
-
-| Command  | Purpose        |
-| -------- | -------------- |
-| `help` | Show commands  |
-| `more` | Next category  |
-| `stop` | Stop assistant |
-
----
-
-## 🛠️ Technology Stack
-
-| Layer             | Technology                                 |
-| ----------------- | ------------------------------------------ |
-| Backend           | FastAPI 0.111+                             |
-| Speech-to-Text    | Faster-Whisper 1.0+                        |
-| Text-to-Speech    | pyttsx3 2.90 & Web Speech API              |
-| Database          | SQLite (SQLAlchemy)                        |
-| OCR               | Tesseract                                  |
-| PDF Processing    | PyMuPDF + Poppler                          |
-| DOCX Processing   | python-docx                                |
-| Similarity Engine | rapidfuzz                                  |
-| Frontend          | React 19 + TypeScript + Vite               |
-| CSS Framework     | Tailwind CSS                               |
-| UI Assets         | Lucide React, Framer Motion                |
-| Export Engine     | pandas + openpyxl (Excel), reportlab (PDF) |
-
----
-
-## 📁 Project Structure
-
-```text
-blind-evaluator/
+Blind_evaluator_v2.0/
 ├── backend/
 │   ├── api/
-│   │   ├── routes.py          # 16 REST endpoints
-│   │   ├── models.py          # Pydantic schemas
-│   │   └── export_routes.py   # Excel/PDF export
+│   │   ├── routes.py            # REST API & voice command endpoints
+│   │   ├── export_routes.py     # Excel, PDF, and HTML export endpoints
+│   │   └── models.py            # Pydantic request/response schemas
 │   ├── db/
-│   │   ├── models.py          # SQLAlchemy models
-│   │   ├── crud.py            # CRUD operations
-│   │   └── db_service.py      # Service layer
-│   ├── evaluation/
-│   │   ├── result_engine.py   # Best of N + Grade
-│   │   ├── answer_key_engine.py
-│   │   └── revaluation_engine.py
-│   ├── voice/
-│   │   ├── local_voice_assistant.py
-│   │   ├── speech_to_text.py
-│   │   ├── text_to_speech.py
-│   │   ├── intent_engine.py
-│   │   └── action_engine.py
-│   ├── file_engine/
-│   ├── parser/
-│   ├── config.py              # Subject limits & server settings
-│   └── app.py                 # FastAPI app initialization
+│   │   ├── database.py          # SQLAlchemy engine & session setup
+│   │   ├── models.py            # ORM tables
+│   │   ├── crud.py              # Database queries
+│   │   ├── db_service.py        # Safe DB service wrappers
+│   │   └── init_db.py           # Table initialization script
+│   ├── evaluation/              # Result, answer key, validation & revaluation engines
+│   ├── file_engine/             # File scanning, indexing & PDF/DOCX/TXT reading
+│   ├── parser/                  # Student, question & answer key parsers
+│   ├── services/                # Command orchestration service
+│   ├── voice/                   # STT, TTS, normalizer, aliases, intents & action engine
+│   ├── app.py                   # FastAPI application entry point
+│   ├── main.py                  # Uvicorn launcher
+│   └── config.py                # Server, path & subject mark configuration
 ├── frontend/
 │   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   └── App.tsx
+│   │   ├── components/          # Microphone, live announcer, welcome banner & UI primitives
+│   │   ├── contexts/            # Session & voice state providers
+│   │   ├── hooks/               # Keyboard shortcut handlers
+│   │   ├── pages/               # SplashScreen & Dashboard
+│   │   ├── services/api.ts      # Axios API client
+│   │   └── types/               # TypeScript interfaces
+│   ├── vercel.json              # SPA routing config for Vercel
 │   └── package.json
 ├── data/
-│   ├── answer_sheets/
-│   ├── answer_keys/
-│   └── blind_evaluator.db
-├── scripts/                   # Database utility scripts
+│   ├── answer_keys/             # Subject answer key files
+│   ├── answer_sheets/           # Sample student papers (.txt, .pdf, .docx)
+│   └── blind_evaluator.db       # SQLite database (gitignored)
+├── scripts/                     # Database inspection/creation helper scripts
+├── tests/                       # Verification & test scripts
+├── docs/                        # Phase notes & deployment guides
+├── Procfile                     # Process command for cloud hosting
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 🚀 Installation
+## Getting Started (Local Development)
+
+### Prerequisites
+
+- **Python** 3.10+
+- **Node.js** 18+ and **npm**
+- **Microphone** (optional; manual text commands and keyboard shortcuts work without one)
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git
-cd Blind_Evaluator_AI_V2.0
+git clone https://github.com/fnz78/Blind_Evaluator_V2.0.git
+cd Blind_Evaluator_V2.0
 ```
 
-### 2. Create Virtual Environment
+### 2. Backend Setup
 
 ```bash
 python -m venv venv
-venv\Scripts\activate  # Windows
-# or
-source venv/bin/activate  # Mac/Linux
-```
+# Windows:
+venv\Scripts\activate
+# macOS / Linux:
+# source venv/bin/activate
 
-### 3. Install Backend Dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 4. Install Frontend Dependencies
+*(First time running Faster-Whisper will download the `base` model weights (~140 MB) into your local cache.)*
+
+Initialize the database (only needed if `data/blind_evaluator.db` does not exist yet):
+
+```bash
+python -m backend.db.init_db
+```
+
+Start the FastAPI server:
+
+```bash
+python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
+```
+
+- API base URL: `http://localhost:8000`
+- Interactive Swagger docs: `http://localhost:8000/docs`
+
+### 3. Frontend Setup
+
+Open a second terminal:
 
 ```bash
 cd frontend
 npm install
-cd ..
+npm run dev
 ```
 
-### 5. Run the Project
+Create `frontend/.env` if you need to point at a different backend URL:
 
-- **Run the Standalone Voice Assistant (Terminal)**:
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
 
-  ```bash
-  python -m backend.voice.local_voice_assistant
-  ```
-- **Run the FastAPI API Server**:
+Open `http://localhost:5173` in your browser.
 
-  ```bash
-  python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
-  ```
-- **Run the Frontend Web Console**:
+### 4. Standalone Voice Assistant (CLI Mode)
 
-  ```bash
-  cd frontend
-  npm run dev
-  ```
-
-  Open `http://localhost:5173` in your browser. The frontend links to the local FastAPI backend (port `8000`). If the backend server is offline, the interface automatically runs in an active simulator/sandbox mode for developer preview.
-
----
-
-## 📊 Project Status
-
-| Component          | Status              |
-| ------------------ | ------------------- |
-| Backend            | ✅ 100% Complete    |
-| Voice Commands     | ✅ 29/29 Working    |
-| Database           | ✅ 100% Complete    |
-| API Layer          | ✅ 16 Endpoints     |
-| Revaluation        | ✅ Full Audit Trail |
-| Frontend           | ✅ 100% Complete    |
-| Export (Excel/PDF) | ✅ 100% Complete    |
-| Documentation      | ✅ 100% Complete    |
-
----
-
-## 💾 Database Migration
-
-After Phase 10, the database includes a new `revaluation_audit` table. Run this command to update/create your database tables if needed:
+To run the terminal-only offline voice loop using your local microphone and desktop speakers:
 
 ```bash
-python -c "from backend.db.database import Base, engine; Base.metadata.create_all(engine)"
+venv\Scripts\activate
+python -m backend.voice.local_voice_assistant
 ```
 
 ---
 
-## 📊 Grading System
+## API Endpoints
 
-| Percentage | Grade | Description |
-| ---------- | ----- | ----------- |
-| 90%+       | O     | Outstanding |
-| 80-89%     | A     | Excellent   |
-| 70-79%     | B     | Very Good   |
-| 60-69%     | C     | Good        |
-| 50-59%     | D     | Pass        |
-| Below 50%  | F     | Fail        |
-
----
-
-## 🤝 Contributing
-
-- Fork the repository
-- Create a feature branch (`git checkout -b feature/amazing-feature`)
-- Commit changes (`git commit -m 'Add amazing feature'`)
-- Push to branch (`git push origin feature/amazing-feature`)
-- Open a Pull Request
+| Group | Method & Path | Description |
+| --- | --- | --- |
+| **Health** | `GET /`, `GET /health`, `GET /api/health` | Service status |
+| **Students** | `GET /api/students`, `GET /api/students/{register_number}` | List or retrieve students |
+| **Files** | `GET /api/files`, `POST /api/files/open` | List and open answer sheets |
+| **Session** | `GET /api/session` | Active evaluation session state |
+| **Evaluation** | `GET /api/evaluation/{register_number}` | Full question & mark listing |
+| **Status** | `GET /api/evaluation/status/{register_number}` | Progress & active question |
+| **Marks** | `POST /api/evaluation/marks` | Save or update question marks |
+| **Attended** | `GET /api/attended/{register_number}` | Attended vs. skipped questions |
+| **Answer Key** | `GET /api/answerkey/{subject}`, `POST /api/answerkey/check` | Load key & score answer |
+| **Results** | `GET /api/result/{register_number}`, `POST /api/result/calculate/{register_number}` | Fetch or calculate Best-of-N result |
+| **Revaluation** | `POST /api/revaluation/update`, `GET /api/revaluation/history/{register_number}` | Update marks with audit trail |
+| **Voice** | `POST /api/voice/command`, `POST /api/text-command`, `POST /api/voice/start`, `POST /api/voice/stop` | Process voice/text commands |
+| **TTS** | `POST /api/speak`, `POST /api/speak/stop` | Local backend speech control |
+| **Exports** | `GET /api/export/excel/{register_number}`, `GET /api/export/pdf/{register_number}`, `GET /api/export/html/{register_number}` | Download Excel, PDF, or print view |
 
 ---
 
-## 📄 License
+## Voice Commands & Keyboard Shortcuts
 
-Distributed under the MIT License. See `LICENSE` for more information.
+### Voice Commands
+
+- **Files**: `scan files`, `open file <number>`, `open latest file`, `read file`, `close file`
+- **Navigation**: `next`, `previous`, `repeat`, `question <number>`, `where am i`, `current question`
+- **Reading & Keys**: `answer`, `load answer key`, `check answer`, `attended questions`
+- **Marks**: `give <n> marks`, `add <n> marks`, `reduce <n> marks`, `show marks`, `total marks`
+- **Results & Review**: `status`, `summary`, `finish evaluation`, `show result`, `revaluate <q>`, `history`, `yes`, `no`
+- **Export & System**: `export excel`, `export pdf`, `print result`, `help`, `more commands`, `stop`
+
+### Keyboard Shortcuts (Web Console)
+
+| Key | Action |
+| --- | --- |
+| `Space` | Start / stop microphone recording |
+| `ArrowLeft` / `ArrowRight` | Previous / next question |
+| `C` | Check answer against answer key |
+| `0`–`9` | Assign 0–9 marks |
+| `T` | Assign 10 marks |
+| `H` | Announce shortcut help |
 
 ---
 
-## 📞 Contact
+## Environment Variables
 
-Project Link: [https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git](https://github.com/fnz78/Blind_Evaluator_AI_V2.0.git)
+### Backend
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `API_HOST` | `0.0.0.0` | Server bind host |
+| `API_PORT` | `8000` | Server bind port |
+| `ALLOWED_ORIGINS` | local dev origins | Comma-separated CORS origins for production (e.g. `https://your-app.vercel.app`) |
+
+### Frontend
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Backend API base URL |
 
 ---
 
-## 🙏 Acknowledgments
+## Database Schema
 
-- [Faster-Whisper](https://github.com/guillaumekln/faster-whisper) - Speech recognition
-- [FastAPI](https://fastapi.tiangolo.com/) - Backend framework
-- [SQLAlchemy](https://www.sqlalchemy.org/) - ORM
-- [pyttsx3](https://pypi.org/project/pyttsx3/) - Text-to-Speech
-- [React](https://reactjs.org/) - Frontend framework
+SQLite database (`data/blind_evaluator.db`) managed via SQLAlchemy:
+
+- **`students`**: `id`, `student_name`, `register_number`, `subject`
+- **`evaluations`**: `id`, `register_number`, `question_no`, `section`, `marks`
+- **`sessions`**: `id`, `register_number`, `current_question`, `total_marks`
+- **`final_results`**: `id`, `register_number`, `total_marks`, `percentage`, `grade`, `section_a`, `section_b`, `section_c`, `evaluated_at`
+- **`revaluation_audit`**: `id`, `register_number`, `question_no`, `old_marks`, `new_marks`, `reason`, `similarity`, `timestamp`
 
 ---
 
-## 🏷️ Tags
+## Deployment Notes
 
-- `blind-teacher`
-- `accessibility`
-- `voice-control`
-- `evaluation`
-- `ai-assistant`
-- `offline`
-- `fastapi`
-- `whisper`
-- `sqlite`
+- **Frontend (Free HTTPS)**: Deploy `frontend/` to **Vercel** or **Netlify** (`npm run build`, output `dist`, set `VITE_API_BASE_URL`). HTTPS is required by browsers for microphone access (`getUserMedia`).
+- **Backend (Free Tier Considerations)**:
+  - **Faster-Whisper**: Loading `base` (`int8`) needs ~500 MB–1 GB RAM (plus FastAPI, pandas, PyMuPDF). **512 MB free tiers (like Render Free) are likely to OOM** unless you switch `MODEL_SIZE` to `"tiny"` or host on a **Hugging Face Space (Docker, 16 GB RAM CPU free tier)**.
+  - **SQLite**: Free-tier containers have ephemeral filesystems, so SQLite resets on redeploy/restart. For persistent cloud data, migrate to a free managed Postgres DB (e.g., Supabase or Neon) via `DATABASE_URL`.
+  - **Audio**: Browser mic capture + upload works over HTTPS on any deployed backend; `sounddevice` is lazy-loaded so Linux containers without PortAudio can still run. `pyttsx3` only speaks on local desktop hardware; the frontend automatically falls back to browser Web Speech API when connected to a remote backend.
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE.md).

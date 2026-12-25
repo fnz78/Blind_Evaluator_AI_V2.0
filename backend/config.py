@@ -1,29 +1,21 @@
 import os
+
 # ============================================
-# API SERVER CONFIGURATION - ADD THESE 2 LINES
+# API SERVER CONFIGURATION
 # ============================================
 
-API_HOST = "0.0.0.0"   # Listen on all network interfaces
-API_PORT = 8000        # API server port
+API_HOST = os.getenv("API_HOST", "0.0.0.0")
+API_PORT = int(os.getenv("API_PORT", "8000"))
+
 # ============================================
 # DYNAMIC PATH DETECTION
 # ============================================
 
-# Get the current working directory
-CURRENT_DIR = os.getcwd()
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Define paths relative to current directory
-ANSWER_KEY_DIR = os.path.join(CURRENT_DIR, "data", "answer_keys")
-ANSWER_SHEET_DIR = os.path.join(CURRENT_DIR, "data", "answer_sheets")
-OUTPUTS_DIR = os.path.join(CURRENT_DIR, "data", "outputs")
-
-# Fallback: If paths don't exist, try to find them
-if not os.path.exists(ANSWER_KEY_DIR):
-    # Try relative to script location
-    import inspect
-    script_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-    base_dir = os.path.dirname(script_dir)
-    ANSWER_KEY_DIR = os.path.join(base_dir, "data", "answer_keys")
+ANSWER_KEY_DIR = os.path.join(BASE_DIR, "data", "answer_keys")
+ANSWER_SHEET_DIR = os.path.join(BASE_DIR, "data", "answer_sheets")
+OUTPUTS_DIR = os.path.join(BASE_DIR, "data", "outputs")
 # ============================================
 # SUBJECT CONFIGURATION
 # ============================================

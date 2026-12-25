@@ -227,7 +227,7 @@ def detect_intent(command):
             return ("open_file", value)
             
     # QUESTION - with value check
-    elif command.startswith("question"):
+    elif command.startswith("question") or "go to question" in command:
         if value == 0:
             start_pending_action("go_to_question")
             session["awaiting_number"] = True

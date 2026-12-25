@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { api } from '../../services/api';
 
 interface WelcomeBannerProps {
@@ -19,14 +19,14 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({ onDismiss }) => {
     }
   };
 
-  const handleDismiss = async () => {
+  const handleDismiss = useCallback(async () => {
     try {
       await api.stopSpeak();
     } catch (err) {
       console.warn("Failed to stop welcome speech:", err);
     }
     onDismiss();
-  };
+  }, [onDismiss]);
 
   // Listen for spacebar key down to dismiss
   useEffect(() => {
@@ -40,7 +40,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({ onDismiss }) => {
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [onDismiss]);
+  }, [handleDismiss]);
 
   useEffect(() => {
     // Speak on load
