@@ -2,7 +2,7 @@
 
 ## Overview
 
-Phase 3 transforms the Blind Evaluator AI from a basic voice assistant into a document-aware evaluation prototype capable of:
+Phase 3 transforms the Blind Evaluator from a basic voice assistant into a document-aware evaluation prototype capable of:
 
 - Discovering local files
 - Opening student answer sheets
@@ -262,7 +262,7 @@ Upcoming features:
 
 ## Final Result of Phase 3
 
-The Blind Evaluator AI can now:
+The Blind Evaluator can now:
 
 - detect answer sheet files
 - open files using voice

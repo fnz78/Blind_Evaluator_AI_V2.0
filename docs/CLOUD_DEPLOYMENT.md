@@ -1,6 +1,6 @@
-# 🌐 Web Cloud Deployment Guide: Blind Evaluator AI
+# 🌐 Web Cloud Deployment Guide: Blind Evaluator 
 
-Follow these step-by-step instructions to host **Blind Evaluator AI** on the cloud for free, so you can share live resume links with recruiters and showcase your project anywhere!
+Follow these step-by-step instructions to host **Blind Evaluator ** on the cloud for free, so you can share live resume links with recruiters and showcase your project anywhere!
 
 ---
 

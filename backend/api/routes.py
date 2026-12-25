@@ -1,6 +1,6 @@
 """
 API Routes - All REST Endpoints
-Blind Evaluator AI Backend API
+Blind Evaluator  Backend API
 """
 
 from fastapi import APIRouter, HTTPException
@@ -114,7 +114,7 @@ async def health_check():
     return {
         "status": "healthy",
         "timestamp": datetime.now().isoformat(),
-        "service": "Blind Evaluator AI"
+        "service": "Blind Evaluator "
     }
 
 # ============================================

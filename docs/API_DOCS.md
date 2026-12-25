@@ -49,7 +49,7 @@ No authentication required (offline system).
 {
   "status": "healthy",
   "timestamp": "2026-07-14T10:30:00",
-  "service": "Blind Evaluator AI"
+  "service": "Blind Evaluator "
 }
 ```
 

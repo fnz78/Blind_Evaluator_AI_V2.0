@@ -12,7 +12,7 @@
    ```
 2. **Welcome Message**
 
-   The system will speak: *"Welcome to Blind Evaluator AI"*
+   The system will speak: *"Welcome to Blind Evaluator "*
 
    You will hear all available commands
 3. Press **SPACEBAR** when ready to speak

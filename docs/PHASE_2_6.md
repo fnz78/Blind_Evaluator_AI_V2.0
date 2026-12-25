@@ -1,12 +1,12 @@
 # PHASE 2.6 — MARKS ENGINE + CONFIRMATION SYSTEM
 
-## Blind Evaluator AI
+## Blind Evaluator 
 
 ---
 
 # 1. OVERVIEW
 
-Phase 2.6 builds the **Marks Management Engine** for Blind Evaluator AI.
+Phase 2.6 builds the **Marks Management Engine** for Blind Evaluator .
 
 This phase transforms the voice assistant from a simple command listener into a real evaluation assistant capable of:
 
@@ -385,7 +385,7 @@ python -m backend.voice.local_voice_assistant
 ## STEP 3 — Expected Startup Voice
 
 ```text
-Blind Evaluator AI system ready
+Blind Evaluator  system ready
 ```
 
 ---
@@ -624,7 +624,7 @@ Phase 2.6 successfully completes:
 ✅ offline accessibility support
 ✅ blind-friendly evaluation logic
 
-Blind Evaluator AI is now ready for:
+Blind Evaluator  is now ready for:
 
 ➡️ Phase 3 — File Discovery System
 
@@ -1381,7 +1381,7 @@ def start_assistant():
 
     speak(
 
-        "Blind Evaluator AI system is ready"
+        "Blind Evaluator  system is ready"
 
     )
 

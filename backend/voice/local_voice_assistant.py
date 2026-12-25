@@ -18,7 +18,7 @@ def start_assistant():
     if not session.get("welcome_shown"):
         session["welcome_shown"] = True
         speak(
-            "Welcome to Blind Evaluator AI. "
+            "Welcome to Blind Evaluator . "
             "This is a voice-controlled evaluation system. "
             "To find answer sheets, say scan files. "
             "To open a file, say open file 1. "
@@ -33,7 +33,7 @@ def start_assistant():
         )
         time.sleep(1)
     
-    speak("Blind Evaluator AI system is ready")
+    speak("Blind Evaluator  system is ready")
 
     while True:
         speak("Listening for your command")

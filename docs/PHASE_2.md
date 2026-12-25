@@ -1,4 +1,4 @@
-# Blind Evaluator AI — Phase 2
+# Blind Evaluator  — Phase 2
 
 # Offline Voice Infrastructure Engine
 
@@ -6,7 +6,7 @@
 
 # PURPOSE
 
-Phase 2 builds the core offline voice communication system for the Blind Evaluator AI.
+Phase 2 builds the core offline voice communication system for the Blind Evaluator .
 
 This phase allows:
 
@@ -273,7 +273,7 @@ def start_assistant():
     current_question = 1
 
     speak(
-        "Blind Evaluator AI system ready"
+        "Blind Evaluator  system ready"
     )
 
     while True:

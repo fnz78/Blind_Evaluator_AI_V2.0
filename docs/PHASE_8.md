@@ -1,6 +1,6 @@
 # PHASE 8 — Result Calculation Engine
 
-## Blind Evaluator AI
+## Blind Evaluator
 
 ---
 

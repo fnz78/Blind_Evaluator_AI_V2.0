@@ -1,6 +1,6 @@
 # PHASE 7 — Voice Recognition Upgrade
 
-## Blind Evaluator AI
+## Blind Evaluator 
 
 ---
 

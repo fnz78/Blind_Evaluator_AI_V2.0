@@ -1,6 +1,6 @@
 # PHASE 9 — Answer Key & Smart Reading Engine
 
-## Blind Evaluator AI
+## Blind Evaluator 
 
 ---
 

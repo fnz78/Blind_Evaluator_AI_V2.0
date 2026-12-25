@@ -1,4 +1,4 @@
-# Blind Evaluator AI — Phase 2.5
+# Blind Evaluator  — Phase 2.5
 
 # Intelligent Voice Understanding Layer
 

@@ -2,7 +2,7 @@
 📋 PROJECT OVERVIEW
 text
 ┌─────────────────────────────────────────────────────────────────────────────────────┐
-│  BLIND EVALUATOR AI - FRONTEND UI REQUIREMENTS                                      │
+│  BLIND EVALUATOR  - FRONTEND UI REQUIREMENTS                                      │
 ├─────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                       │
 │  PURPOSE:                                                                           │
@@ -64,7 +64,7 @@ text
 ├─────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                       │
 │  2.1 System Title                                                                   │
-│      ├── "🎤 Blind Evaluator AI"                                                    │
+│      ├── "🎤 Blind Evaluator "                                                    │
 │      └── Visible at top of page                                                     │
 │                                                                                       │
 │  2.2 Connection Status                                                              │
@@ -89,7 +89,7 @@ text
 ├─────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                       │
 │  3.1 Welcome Message                                                                │
-│      ├── "👋 Welcome to Blind Evaluator AI"                                        │
+│      ├── "👋 Welcome to Blind Evaluator "                                        │
 │      ├── "This is a voice-controlled evaluation system for blind teachers"          │
 │      └── Shows only on first load                                                   │
 │                                                                                       │
@@ -1169,12 +1169,12 @@ text
 │                                                                                       │
 │  HEADER STATUS:                                                                      │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
-│  │  🎤 Blind Evaluator AI          [●] Press SPACEBAR to speak                   │ │
+│  │  🎤 Blind Evaluator           [●] Press SPACEBAR to speak                   │ │
 │  └─────────────────────────────────────────────────────────────────────────────────┘ │
 │                                                                                       │
 │  WHEN SPACEBAR PRESSED:                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
-│  │  🎤 Blind Evaluator AI          [🔴] 🎤 Listening...                          │ │
+│  │  🎤 Blind Evaluator          [🔴] 🎤 Listening...                          │ │
 │  └─────────────────────────────────────────────────────────────────────────────────┘ │
 │                                                                                       │
 │  VOICE LOG:                                                                          │
@@ -1186,7 +1186,7 @@ text
 │                                                                                       │
 │  FOOTER:                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐ │
-│  │  Blind Evaluator AI v1.0 | Accessibility First | ⌨️ ␣ Space to speak           │ │
+│  │  Blind Evaluator  v1.0 | Accessibility First | ⌨️ ␣ Space to speak           │ │
 │  └─────────────────────────────────────────────────────────────────────────────────┘ │
 │                                                                                       │
 └─────────────────────────────────────────────────────────────────────────────────────┘

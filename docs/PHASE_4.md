@@ -2038,7 +2038,7 @@ def start_assistant():
 
     speak(
 
-        "Blind Evaluator AI system is ready"
+        "Blind Evaluator  system is ready"
 
     )
 

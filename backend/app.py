@@ -1,6 +1,6 @@
 """
 FastAPI Application - Main Entry Point
-Blind Evaluator AI Backend Server
+Blind Evaluator  Backend Server
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,7 +19,7 @@ from backend.config import API_HOST, API_PORT
 # ============================================
 
 app = FastAPI(
-    title="Blind Evaluator AI API",
+    title="Blind Evaluator  API",
     description="Voice-Controlled Evaluation System for Blind Teachers",
     version="1.0.0",
     docs_url="/docs",
@@ -61,7 +61,7 @@ async def root():
     """Root endpoint - API health check"""
     return {
         "status": "online",
-        "service": "Blind Evaluator AI",
+        "service": "Blind Evaluator ",
         "version": "1.0.0",
         "timestamp": datetime.now().isoformat(),
         "docs": "/docs"
@@ -79,7 +79,7 @@ async def health_check():
     
     return {
         "status": "healthy",
-        "service": "Blind Evaluator AI",
+        "service": "Blind Evaluator ",
         "version": "1.0.0",
         "timestamp": datetime.now().isoformat(),
         "database_connected": True,
@@ -107,7 +107,7 @@ async def global_exception_handler(request, exc):
 # ============================================
 
 if __name__ == "__main__":
-    print(f" Starting Blind Evaluator AI Server...")
+    print(f" Starting Blind Evaluator  Server...")
     print(f"API Docs: http://localhost:{API_PORT}/docs")
     print(f" CORS Enabled for development")
     

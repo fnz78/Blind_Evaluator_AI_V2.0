@@ -4,7 +4,7 @@ pdf = FPDF()
 pdf.add_page()
 pdf.set_font("Arial", size=12)
 
-text = """Blind Evaluator AI Test
+text = """ Blind Evaluator Test
 
 Question 1:
 What is Artificial Intelligence?

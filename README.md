@@ -283,13 +283,7 @@ blind-evaluator/
 │   ├── answer_sheets/
 │   ├── answer_keys/
 │   └── blind_evaluator.db
-├── scripts/
-│   ├── run_project.bat        # Runs both backend & frontend
-│   ├── run_project.ps1
-│   ├── run_backend.bat        # Runs backend only
-│   ├── run_backend.ps1
-│   ├── run_frontend.bat       # Runs frontend only
-│   └── run_frontend.ps1
+├── scripts/                   # Database utility scripts
 ├── requirements.txt
 └── README.md
 ```
@@ -329,19 +323,6 @@ cd ..
 ```
 
 ### 5. Run the Project
-
-#### Option A: One-Click Startup Scripts (Windows/PowerShell)
-
-For convenience, automation scripts are provided in the `scripts/` directory:
-
-- **Run Everything (Backend + Frontend)**:
-  - Double-click **`scripts/run_project.bat`** (or execute `.\scripts\run_project.ps1` in PowerShell). This launches both the backend and frontend in separate, persistent windows.
-- **Run Backend Only**:
-  - Run **`scripts/run_backend.bat`** (or `.\scripts\run_backend.ps1` in PowerShell).
-- **Run Frontend Only**:
-  - Run **`scripts/run_frontend.bat`** (or `.\scripts\run_frontend.ps1` in PowerShell).
-
-#### Option B: Manual Execution
 
 - **Run the Standalone Voice Assistant (Terminal)**:
 

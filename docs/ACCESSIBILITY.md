@@ -1,6 +1,6 @@
 # Accessibility and Voice Synchronization Enhancements
 
-This document outlines the visual, auditory, and structural accessibility enhancements implemented in the **Blind Evaluator AI** system. These features provide a seamless, highly legible, and fully synced experience for blind and visually impaired teachers.
+This document outlines the visual, auditory, and structural accessibility enhancements implemented in the **Blind Evaluator ** system. These features provide a seamless, highly legible, and fully synced experience for blind and visually impaired teachers.
 
 ---
 
