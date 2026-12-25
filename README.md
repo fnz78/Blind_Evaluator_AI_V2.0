@@ -1,12 +1,16 @@
 # Blind Evaluator v2.0
 
-An accessibility-first, voice-controlled answer sheet evaluation assistant designed for visually impaired teachers. It pairs a **FastAPI** backend, **SQLite** persistence, **Faster-Whisper** speech recognition, and a **React + TypeScript** dashboard so teachers can open answer sheets, compare student answers against keys, assign/revaluate marks, and export reports with voice or keyboard shortcuts.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://blind-evaluator-v2-0.vercel.app)
+
+An accessibility-first, voice-controlled answer sheet evaluation assistant designed for visually impaired teachers. It pairs a **FastAPI** backend, **PostgreSQL (Supabase)** / **SQLite** persistence, **Faster-Whisper** speech recognition, and a **React + TypeScript** dashboard so teachers can open answer sheets, compare student answers against keys, assign/revaluate marks, and export reports with voice or keyboard shortcuts.
+
+> **Live Demo:** [https://blind-evaluator-v2-0.vercel.app](https://blind-evaluator-v2-0.vercel.app) *(HTTPS-enabled for browser microphone access)*
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688.svg)
 ![React](https://img.shields.io/badge/React-19-61DAFB.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6.svg)
-![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy-003B57.svg)
+![SQLite](https://img.shields.io/badge/Database-Supabase%20%7C%20SQLite-003B57.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ---
@@ -221,12 +225,13 @@ SQLite database (`data/blind_evaluator.db`) managed via SQLAlchemy:
 
 ---
 
-## Deployment Notes
+## Deployment
 
-- **Frontend (Vercel — Free HTTPS)**: Deploy `frontend/` (`npm run build`, output `dist`, set `VITE_API_BASE_URL`). HTTPS is required by browsers for microphone access (`getUserMedia`).
-- **Backend (Hugging Face Spaces — Docker, Free 16 GB RAM)**: Deploy using the included `Dockerfile` (port `7860`, includes `ffmpeg` and non-root cache setup). Avoid 512 MB free tiers (such as Render Free) for Faster-Whisper `base` unless you switch `MODEL_SIZE` to `"tiny"`.
-- **Database (Supabase Free Postgres)**: Set `DATABASE_URL` to your Supabase Session Pooler URI (IPv4-compatible) so data persists across container restarts. Tables are created automatically on startup (`lifespan` in `backend/app.py`). Without `DATABASE_URL`, local SQLite is used automatically.
-- **Audio**: Browser mic capture + upload works over HTTPS on any deployed backend; `sounddevice` is lazy-loaded so Linux containers without PortAudio still run. `pyttsx3` only speaks on local desktop hardware; the frontend automatically falls back to browser Web Speech API when connected to a remote backend.
+- **Frontend (Live — Vercel Free HTTPS)**: [https://blind-evaluator-v2-0.vercel.app](https://blind-evaluator-v2-0.vercel.app) (`frontend/`, build `npm run build`, output `dist`, env `VITE_API_BASE_URL`). HTTPS enables browser microphone access (`getUserMedia`).
+- **Backend (Live — Hugging Face Spaces Free Tier)**: FastAPI wrapped with Gradio SDK (`app.py` at `/gradio`, `GRADIO_SSR_MODE=false`), `packages.txt` with `ffmpeg`, and Linux-safe `requirements.txt`.
+- **Database (Live — Supabase Free PostgreSQL)**: Connected via `DATABASE_URL` secret (Session Pooler URI, IPv4-compatible) so all evaluations persist permanently across restarts. Tables auto-create on startup (`lifespan` in `backend/app.py`). Without `DATABASE_URL`, local SQLite is used automatically.
+- **Audio**: Browser mic capture + upload works over HTTPS on any deployed backend; `sounddevice` and `pyttsx3` are lazy-loaded so Linux containers run cleanly. The frontend automatically falls back to browser Web Speech API when connected to a remote backend.
+- **Self-Hosting Docker**: A `Dockerfile` (port `7860`) is also included for Docker-based hosts.
 
 ---
 
