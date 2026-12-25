@@ -293,7 +293,7 @@ def detect_intent(command):
     # SHOW TOTAL MARKS - No value needed
     elif command == "total" or "total marks" in command:
         return ("show_total_marks", 0)
-    elif command.startswith("answer"):
+    elif command.startswith("answer") or "read answer" in command:
         return ("read_answer", 0)
 
     # Phase 8 direct commands
