@@ -125,11 +125,11 @@ python -m backend.db.init_db
 Start the FastAPI server:
 
 ```bash
-python -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn backend.app:app --reload --host <YOUR_HOST> --port <YOUR_PORT>
 ```
 
-- API base URL: `http://localhost:8000`
-- Interactive Swagger docs: `http://localhost:8000/docs`
+- API base URL: `http://<YOUR_HOST>:<YOUR_PORT>`
+- Interactive Swagger docs: `http://<YOUR_HOST>:<YOUR_PORT>/docs`
 
 ### 3. Frontend Setup
 
@@ -144,10 +144,10 @@ npm run dev
 Create `frontend/.env` if you need to point at a different backend URL:
 
 ```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
+VITE_API_BASE_URL=<YOUR_API_URL>
 ```
 
-Open `http://localhost:5173` in your browser.
+Open `http://localhost:<FRONTEND_PORT>` in your browser.
 
 ### 4. Standalone Voice Assistant (CLI Mode)
 
@@ -162,7 +162,7 @@ python -m backend.voice.local_voice_assistant
 
 ## API Documentation
 
-Interactive REST API documentation is available automatically via Swagger UI at `http://localhost:8000/docs` when the backend server is running locally.
+Interactive REST API documentation is available automatically via Swagger UI at `<YOUR_API_URL>/docs` when the backend server is running locally.
 
 ---
 
@@ -196,15 +196,15 @@ Interactive REST API documentation is available automatically via Swagger UI at 
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `API_HOST` | `0.0.0.0` | Server bind host |
-| `API_PORT` | `8000` | Server bind port |
-| `ALLOWED_ORIGINS` | local dev origins | Comma-separated CORS origins for production (e.g. `https://your-app.vercel.app`) |
+| `API_HOST` | `<YOUR_HOST>` | Server bind host |
+| `API_PORT` | `<YOUR_PORT>` | Server bind port |
+| `ALLOWED_ORIGINS` | `<YOUR_ALLOWED_ORIGINS>` | Comma-separated CORS origins for production (e.g. `https://your-app.vercel.app`) |
 
 ### Frontend
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Backend API base URL |
+| `VITE_API_BASE_URL` | `<YOUR_API_URL>` | Backend API base URL |
 
 ---
 
