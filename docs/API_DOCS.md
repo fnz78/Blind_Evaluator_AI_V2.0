@@ -1,103 +1,119 @@
-# Blind Evaluator - API Documentation
+# Blind Evaluator V2.0 — API Documentation
+
+Complete reference for all **27 live endpoints** exposed by the FastAPI backend (`backend/app.py`, `backend/api/routes.py`, and `backend/api/export_routes.py`).
 
 ## Base URL
 
 ```text
-http://localhost:8000/api
+<YOUR_API_URL>
 ```
+
+> **Note:** Interactive OpenAPI documentation is available at `<YOUR_API_URL>/docs` (Swagger UI) and `<YOUR_API_URL>/redoc` (ReDoc) while the backend is running.
 
 ## Authentication
 
-No authentication required (offline system).
+No authentication is required by default (designed for offline/local evaluation). For public cloud deployments, restrict `ALLOWED_ORIGINS` and consider adding authentication if handling real student records.
 
 ---
 
-## 📋 Endpoints Summary
+## Endpoints Summary (27 Total)
 
-| Method | Endpoint                                | Description         |
-| ------ | --------------------------------------- | ------------------- |
-| GET    | `/health`                             | Health check        |
-| GET    | `/api/files`                          | List answer sheets  |
-| POST   | `/api/files/open`                     | Open answer sheet   |
-| GET    | `/api/students`                       | List all students   |
-| GET    | `/api/students/{register}`            | Get student details |
-| GET    | `/api/evaluation/{register}`          | Get evaluation      |
-| GET    | `/api/evaluation/status/{register}`   | Get progress        |
-| POST   | `/api/evaluation/marks`               | Save marks          |
-| GET    | `/api/attended/{register}`            | Attended questions  |
-| GET    | `/api/result/{register}`              | Get result          |
-| POST   | `/api/result/calculate/{register}`    | Calculate result    |
-| GET    | `/api/answerkey/{subject}`            | Get answer key      |
-| POST   | `/api/answerkey/check`                | Check answer        |
-| POST   | `/api/revaluation/update`             | Revaluate           |
-| GET    | `/api/revaluation/history/{register}` | Get history         |
-| GET    | `/api/export/excel/{register}`        | Export Excel        |
-| GET    | `/api/export/pdf/{register}`          | Export PDF          |
-| GET    | `/api/export/html/{register}`         | Print report        |
+### Health (3)
+
+| Method | Path | Source | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` | `backend/app.py` | Root service status |
+| `GET` | `/health` | `backend/app.py` | Detailed health check (includes file count) |
+| `GET` | `/api/health` | `backend/api/routes.py` | API router health check |
+
+### Students & Files (4)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/students` | List all saved students |
+| `GET` | `/api/students/{register_number}` | Get a single student by register number |
+| `GET` | `/api/files` | List available answer sheets (`.txt`, `.pdf`, `.docx`) |
+| `POST` | `/api/files/open` | Open, parse, and load an answer sheet into the active session |
+
+### Session & Evaluation (5)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/session` | Get full active evaluation session state (includes audit history & last answer check) |
+| `GET` | `/api/evaluation/{register_number}` | Get questions, marks, and section breakdown for a student |
+| `GET` | `/api/evaluation/status/{register_number}` | Get evaluation progress percentage and active question |
+| `POST` | `/api/evaluation/marks` | Save or update marks for a question |
+| `GET` | `/api/attended/{register_number}` | Get attended vs. unattended question lists |
+
+### Answer Key & Results (4)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/answerkey/{subject}` | Load parsed answer key for a subject |
+| `POST` | `/api/answerkey/check` | Compare a student answer with the expected answer key |
+| `GET` | `/api/result/{register_number}` | Retrieve saved final Best-of-N result |
+| `POST` | `/api/result/calculate/{register_number}` | Calculate and save final Best-of-N result and grade |
+
+### Revaluation (2)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/api/revaluation/update` | Update marks for a question and record an audit log entry |
+| `GET` | `/api/revaluation/history/{register_number}` | Get revaluation audit history for a student |
+
+### Voice, Commands & TTS (6)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/api/voice/command` | Upload browser audio (`multipart/form-data`, field `audio`), transcribe with Faster-Whisper, detect intent, and execute |
+| `POST` | `/api/text-command` | Process a text command directly through normalize → intent → action |
+| `POST` | `/api/voice/start` | Mark voice listening state as active |
+| `POST` | `/api/voice/stop` | Mark voice listening state as inactive |
+| `POST` | `/api/speak` | Speak text on the local backend host via `pyttsx3` |
+| `POST` | `/api/speak/stop` | Stop/interrupt active backend `pyttsx3` speech |
+
+### Exports (3)
+
+| Method | Path | Source | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/export/excel/{register_number}` | `backend/api/export_routes.py` | Download `.xlsx` report |
+| `GET` | `/api/export/pdf/{register_number}` | `backend/api/export_routes.py` | Download `.pdf` result certificate |
+| `GET` | `/api/export/html/{register_number}` | `backend/api/export_routes.py` | Printable HTML report |
 
 ---
 
-## 🔍 Endpoint Details
+## Request / Response Details (Key Endpoints)
 
-### 1. Health Check
-
-**Endpoint:** `GET /health`
-
-**Response:**
+### `GET /health`
 
 ```json
 {
   "status": "healthy",
-  "timestamp": "2026-07-14T10:30:00",
-  "service": "Blind Evaluator "
+  "service": "Blind Evaluator",
+  "version": "1.0.0",
+  "timestamp": "2026-12-25T10:30:00",
+  "database_connected": true,
+  "files_available": 7
 }
 ```
 
----
+### `POST /api/files/open`
 
-### 2. List Files
-
-**Endpoint:** `GET /api/files`
-
-**Response:**
+Request:
 
 ```json
 {
-  "files": [
-    {
-      "filename": "student1.docx",
-      "path": "D:\\data\\answer_sheets\\student1.docx",
-      "size": 25054,
-      "modified_time": "2026-06-28T15:45:43",
-      "extension": ".docx"
-    }
-  ],
-  "total": 7,
-  "latest_file": "student7.txt"
+  "filename": "student1.docx"
 }
 ```
 
----
-
-### 3. Open File
-
-**Endpoint:** `POST /api/files/open`
-
-**Request:**
+Response:
 
 ```json
 {
-  "filename": "student3.txt"
-}
-```
-
-**Response:**
-
-```json
-{
-  "filename": "student3.txt",
-  "register_number": "MCA2026003",
-  "student_name": "Priya Nair",
+  "filename": "student1.docx",
+  "register_number": "MCA2026001",
+  "student_name": "Arun Kumar",
   "subject": "DATA STRUCTURES",
   "questions_found": 17,
   "total_questions": 17,
@@ -105,187 +121,161 @@ No authentication required (offline system).
 }
 ```
 
----
+### `POST /api/evaluation/marks`
 
-### 4. Get Evaluation
-
-**Endpoint:** `GET /api/evaluation/{register}`
-
-**Response:**
+Request:
 
 ```json
 {
-  "register_number": "MCA2026003",
-  "student_name": "Priya Nair",
-  "subject": "DATA STRUCTURES",
-  "questions": [
-    {
-      "index": 1,
-      "question_no": "A1",
-      "section": "A",
-      "question": "What is a Stack?",
-      "answer": "Stack is a linear data structure...",
-      "marks": 3,
-      "max_marks": 3
-    }
-  ],
-  "total_marks": 3,
-  "max_marks": 60,
-  "section_breakdown": {"A": 3, "B": 0, "C": 0},
-  "is_finished": false
-}
-```
-
----
-
-### 5. Save Marks
-
-**Endpoint:** `POST /api/evaluation/marks`
-
-**Request:**
-
-```json
-{
-  "register_number": "MCA2026003",
+  "register_number": "MCA2026001",
   "question_no": "A1",
   "section": "A",
   "marks": 3
 }
 ```
 
-**Response:**
+Response matches the saved payload (`register_number`, `question_no`, `section`, `marks`).
+
+### `POST /api/answerkey/check`
+
+Request (`student_answer` optional — defaults to active session answer):
 
 ```json
 {
-  "register_number": "MCA2026003",
-  "question_no": "A1",
-  "section": "A",
-  "marks": 3
-}
-```
-
----
-
-### 6. Check Answer
-
-**Endpoint:** `POST /api/answerkey/check`
-
-**Request:**
-
-```json
-{
-  "register_number": "MCA2026003",
+  "register_number": "MCA2026001",
   "question_no": "A1"
 }
 ```
 
-**Response:**
+Response:
 
 ```json
 {
   "question_no": "A1",
-  "student_answer": "Stack is a linear data structure...",
-  "expected_answer": "A stack is a linear data structure...",
-  "similarity": 85.0,
-  "fuzzy_score": 87.0,
-  "keyword_score": 80.0,
-  "matched_keywords": ["stack", "linear", "LIFO"],
-  "missing_keywords": ["push", "pop"],
-  "suggestion": "Excellent. Full marks recommended.",
-  "suggested_marks": 3,
+  "student_answer": "...",
+  "expected_answer": "...",
+  "similarity": 63.78,
+  "fuzzy_score": 0,
+  "keyword_score": 0,
+  "matched_keywords": ["stack", "linear"],
+  "missing_keywords": ["lifo"],
+  "suggestion": "Good. Suggested marks: 2 (Section A max: 3).",
+  "suggested_marks": 2,
   "max_marks": 3,
   "section": "A",
-  "skipped": false
+  "skipped": false,
+  "is_longer": false,
+  "student_word_count": 0,
+  "expected_word_count": 0
 }
 ```
 
----
+### `POST /api/result/calculate/{register_number}`
 
-### 7. Calculate Result
-
-**Endpoint:** `POST /api/result/calculate/{register}`
-
-**Response:**
+Response:
 
 ```json
 {
-  "register_number": "MCA2026003",
-  "student_name": "Priya Nair",
+  "register_number": "MCA2026001",
+  "student_name": "Arun Kumar",
   "subject": "DATA STRUCTURES",
-  "total_marks": 45,
+  "total_marks": 54,
   "max_marks": 60,
-  "percentage": 75.0,
-  "grade": "B",
-  "grade_description": "Very Good",
-  "section_a_total": 12,
+  "percentage": 90.0,
+  "grade": "O",
+  "grade_description": "Outstanding",
+  "section_a_total": 14,
   "section_a_max": 15,
-  "section_b_total": 20,
+  "section_b_total": 22,
   "section_b_max": 25,
-  "section_c_total": 13,
+  "section_c_total": 18,
   "section_c_max": 20,
-  "evaluated_at": "2026-07-14T10:30:00"
+  "section_a_best_used": [3, 3, 3, 3, 2],
+  "section_b_best_used": [5, 5, 4, 4, 4],
+  "section_c_best_used": [9, 9],
+  "evaluated_at": "2026-12-25T10:30:00"
 }
 ```
 
----
+### `POST /api/revaluation/update`
 
-### 8. Revaluate
-
-**Endpoint:** `POST /api/revaluation/update`
-
-**Request:**
+Request:
 
 ```json
 {
-  "register_number": "MCA2026003",
+  "register_number": "MCA2026001",
   "question_no": "A1",
   "new_marks": 2,
   "reason": "Rechecked answer"
 }
 ```
 
-**Response:**
+Response:
 
 ```json
 {
-  "register_number": "MCA2026003",
+  "register_number": "MCA2026001",
   "question_no": "A1",
   "old_marks": 3,
   "new_marks": 2,
   "reason": "Rechecked answer",
   "similarity": 85,
-  "timestamp": "2026-07-14T10:30:00"
+  "timestamp": "2026-12-25T10:30:00"
+}
+```
+
+### `POST /api/voice/command`
+
+- Content-Type: `multipart/form-data`
+- Form field: `audio` (`.webm` audio blob recorded in the browser)
+- Response:
+
+```json
+{
+  "transcript": "go to question 5",
+  "normalized": "go to question 5",
+  "intent": "go_to_question",
+  "value": 5,
+  "response": "Moved to section A. Question A5 ..."
+}
+```
+
+### `POST /api/text-command`
+
+Request:
+
+```json
+{
+  "command": "go to question 5"
+}
+```
+
+Returns the same JSON shape as `POST /api/voice/command`.
+
+### `POST /api/speak`
+
+Request (`rate` and `volume` optional):
+
+```json
+{
+  "text": "Evaluation completed.",
+  "rate": 120,
+  "volume": 1.0
 }
 ```
 
 ---
 
-### 9. Export Excel
+## Error Responses
 
-**Endpoint:** `GET /api/export/excel/{register}`
+| Status Code | Description |
+| --- | --- |
+| `200` | Success |
+| `400` | Bad Request / validation rule violated |
+| `404` | Student, file, result, or answer key not found |
+| `500` | Internal server error |
 
-**Response:** Excel file download (`.xlsx`)
-
----
-
-### 10. Export PDF
-
-**Endpoint:** `GET /api/export/pdf/{register}`
-
-**Response:** PDF file download (`.pdf`)
-
----
-
-## 📋 Error Responses
-
-| Status Code | Description  |
-| ----------- | ------------ |
-| 200         | Success      |
-| 400         | Bad Request  |
-| 404         | Not Found    |
-| 500         | Server Error |
-
-**Error Response Format:**
+Standard FastAPI error format:
 
 ```json
 {
@@ -293,12 +283,12 @@ No authentication required (offline system).
 }
 ```
 
----
+Unhandled exceptions return:
 
-## 🔗 Swagger Documentation
-
-Access interactive API docs at:
-
-```text
-http://localhost:8000/docs
+```json
+{
+  "success": false,
+  "error": "Error message",
+  "message": "Internal server error occurred"
+}
 ```

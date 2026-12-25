@@ -1,230 +1,210 @@
+# Blind Evaluator V2.0 — User Manual
 
-# Blind Evaluator - User Manual
-
-## 👤 For Blind Teachers
-
-### Getting Started
-
-1. **Start the System**
-
-   ```bash
-   python -m backend.voice.local_voice_assistant
-   ```
-2. **Welcome Message**
-
-   The system will speak: *"Welcome to Blind Evaluator "*
-
-   You will hear all available commands
-3. Press **SPACEBAR** when ready to speak
+Practical guide for **blind and partially blind teachers** and **sighted assistants** using Blind Evaluator V2.0 via the **Web Console** or the **Standalone CLI Voice Assistant**.
 
 ---
 
-### Scan for Files
+## 1. Getting Started
 
-```text
-Say: "scan files"
-System: "7 files found. File 1. student1.docx..."
+### Option A: Web Console (Recommended)
+
+1. Start the backend server from the project root:
+
+   ```bash
+   python -m uvicorn backend.app:app --reload --host <YOUR_HOST> --port <YOUR_PORT>
+   ```
+
+2. Start the frontend console in a second terminal:
+
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+
+3. Open `http://localhost:<FRONTEND_PORT>` in your browser.
+4. On first load, the **Welcome Banner** displays and speaks the quick-start guide.
+   - Press **Spacebar** or click the dismiss button to stop the greeting and enter the dashboard.
+5. Press **Spacebar** (or click the floating microphone button in the bottom-right corner) to start recording a voice command; press **Spacebar** again to stop and submit it.
+   - You can also click the **keyboard icon** next to the microphone to type any command manually.
+
+### Option B: Standalone CLI Voice Assistant (Terminal Only)
+
+Runs offline using your computer's local microphone and speakers:
+
+```bash
+python -m backend.voice.local_voice_assistant
 ```
+
+- On launch, the assistant greets you with: *"Welcome to Blind Evaluator. This is a voice-controlled evaluation system..."*
+- It automatically loops and prompts *"Listening for your command"* — speak clearly when prompted (no Spacebar needed in CLI mode).
+- Say **`stop`** to exit.
+
+---
+
+## 2. Step-by-Step Voice Evaluation Workflow
+
+### Scan for Answer Sheets
+
+- **Say:** `"scan files"`
+- Lists all supported files (`.txt`, `.pdf`, `.docx`) found in `data/answer_sheets/` with their index numbers.
 
 ### Open a File
 
-```text
-Say: "open file 3"
-System: "Opened student3.txt. Priya Nair. 17 questions found."
-```
+- **Say:** `"open file 1"` *(or any file number)* — or `"open latest file"` to open the most recently modified sheet.
+- Loads student details, parses sections/questions/answers, restores any saved marks from SQLite, and auto-loads the matching subject answer key.
 
-### Navigate Questions
+### Navigate Between Questions
 
-```text
-Say: "next"
-System: "Section A. Question A2. What is a Queue?"
+- **Say:** `"next"` — move to the next question.
+- **Say:** `"previous"` — move to the previous question.
+- **Say:** `"question 5"` or `"go to question 5"` — jump directly to a specific question.
+- **Say:** `"repeat"` — repeat the last spoken announcement.
+- **Say:** `"where am i"` or `"current question"` — hear the current section, question number, and marks.
 
-Say: "previous"
-System: "Section A. Question A1. What is a Stack?"
+### Read & Check Student Answers
 
-Say: "question A1"
-System: "Section A. Question A1. What is a Stack?"
-```
+- **Say:** `"answer"` or `"read answer"` — hear the student's answer for the active question.
+- **Say:** `"load answer key"` — manually reload the subject answer key (auto-loaded on file open).
+- **Say:** `"check answer"` — compare the student's answer with the expected answer key. Reports combined similarity (`60%` keyword match + `40%` fuzzy match), matched/missing keywords, and suggested marks.
+- **Say:** `"attended questions"` — list attempted vs. skipped questions.
 
-### Read Student Answer
+### Assign, Add, or Reduce Marks
 
-```text
-Say: "read answer"
-System: "Answer for question A1. Stack is a linear data structure..."
-```
+All mark updates require confirmation (`"yes"` or `"no"`) and are validated against section limits (Section A: max `3`, Section B: max `5`, Section C: max `10`) and Best-of-N rules (A: best `5/7`, B: best `5/7`, C: best `2/3`, total `60`):
 
-### Check Answer Against Key
+- **Give marks:** `"give 3 marks"` → confirm with `"yes"` or cancel with `"no"`.
+- **Add marks:** `"add 2 marks"` → confirm with `"yes"` or cancel with `"no"`.
+- **Reduce marks:** `"reduce 1 mark"` → confirm with `"yes"` or cancel with `"no"`.
+- **View marks:** `"show marks"` (current question) or `"total marks"` (overall total).
 
-```text
-Say: "check answer"
-System: "Similarity 85%. Excellent. Full marks recommended."
-```
+### Check Progress & Finish Evaluation
 
-### Give Marks
+- **Say:** `"status"` — hear how many questions are graded and percentage complete.
+- **Say:** `"summary"` — hear section-wise marks and Best-of-N totals.
+- **Say:** `"finish evaluation"` — calculate and save the final Best-of-N score, percentage, and grade (`O`, `A`, `B`, `C`, `D`, or `F`).
+- **Say:** `"show result"` — re-read the saved final result.
 
-```text
-Say: "give 3 marks"
-System: "You want to give 3 marks. Say yes or no."
+### Revaluate a Question & View Audit History
 
-Say: "yes"
-System: "Marks updated to 3. Total: 3/60."
+Works even after finishing evaluation; every change is logged in SQLite (`revaluation_audit`):
 
-Say: "no"
-System: "Operation cancelled."
-```
+- **Say:** `"revaluate 1"` *(or question number)* → assistant reads current marks and evidence, then asks confirmation.
+- **Say:** `"yes"` → **Say:** `"give 2 marks"` (or `"add"`/`"reduce"`) → confirm with `"yes"`.
+- **Say:** `"no"` at any point to cancel.
+- **Say:** `"show history"` — hear recorded mark changes, reasons, similarity scores, and dates.
 
-### Add Marks
+### Export Reports
 
-```text
-Say: "add 2 marks"
-System: "You want to add 2 marks. Say yes or no."
-```
+- **Say:** `"export excel"` — generates/downloads an `.xlsx` evaluation report (Web Console triggers download automatically).
+- **Say:** `"export pdf"` — generates/downloads a `.pdf` result certificate.
+- **Say:** `"print result"` — opens the print-ready HTML scorecard view.
 
-### Reduce Marks
+### Help & Exit
 
-```text
-Say: "reduce 1 mark"
-System: "You want to reduce 1 mark. Say yes or no."
-```
-
-### Get Summary
-
-```text
-Say: "summary"
-System: "Student Priya Nair. Section A: A1:3, A2:0... Total: 3/60."
-```
-
-### Finish Evaluation
-
-```text
-Say: "finish evaluation"
-System: "Evaluation completed. Total: 45/60. Percentage: 75%. Grade: B. Very Good."
-```
-
-### Revaluate a Question
-
-```text
-Say: "revaluate A1"
-System: "Revaluating A1. Current marks: 3. Do you want to change?"
-
-Say: "yes"
-System: "How many marks to give?"
-
-Say: "2"
-System: "You want to give 2 marks. Say yes or no."
-
-Say: "yes"
-System: "Marks updated from 3 to 2. Total: 2/60."
-```
-
-### Show Revaluation History
-
-```text
-Say: "show history"
-System: "A1: Changed from 3 to 2 on 2026-07-14. Reason: Rechecked answer."
-```
-
-### Export Results
-
-```text
-Say: "export excel"
-System: "Excel report generated for Priya Nair."
-
-Say: "export pdf"
-System: "PDF report generated for Priya Nair."
-
-Say: "print result"
-System: "Printing result for Priya Nair. Please check the printer."
-```
-
-### Get Help
-
-```text
-Say: "help"
-System: "Help. Navigation commands: next, previous, repeat, question..."
-
-Say: "more commands"
-System: "Marks commands: give, add, reduce, marks, total..."
-```
-
-### Stop the System
-
-```text
-Say: "stop"
-System: "Stopping voice assistant"
-```
+- **Say:** `"help"` — reads the first command category.
+- **Say:** `"more commands"` — cycles to the next category.
+- **Say:** `"stop"` — stops the voice assistant.
 
 ---
 
-## 👁️ For Sighted Assistants
+## 3. Complete Voice Command Reference (34 Intents)
 
-### Dashboard Overview
+| Category | Commands |
+| --- | --- |
+| **Files (5)** | `scan files`, `open file <n>`, `open latest file`, `read file`, `close file` |
+| **Navigation (4)** | `next`, `previous`, `repeat`, `question <n>` |
+| **Reading & Answer Key (4)** | `answer`, `check answer`, `load answer key`, `attended questions` |
+| **Marks (5)** | `give <n> marks`, `add <n> marks`, `reduce <n> marks`, `show marks`, `total marks` |
+| **Evaluation Status (4)** | `where am i`, `current question`, `status`, `summary` |
+| **Results (2)** | `finish evaluation`, `show result` |
+| **Revaluation (2)** | `revaluate <n>`, `show history` |
+| **Exports (3)** | `export excel`, `export pdf`, `print result` |
+| **System & Confirm (5)** | `help`, `more commands`, `yes`, `no`, `stop` |
 
-The React dashboard shows real-time evaluation progress:
+---
 
-| Section        | Content                                |
-| -------------- | -------------------------------------- |
-| Header         | System title, connection status        |
-| Welcome Banner | Voice command guide                    |
-| Student Info   | Name, Register, Subject, Status        |
-| Progress Bar   | Total marks, percentage                |
-| Question Grid  | All questions with marks (color-coded) |
-| Check Answer   | Expected vs Student answer             |
-| Voice Log      | Command history                        |
-| File Browser   | Available answer sheets                |
-| Quick Commands | Action buttons                         |
-| Footer         | Version, SPACEBAR shortcut             |
+## 4. Web Console Guide (For Sighted Assistants)
+
+### Main Views (Switched Automatically by Voice or Controls)
+
+| View | Purpose |
+| --- | --- |
+| **File Browser** | Lists discovered `.pdf`, `.docx`, and `.txt` answer sheets with file-type thumbnails |
+| **Workspace** | Active question, student answer, marking controls, and navigation |
+| **Check Answer** | Side-by-side expected vs. student answer, similarity %, matched/missing keywords, and suggested marks |
+| **Summary** | Color-coded question matrix, section breakdown, and attended/skipped tracking |
+| **Result** | Final Best-of-N totals, grade badge, and **Excel / PDF / Print** export buttons |
+| **Revaluation** | Update marks with a written reason and inspect the full audit trail |
 
 ### Keyboard Shortcuts
 
-| Key          | Action              |
-| ------------ | ------------------- |
-| `SPACEBAR` | Activate microphone |
-| `→`       | Next question       |
-| `←`       | Previous question   |
-| `C`        | Check answer        |
-| `0-9`      | Assign marks        |
-| `H`        | Help                |
+*(Active whenever focus is not inside a text input/textarea and no Ctrl/Alt/Meta modifier is held.)*
+
+| Key | Action |
+| --- | --- |
+| `Space` | Start / stop microphone recording (or dismiss Welcome Banner on load) |
+| `ArrowRight` | Next question |
+| `ArrowLeft` | Previous question |
+| `C` | Check answer against answer key |
+| `0`–`9` *(or Numpad)* | Assign `0`–`9` marks to current question |
+| `T` | Assign `10` marks to current question |
+| `H` | Announce keyboard shortcut help |
+
+### Accessibility Controls (Settings Menu in Dashboard)
+
+All preferences are saved automatically in browser `localStorage`:
+
+- **Light / Dark Theme**: Warm greige light mode and warm charcoal dark mode.
+- **Large Font Mode**: Scales text up across the interface.
+- **Zoom Toggle**: Cycles `100%` → `115%` → `130%`.
+- **Eye Protection Mode**: Soft warm amber screen filter.
+- **Magnifier Glass**: Scales and previews hovered elements and labels.
+- **Read Aloud on Hover/Focus**: Speaks button, link, and input labels via browser speech synthesis.
+- **Speech Volume & Speed**: Applied to speech playback.
 
 ---
 
-## 📋 Complete Command Reference
+## 5. Troubleshooting
 
-| Category    | Commands                                                                        |
-| ----------- | ------------------------------------------------------------------------------- |
-| Navigation  | `next`, `previous`, `repeat`, `question [X]`                            |
-| Reading     | `read answer`, `check answer`, `load answer key`, `attended questions`  |
-| Marks       | `give [N]`, `add [N]`, `reduce [N]`, `show marks`, `show total marks` |
-| Evaluation  | `where am i`, `current question`, `status`, `summary`                   |
-| Files       | `scan files`, `open file [N]`, `read file`, `close file`                |
-| Results     | `finish evaluation`, `show result`                                          |
-| Revaluation | `revaluate [X]`, `show history`                                             |
-| Export      | `export excel`, `export pdf`, `print result`                              |
-| System      | `help`, `more commands`, `yes`, `no`, `stop`                          |
+### Microphone Not Working (Web Console)
 
----
+- Confirm your browser has microphone permission enabled.
+- On deployed web apps, ensure the site uses **HTTPS** (browsers block microphone access over plain HTTP except on `localhost`).
+- Use the **keyboard icon** in the bottom-right corner to run typed commands as a fallback.
 
-## 🐛 Troubleshooting
+### Microphone Not Detected (CLI Mode)
 
-### Microphone Not Working
+- List audio input devices:
 
-- Check microphone volume in Windows settings
-- Try different microphone index in `speech_to_text.py`
-- Run: `python -c "import sounddevice; print(sounddevice.query_devices())"`
+  ```bash
+  python -c "import sounddevice; print(sounddevice.query_devices())"
+  ```
+
+- Update `MICROPHONE_DEVICE_INDEX` in `backend/voice/speech_to_text.py` to match your active microphone.
+
+### No Sound / Speech Output
+
+- **Locally**: Ensure your desktop speakers are unmuted (`pyttsx3` plays on the backend machine).
+- **Remotely**: The frontend automatically falls back to browser **Web Speech API (`window.speechSynthesis`)**; check that the browser tab is not muted.
 
 ### Commands Not Recognized
 
-- Speak clearly and slowly
-- Ensure background noise is minimal
-- Check that microphone is selected in Windows
+- Speak clearly with minimal background noise.
+- If a word is consistently misheard, check the word-boundary fixes in `backend/voice/command_normalizer.py` or aliases in `backend/voice/command_aliases.py`.
 
-### Database Error
+### Database Errors
 
-- Ensure `data/` folder exists
-- Run: `python -c "from backend.db.database import Base, engine; Base.metadata.create_all(engine)"`
+- Ensure `data/` exists and initialize missing tables with:
+
+  ```bash
+  python -m backend.db.init_db
+  ```
 
 ---
 
-## 📞 Support
+## 6. Support
 
-For issues, contact: farhannazimfnz@gmail.com
+For issues or feedback:
+
+- **Email**: farhannazimfnz@gmail.com
+- **Repository**: https://github.com/fnz78/Blind_Evaluator_V2.0

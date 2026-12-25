@@ -1,369 +1,150 @@
+# Blind Evaluator V2.0 — Complete Project Summary
 
-# Blind Evaluator — Complete Project Summary
+## Project Overview
 
-## 🎯 Project Overview
-
-|                          |                                                 |
-| ------------------------ | ----------------------------------------------- |
-| **Project Name**   | Blind Evaluator                                 |
-| **Type**           | Voice-Controlled Answer Paper Evaluation System |
-| **Target Users**   | Blind and Partially Blind Teachers              |
-| **Core Principle** | Voice-First, Offline, Accessibility-First       |
-| **Status**         | 100% Complete ✅                                |
-
----
-
-## 🧠 Core Idea
-
-> "A blind teacher opens a website, speaks commands, hears responses, and evaluates papers — completely independently!"
-
-### Problem
-
-- ❌ Blind teachers cannot use visual evaluation tools
-- ❌ Traditional systems require mouse/keyboard
-- ❌ Need sighted assistant to evaluate papers
-- ❌ No voice feedback or accessibility features
-
-### Solution
-
-- ✅ Voice-only interaction
-- ✅ Complete independence for blind teachers
-- ✅ Offline operation (no internet required)
-- ✅ Spoken feedback on everything
-- ✅ Full audit trail for transparency
+| Field | Detail |
+| --- | --- |
+| **Project Name** | Blind Evaluator V2.0 |
+| **Type** | Voice-Controlled Answer Sheet Evaluation System |
+| **Target Users** | Blind and Partially Blind Teachers |
+| **Core Principle** | Voice-First, Offline-Capable, Accessibility-First |
+| **Repository** | `https://github.com/fnz78/Blind_Evaluator_V2.0` |
+| **License** | MIT License (`LICENSE.md`) |
 
 ---
 
-## 🛠️ Software Engineering Methodology
+## Core Idea
 
-**Approach:** Agile + Phase-Based Development
+> A visually impaired teacher opens the web console (or CLI assistant), speaks commands, hears spoken feedback, and evaluates answer sheets independently — with full auditability.
 
-1. **Phase-Based Development**
+### Problem & Solution
 
-   - Each phase builds on the previous
-   - Independent testing per phase
-   - Clear deliverables per phase
-2. **Iterative Design**
-
-   - Backend-first approach
-   - API layer as bridge
-   - Frontend visualization later
-3. **Test-Driven Development**
-
-   - Unit tests for each function
-   - Integration tests for API
-   - User acceptance testing
+- **Problem**: Traditional evaluation tools rely on mouse/keyboard/screen interaction and require sighted assistance.
+- **Solution**:
+  - Hands-free voice commands (34 recognized intents) plus full keyboard shortcuts.
+  - Spoken feedback via local `pyttsx3` (with automatic browser Web Speech API fallback for remote web deployments).
+  - Offline-capable Faster-Whisper speech recognition and SQLite persistence.
+  - Automated Best-of-N scoring, answer-key keyword matching, revaluation audit trail, and Excel/PDF/HTML exports.
 
 ---
 
-## 📋 Phases Completed (1–13)
+## Completed Phases (1–13)
 
-| Phase            | Description                                                                               | Status  |
-| ---------------- | ----------------------------------------------------------------------------------------- | ------- |
-| **1**      | Project Setup & Environment — Virtual environment, folder structure, Git setup           | ✅ 100% |
-| **2**      | Voice Infrastructure — Faster-Whisper integration, microphone capture, STT               | ✅ 100% |
-| **2.5**    | Fuzzy Intent Engine — RapidFuzz matching, alias detection, command recovery              | ✅ 100% |
-| **2.6**    | Marks Engine — Give/Add/Reduce marks, voice confirmation, validation                     | ✅ 100% |
-| **3**      | File Discovery & Document Reading — Scan files (.txt, .pdf, .docx), document reading     | ✅ 100% |
-| **4**      | Question Parser & Navigation — Question detection, section detection, answer extraction  | ✅ 100% |
-| **5A**     | Database Integration — SQLite storage, Student/Evaluation/Session tables                 | ✅ 100% |
-| **5B**     | Session Recovery — Load previous session, restore marks, resume after crash              | ✅ 100% |
-| **6A–6E** | Answer & Evaluation Features — Answer extraction, reading, smart repeat, status, summary | ✅ 100% |
-| **7**      | Voice Upgrade — Replaced Vosk with Faster-Whisper                                        | ✅ 100% |
-| **8**      | Result Engine — Best of N calculation, grade calculation (O/A/B/C/D/F)                   | ✅ 100% |
-| **9**      | Answer Key Engine — Answer key matching, similarity scoring, attended questions          | ✅ 100% |
-| **10**     | Revaluation Engine — Revaluate questions, audit trail, history tracking                  | ✅ 100% |
-| **11**     | Frontend Dashboard — React + TypeScript + Vite + Material-UI                             | ✅ 100% |
-| **12**     | Documentation & Export — Excel/PDF export, user manual, API docs                         | ✅ 100% |
-| **13**     | Security & Optimization — Error handling, session auto-save, database backup             | ✅ 100% |
-
----
-
-## 🎤 29 Voice Commands
-
-### 🗺️ Navigation (4)
-
-- `next` — Move to next question
-- `previous` — Move to previous question
-- `repeat` — Repeat last spoken content
-- `question [A1/B1/C1]` — Go to specific question
-
-### 📖 Reading (4)
-
-- `read answer` — Read student's answer
-- `check answer` — Compare with answer key
-- `load answer key` — Load answer key by subject
-- `attended questions` — Show attended vs unattended
-
-### 📝 Marks (5)
-
-- `give [N] marks` — Assign N marks
-- `add [N] marks` — Add N marks
-- `reduce [N] marks` — Reduce N marks
-- `show marks` — Show current question marks
-- `show total marks` — Show total marks
-
-### 📊 Evaluation (3)
-
-- `where am i` — Show current position
-- `status` — Show evaluation progress
-- `summary` — Read all marks section-wise
-
-### 📂 Files (4)
-
-- `scan files` — Find answer sheets
-- `open file [N]` — Open file by number
-- `read file` — Read the opened file
-- `close file` — Close current file
-
-### 📊 Results (2)
-
-- `finish evaluation` — Calculate final result
-- `show result` — Read final result
-
-### 🔄 Revaluation (2)
-
-- `revaluate [question]` — Change marks for a question
-- `show history` — Show revaluation history
-
-### 📄 Export (3)
-
-- `export excel` — Generate Excel report
-- `export pdf` — Generate PDF report
-- `print result` — Print result
-
-### ⚙️ System (4)
-
-- `help` — Show command categories
-- `more commands` — Next command category
-- `yes` — Confirm action
-- `no` — Cancel action
-- `stop` — Stop the system
-
-**Total: 29 commands**
+| Phase | Feature Area | Status |
+| --- | --- | --- |
+| **1** | Project Setup & Environment — venv, structure, Git | Done |
+| **2** | Voice Infrastructure — microphone capture & STT | Done |
+| **2.5** | Fuzzy Intent Engine — RapidFuzz matching, aliases, word-boundary normalization | Done |
+| **2.6** | Marks Engine — give/add/reduce marks, confirmation, validation | Done |
+| **3** | File Discovery & Reading — `.txt`, `.pdf` (PyMuPDF), `.docx` (`python-docx`) | Done |
+| **4** | Question Parser & Navigation — student details, sections `A`/`B`/`C`, questions & answers | Done |
+| **5A** | Database Integration — SQLite + SQLAlchemy (`students`, `evaluations`, `sessions`) | Done |
+| **5B** | Session Recovery — restore saved progress and marks on reopen | Done |
+| **6A–6E** | Answer extraction, reading, smart repeat, status & summary | Done |
+| **7** | Voice Upgrade — replaced Vosk with Faster-Whisper (`base`, CPU `int8`) | Done |
+| **8** | Result Engine — Best-of-N (A: 5/7, B: 5/7, C: 2/3, total 60) & grades (`O`/`A`/`B`/`C`/`D`/`F`) | Done |
+| **9** | Answer Key Engine — auto-load by subject, 60% keyword + 40% fuzzy scoring, attended questions | Done |
+| **10** | Revaluation Engine — post-evaluation updates with `revaluation_audit` trail | Done |
+| **11** | Frontend Dashboard — React 19 + TypeScript + Vite + Tailwind CSS v4 | Done |
+| **12** | Documentation & Exports — Excel (`.xlsx`), PDF (`reportlab`), printable HTML, user/API/deploy docs | Done |
+| **13** | Security & Cleanup — CORS env config, DB session cleanup, removed obsolete scripts & `archive/` | Done |
 
 ---
 
-## 🛠️ Technology Stack
+## Voice Commands (34 Intents in `backend/voice/commands.py`)
+
+- **Navigation (4)**: `next`, `previous`, `repeat`, `go_to_question`
+- **Reading & Answer Keys (4)**: `read_answer`, `check_answer`, `load_answer_key`, `attended_questions`
+- **Marks (5)**: `give_marks`, `add_marks`, `reduce_marks`, `show_marks`, `show_total_marks`
+- **Evaluation Status (4)**: `where_am_i`, `current_question`, `evaluation_status`, `summary`
+- **Files (5)**: `scan_files`, `open_latest_file`, `open_file`, `read_file`, `close_file`
+- **Results (2)**: `finish_evaluation`, `show_result`
+- **Revaluation (2)**: `revaluate`, `show_history`
+- **Exports (3)**: `export_excel`, `export_pdf`, `print_result`
+- **System & Confirmation (5)**: `help`, `more_commands`, `yes`, `no`, `stop`
+
+*(Total: **34** unique intents in `VALID_COMMANDS`.)*
+
+---
+
+## Technology Stack (Verified Against Repo)
 
 ### Backend
 
-| Component      | Technology               |
-| -------------- | ------------------------ |
-| Framework      | FastAPI 0.111+           |
-| Server         | Uvicorn 0.30+            |
-| Speech-to-Text | Faster-Whisper 1.0+      |
-| Text-to-Speech | pyttsx3 2.90             |
-| Database       | SQLite + SQLAlchemy 2.0+ |
-| Audio          | sounddevice 0.4.6        |
-| PDF            | PyMuPDF 1.24+            |
-| DOCX           | python-docx 1.1+         |
-| Similarity     | rapidfuzz 3.9+           |
+| Component | Technology |
+| --- | --- |
+| Framework | FastAPI 0.111+ (installed `0.139.0`) |
+| Server | Uvicorn 0.30+ |
+| Validation | Pydantic 2.7+ |
+| Database | SQLite + SQLAlchemy 2.0+ |
+| Speech-to-Text | Faster-Whisper 1.0+ (`base`, CPU `int8`) |
+| Text-to-Speech | `pyttsx3` 2.90+ (local desktop) |
+| Local Mic (CLI only) | `sounddevice` 0.4.6+ (lazy-loaded) |
+| PDF / DOCX Parsing | PyMuPDF (`fitz`), `python-docx` |
+| Matching | RapidFuzz |
+| Exports | `pandas`, `openpyxl`, `reportlab` |
 
-### API Layer
+### Frontend (`frontend/package.json`)
 
-| Component     | Detail                   |
-| ------------- | ------------------------ |
-| Endpoints     | 16 REST APIs             |
-| Documentation | Swagger UI (OpenAPI 3.1) |
-| Validation    | Pydantic 2.7+            |
-| CORS          | Enabled for frontend     |
+| Component | Technology |
+| --- | --- |
+| Framework | React 19.2 |
+| Language | TypeScript 6.0 |
+| Build Tool | Vite 8.1 |
+| Styling | Tailwind CSS 4.3 |
+| HTTP Client | Axios 1.18 |
+| Routing | React Router DOM 7.18 |
+| Icons | Lucide React 1.23 |
+| Speech Fallback | Browser Web Speech API (`window.speechSynthesis`) |
 
-### Frontend
-
-| Component   | Technology             |
-| ----------- | ---------------------- |
-| Framework   | React 19.2+            |
-| Language    | TypeScript 5.2+        |
-| Build Tool  | Vite 8.1+              |
-| UI Library  | Material-UI 9.1+       |
-| HTTP Client | Axios 1.18+            |
-| Routing     | React Router DOM 7.18+ |
-
-### Deployment
-
-| Component | Platform               |
-| --------- | ---------------------- |
-| Backend   | Render / Local Server  |
-| Frontend  | Netlify / Vercel       |
-| Database  | Local SQLite (offline) |
+*(Note: Frontend uses Tailwind CSS v4 — not Material-UI. Legacy unused pages were removed; all views now live inside `SplashScreen.tsx` and `Dashboard.tsx`.)*
 
 ---
 
-## 🏗️ API Layer (16 Endpoints)
+## API Layer Summary (27 Live Endpoints)
 
-| Method | Endpoint                                | Purpose                  |
-| ------ | --------------------------------------- | ------------------------ |
-| GET    | `/`                                   | Root health check        |
-| GET    | `/health`                             | Detailed health status   |
-| GET    | `/api/files`                          | List answer sheets       |
-| POST   | `/api/files/open`                     | Open answer sheet        |
-| GET    | `/api/students`                       | List all students        |
-| GET    | `/api/students/{register}`            | Get student details      |
-| GET    | `/api/evaluation/{register}`          | Get complete evaluation  |
-| GET    | `/api/evaluation/status/{register}`   | Get progress status      |
-| POST   | `/api/evaluation/marks`               | Save/update marks        |
-| GET    | `/api/attended/{register}`            | Get attended questions   |
-| GET    | `/api/result/{register}`              | Get saved result         |
-| POST   | `/api/result/calculate/{register}`    | Calculate final result   |
-| GET    | `/api/answerkey/{subject}`            | Get answer key           |
-| POST   | `/api/answerkey/check`                | Check answer against key |
-| POST   | `/api/revaluation/update`             | Update marks with audit  |
-| GET    | `/api/revaluation/history/{register}` | Get audit trail          |
+- **Health (3)**: `GET /`, `GET /health`, `GET /api/health`
+- **Students (2)**: `GET /api/students`, `GET /api/students/{register_number}`
+- **Files (2)**: `GET /api/files`, `POST /api/files/open`
+- **Session (1)**: `GET /api/session`
+- **Evaluation (3)**: `GET /api/evaluation/{register_number}`, `GET /api/evaluation/status/{register_number}`, `POST /api/evaluation/marks`
+- **Attended (1)**: `GET /api/attended/{register_number}`
+- **Answer Key (2)**: `GET /api/answerkey/{subject}`, `POST /api/answerkey/check`
+- **Results (2)**: `GET /api/result/{register_number}`, `POST /api/result/calculate/{register_number}`
+- **Revaluation (2)**: `POST /api/revaluation/update`, `GET /api/revaluation/history/{register_number}`
+- **Voice & Commands (4)**: `POST /api/voice/command`, `POST /api/text-command`, `POST /api/voice/start`, `POST /api/voice/stop`
+- **TTS (2)**: `POST /api/speak`, `POST /api/speak/stop`
+- **Exports (3)**: `GET /api/export/excel/{register_number}`, `GET /api/export/pdf/{register_number}`, `GET /api/export/html/{register_number}`
 
-**Total: 16 endpoints**
+See [API_DOCS.md](./API_DOCS.md) for full request/response schemas.
 
 ---
 
-## 🧪 Testing Approach
+## Database Schema (5 SQLite Tables)
 
-### 1. Unit Testing
-
-- Database operations (CRUD)
-- Voice command parsing
-- Marks calculation (Best of N)
-- Grade calculation
-- Answer key matching
-
-### 2. Integration Testing
-
-- API endpoints (16 endpoints tested)
-- Database integration
-- File processing
-- Voice-to-text pipeline
-
-### 3. API Testing (Swagger)
-
-| Endpoint                                    | Result    |
-| ------------------------------------------- | --------- |
-| `GET /api/files`                          | ✅ PASSED |
-| `POST /api/files/open`                    | ✅ PASSED |
-| `POST /api/evaluation/marks`              | ✅ PASSED |
-| `POST /api/result/calculate/{register}`   | ✅ PASSED |
-| `POST /api/answerkey/check`               | ✅ PASSED |
-| `POST /api/revaluation/update`            | ✅ PASSED |
-| `GET /api/revaluation/history/{register}` | ✅ PASSED |
-
-### 4. User Acceptance Testing
-
-- Voice command testing (29 commands)
-- File processing (PDF/DOCX/TXT)
-- Marks validation
-- Revaluation audit trail
-- Export (Excel/PDF)
+- `students`: `id`, `student_name`, `register_number`, `subject`
+- `evaluations`: `id`, `register_number`, `question_no`, `section`, `marks`
+- `sessions`: `id`, `register_number`, `current_question`, `total_marks`
+- `final_results`: `id`, `register_number`, `total_marks`, `percentage`, `grade`, `section_a`, `section_b`, `section_c`, `evaluated_at`
+- `revaluation_audit`: `id`, `register_number`, `question_no`, `old_marks`, `new_marks`, `reason`, `similarity`, `timestamp`
 
 ---
 
-## ⏱️ Time Taken
+## Verified Local Checks
 
-| Phase           | Description                 | Duration           |
-| --------------- | --------------------------- | ------------------ |
-| 1               | Project Setup & Environment | 2 days             |
-| 2               | Voice Infrastructure        | 3 days             |
-| 2.5             | Intent Engine               | 2 days             |
-| 2.6             | Marks Engine                | 2 days             |
-| 3               | File Discovery & Reading    | 2 days             |
-| 4               | Question Parser             | 2 days             |
-| 5A              | Database Integration        | 2 days             |
-| 5B              | Session Recovery            | 1 day              |
-| 6A–6E          | Answer & Evaluation         | 3 days             |
-| 7               | Voice Upgrade               | 1 day              |
-| 8               | Result Engine               | 2 days             |
-| 9               | Answer Key Engine           | 2 days             |
-| 10              | Revaluation Engine          | 2 days             |
-| 11              | Frontend Dashboard          | 4 days             |
-| 12              | Documentation & Export      | 2 days             |
-| 13              | Security & Optimization     | 2 days             |
-| **Total** |                             | **~32 days** |
+- **Backend End-to-End Smoke Test**: Passed across health, file scan, `.docx` open & parse (17 questions, 17 answer keys), session sync, evaluation, attended count, progress status, answer-key check, final result, revaluation history, text commands (`go to question 5`, `stop`), and PDF / Excel / HTML exports.
+- **Frontend Build & Lint**: `tsc -b && vite build` passed cleanly; `oxlint` passed with `0` errors.
 
 ---
 
-## 🚀 Deployment Guide
+## Running & Deployment
 
-### Step 1: Backend Deployment
-
-```bash
-# 1. Install Python 3.10+
-# 2. Create virtual environment
-python -m venv venv
-
-# 3. Activate
-venv\Scripts\activate
-
-# 4. Install dependencies
-pip install -r requirements.txt
-
-# 5. Run
-uvicorn backend.app:app --host 0.0.0.0 --port 8000
-```
-
-### Step 2: Frontend Deployment
-
-```bash
-# 1. Install Node.js 18+
-# 2. Navigate to frontend
-cd frontend
-
-# 3. Install dependencies
-npm install
-
-# 4. Build
-npm run build
-
-# 5. Serve
-npm run preview
-```
-
-### Step 3: Production Deployment
-
-**Backend (Render.com):**
-
-- Connect GitHub repository
-- Set build command: `pip install -r requirements.txt`
-- Set start command: `uvicorn backend.app:app --host 0.0.0.0 --port 8000`
-- Environment variables: Add `DATABASE_URL`
-
-**Frontend (Netlify/Vercel):**
-
-- Connect GitHub repository
-- Set build command: `npm run build`
-- Set publish directory: `frontend/dist`
-- Environment variables: Add `VITE_API_URL`
-
-### Step 4: Verify Deployment
-
-- Check API: `https://your-backend-url/docs`
-- Check Frontend: `https://your-frontend-url`
-- Test voice commands
-- Test file upload
-- Test results generation
+- **Local setup**: See [README.md](../README.md) and [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md).
+- **Cloud deployment (free tiers, HTTPS mic access, Faster-Whisper RAM notes)**: See [CLOUD_DEPLOYMENT.md](./CLOUD_DEPLOYMENT.md).
+- **Accessibility features**: See [ACCESSIBILITY.md](./ACCESSIBILITY.md).
 
 ---
 
-## 📊 Project Statistics
+## Key Frontend Note
 
-| Metric              | Value          |
-| ------------------- | -------------- |
-| Total Files         | 100+           |
-| Total Code Lines    | 15,000+        |
-| Voice Commands      | 29             |
-| API Endpoints       | 16             |
-| Database Tables     | 5              |
-| Frontend Components | 15             |
-| Backend Modules     | 12             |
-| Test Cases          | 50+            |
-| Documentation Pages | 6              |
-| Supported Files     | PDF, DOCX, TXT |
-
----
-
-## ✅ Final Summary
-
-|                                |                                                                |
-| ------------------------------ | -------------------------------------------------------------- |
-| 🎯**What was built**     | Complete voice-controlled evaluation system for blind teachers |
-| 🛠️**How it was built** | Phase-based Agile development with Backend-First approach      |
-| 📋**What was used**      | FastAPI, Faster-Whisper, SQLite, React, TypeScript             |
-| 🎤**What it does**       | 29 voice commands for complete evaluation                      |
-| 📊**What it produces**   | Excel/PDF reports, grade cards, audit trail                    |
-| ✅**Status**             | 100% Complete ✅ Ready for Deployment 🚀                       |
+All 15 TypeScript/TSX files under `frontend/src/` include header comments and `[USED]` / `[UNUSED]` tags for readability. Unused legacy pages, `.bat`/`.ps1` launcher scripts, and `archive/` have been removed.

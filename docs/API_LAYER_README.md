@@ -1,184 +1,106 @@
-# README - API LAYER IMPLEMENTATION
+# API Layer Overview
 
-## 🎯 API LAYER OVERVIEW
+Summary of how the FastAPI REST layer bridges the Python backend engines (voice, parsing, evaluation, exports, SQLite) with the React + TypeScript frontend.
 
-**What is the API Layer?**
-The API Layer is a RESTful interface built with FastAPI that exposes all backend functionality to the frontend. It acts as a bridge between:
+> For full request/response examples of every endpoint, see [API_DOCS.md](./API_DOCS.md) or the live Swagger UI at `<YOUR_API_URL>/docs`.
 
-- Backend Voice Assistant (Core evaluation logic)
-- Frontend Dashboard (Visual interface for sighted assistants)
-- External Systems (Future integrations)
+---
 
-## 🏗️ What I Have Done
-
-### 1. Complete API Architecture
+## Module Structure
 
 ```text
-backend/api/
-├── models.py          # Pydantic schemas for request/response validation
-├── routes.py          # 16 REST endpoints with full CRUD operations
-└── __init__.py        # Package initialization
+backend/
+├── app.py                   # FastAPI app, CORS config, root health endpoints (2 routes)
+├── main.py                  # Uvicorn launcher delegating to backend/app.py
+├── config.py                # API_HOST, API_PORT, data paths & subject mark limits
+└── api/
+    ├── __init__.py
+    ├── models.py            # Pydantic request/response schemas
+    ├── routes.py            # Core REST, session, voice & TTS endpoints (22 routes)
+    └── export_routes.py     # Excel, PDF & printable HTML export endpoints (3 routes)
 ```
 
-### 2. All 16 Endpoints Implemented
+**Total live endpoints:** **27**
 
-| Method | Endpoint                                | Purpose                      |
-| ------ | --------------------------------------- | ---------------------------- |
-| GET    | `/`                                   | Root health check            |
-| GET    | `/health`                             | Detailed health status       |
-| GET    | `/api/students`                       | List all students            |
-| GET    | `/api/students/{register}`            | Get student details          |
-| GET    | `/api/files`                          | List available answer sheets |
-| POST   | `/api/files/open`                     | Open and parse answer sheet  |
-| GET    | `/api/evaluation/{register}`          | Get complete evaluation      |
-| GET    | `/api/evaluation/status/{register}`   | Get current progress         |
-| POST   | `/api/evaluation/marks`               | Save/update marks            |
-| GET    | `/api/attended/{register}`            | Get attended questions       |
-| GET    | `/api/result/{register}`              | Get final result             |
-| POST   | `/api/result/calculate/{register}`    | Calculate and save result    |
-| GET    | `/api/answerkey/{subject}`            | Get answer key by subject    |
-| POST   | `/api/answerkey/check`                | Check answer against key     |
-| POST   | `/api/revaluation/update`             | Update marks with audit      |
-| GET    | `/api/revaluation/history/{register}` | Get audit trail              |
+---
 
-### 3. Database Integration
+## Endpoint Groups
 
-Updated `crud.py` with new functions:
+| Group | Count | Routes |
+| --- | --- | --- |
+| **Health** | 3 | `GET /`, `GET /health`, `GET /api/health` |
+| **Students** | 2 | `GET /api/students`, `GET /api/students/{register_number}` |
+| **Files** | 2 | `GET /api/files`, `POST /api/files/open` |
+| **Session** | 1 | `GET /api/session` |
+| **Evaluation** | 3 | `GET /api/evaluation/{register_number}`, `GET /api/evaluation/status/{register_number}`, `POST /api/evaluation/marks` |
+| **Attended** | 1 | `GET /api/attended/{register_number}` |
+| **Answer Key** | 2 | `GET /api/answerkey/{subject}`, `POST /api/answerkey/check` |
+| **Results** | 2 | `GET /api/result/{register_number}`, `POST /api/result/calculate/{register_number}` |
+| **Revaluation** | 2 | `POST /api/revaluation/update`, `GET /api/revaluation/history/{register_number}` |
+| **Voice & Commands** | 4 | `POST /api/voice/command`, `POST /api/text-command`, `POST /api/voice/start`, `POST /api/voice/stop` |
+| **TTS** | 2 | `POST /api/speak`, `POST /api/speak/stop` |
+| **Exports** | 3 | `GET /api/export/excel/{register_number}`, `GET /api/export/pdf/{register_number}`, `GET /api/export/html/{register_number}` |
 
-```python
-get_student()           # Fetch single student
-get_all_students()      # Fetch all students
-get_final_result()      # Fetch saved result
-```
+---
 
-Updated `db_service.py` with new functions:
+## Database Service Layer
 
-```python
-get_student_from_db()
-get_all_students_from_db()
-get_final_result_from_db()
-```
+Routes interact with SQLite exclusively through `backend/db/db_service.py` (which manages `SessionLocal()` creation, rollback on error, and `db.close()` in `finally` blocks):
 
-### 4. Key Features Implemented
+- `get_student_from_db`, `get_all_students_from_db`, `save_student_to_db`
+- `load_evaluations_from_db`, `save_marks_to_db`
+- `load_session_from_db`, `save_session_to_db`
+- `get_final_result_from_db`, `save_final_result_to_db`
+- `get_revaluation_history_from_db`, `save_revaluation_audit_to_db`
 
-| Feature           | Description                        |
-| ----------------- | ---------------------------------- |
-| CORS Support      | Allow frontend connections         |
-| Input Validation  | Pydantic models for all requests   |
-| Error Handling    | Comprehensive error responses      |
-| Audit Trail       | Complete revaluation history       |
-| Best of N         | Automatic section-wise calculation |
-| Grade Calculation | O/A/B/C/D/F grading                |
+---
 
-## 🔧 Technology Stack
+## Key Capabilities
 
-| Component     | Technology               |
-| ------------- | ------------------------ |
-| Framework     | FastAPI 0.111.0+         |
-| Database      | SQLite with SQLAlchemy   |
-| Documentation | Swagger UI (OpenAPI 3.1) |
-| Validation    | Pydantic v2              |
-| Server        | Uvicorn                  |
+- **CORS Configuration**: Reads comma-separated `ALLOWED_ORIGINS` env var; defaults to local dev origins (without mixing wildcard `*` and `allow_credentials=True`).
+- **Validation**: Pydantic v2 schemas in `backend/api/models.py` plus per-question mark cap checks.
+- **Voice Pipeline**: Browser `MediaRecorder` uploads `.webm` audio to `POST /api/voice/command`, transcribed with Faster-Whisper (`base`, CPU `int8`), normalized with word-boundary fixes, intent-matched with RapidFuzz, and executed via `action_engine.py`.
+- **Cloud-Safe Audio Imports**: `sounddevice` is lazy-loaded inside `listen()` so Linux containers without PortAudio can still start FastAPI and handle uploaded audio.
+- **Report Generation**: In-memory Excel (`pandas` + `openpyxl`), PDF (`reportlab`), and printable HTML streaming responses.
+- **Removed Legacy Routes**: Old prototype route files in `archive/legacy_routes/` have been removed; only `backend/api/` is active.
 
-## 📊 Testing Results
+---
 
-**Tested & Verified Endpoints:**
+## Technology Stack
 
-| Test | Endpoint                      | Status    |
-| ---- | ----------------------------- | --------- |
-| 1    | GET`/api/files`             | ✅ PASSED |
-| 2    | POST`/api/files/open`       | ✅ PASSED |
-| 3    | POST`/api/evaluation/marks` | ✅ PASSED |
-| 4    | POST`/api/result/calculate` | ✅ PASSED |
+| Component | Technology |
+| --- | --- |
+| Framework | FastAPI 0.111+ |
+| Server | Uvicorn 0.30+ |
+| Validation | Pydantic v2 |
+| Database | SQLite + SQLAlchemy 2.0+ |
+| Speech-to-Text | Faster-Whisper 1.0+ |
+| Text-to-Speech | `pyttsx3` (local desktop) + Web Speech API fallback (browser) |
+| Documentation | Swagger UI & ReDoc (OpenAPI 3.1) |
 
-**Sample Test Data:**
+---
 
-- **Student:** Priya Nair
-- **Register:** MCA2026003
-- **Subject:** DATA STRUCTURES
-- **Test Result:** Grade F (3/60 marks)
-
-## 🚀 What's Next
-
-**Phase 11: Frontend Dashboard (0%)**
-
-- Build React/Vite frontend
-- Connect to API endpoints
-- Display evaluation progress
-- Voice command log
-- Results visualization
-
-**Phase 12: Documentation (0%)**
-
-- User manual for blind teachers
-- Technical documentation
-- Deployment guide
-
-**Phase 13: Production Readiness (0%)**
-
-- Error handling framework
-- Session auto-save
-- Database backup
-- Performance optimization
-
-## 📋 Quick Start
-
-**1. Start the Server**
+## Quick Start
 
 ```bash
-uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
-```
+# 1. Start the API server
+python -m uvicorn backend.app:app --reload --host <YOUR_HOST> --port <YOUR_PORT>
 
-**2. View API Documentation**
+# 2. Open interactive docs
+# <YOUR_API_URL>/docs
+# <YOUR_API_URL>/redoc
+# <YOUR_API_URL>/openapi.json
 
-```text
-http://localhost:8000/docs
-```
-
-**3. Test an Endpoint**
-
-```bash
-curl http://localhost:8000/api/files
-```
-
-**4. Run Voice Assistant**
-
-```bash
+# 3. Optional standalone CLI voice assistant
 python -m backend.voice.local_voice_assistant
 ```
 
-## 🔗 API Documentation
+---
 
-- **Swagger UI:** http://localhost:8000/docs
-- **ReDoc:** http://localhost:8000/redoc
-- **OpenAPI JSON:** http://localhost:8000/openapi.json
+## Project Status
 
-## ✅ Summary
+All core phases (1–13) are implemented: backend API layer (27 endpoints), React 19 + TypeScript + Tailwind CSS dashboard, Excel/PDF/HTML exports, session recovery, and revaluation audit trail.
 
-| Component        | Status         |
-| ---------------- | -------------- |
-| API Models       | ✅ Complete    |
-| API Routes       | ✅ Complete    |
-| CRUD Functions   | ✅ Complete    |
-| Database Service | ✅ Complete    |
-| Testing          | ✅ Complete    |
-| Documentation    | ✅ In Progress |
+## License
 
-## 🎯 Success Criteria Achieved
-
-- ✅ All 16 endpoints implemented
-- ✅ All CRUD operations complete
-- ✅ All tests passed
-- ✅ System ready for frontend integration
-- ✅ Ready for blind teacher evaluation
-
-## 👨‍💻 Contributors
-
-- **Project Lead:** [Your Name]
-- **Backend Development:** Complete
-- **API Layer:** Complete
-- **Testing:** Complete
-
-## 📄 License
-
-This project is proprietary and confidential.
+Licensed under the **MIT License** (see [LICENSE.md](../LICENSE.md)).
