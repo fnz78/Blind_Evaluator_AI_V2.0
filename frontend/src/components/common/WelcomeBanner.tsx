@@ -18,25 +18,48 @@ interface WelcomeBannerProps {
 export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({ onDismiss }) => {
   const hasSpoken = useRef(false);
 
+  const speakWithBrowser = (text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const savedSpeed = parseFloat(localStorage.getItem('speech_speed') || '1.0');
+    const savedVolume = parseFloat(localStorage.getItem('speech_volume') || '1.0');
+    utterance.rate = Number.isFinite(savedSpeed) ? savedSpeed : 1.0;
+    utterance.volume = Number.isFinite(savedVolume) ? savedVolume : 1.0;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+  const isLocalBackend = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(apiBase);
+
   const speakWelcome = async (force = false) => {
     if (!force && hasSpoken.current) return;
     hasSpoken.current = true;
+    const msg = "Welcome to Blind Evaluator. This is a voice-controlled evaluation system. To find answer sheets, say scan files. To open a file, say open file 1. To read a file, say read file. To go to next question, say next. To go to previous question, say previous. To give marks, say give 3 marks. To go to question number, say go to question 5. To finish, say finish evaluation. For all commands, say help. To exit, say stop. Press Spacebar or click the button to dismiss.";
     try {
-      const msg = "Welcome to Blind Evaluator. This is a voice-controlled evaluation system. To find answer sheets, say scan files. To open a file, say open file 1. To read a file, say read file. To go to next question, say next. To go to previous question, say previous. To give marks, say give 3 marks. To go to question number, say go to question 5. To finish, say finish evaluation. For all commands, say help. To exit, say stop. Press Spacebar or click the button to dismiss.";
-      await api.speak(msg);
-    } catch (err) {
-      console.error("Welcome speech failed:", err);
+      if (isLocalBackend) {
+        await api.speak(msg);
+      } else {
+        speakWithBrowser(msg);
+      }
+    } catch {
+      speakWithBrowser(msg);
     }
   };
 
   const handleDismiss = useCallback(async () => {
-    try {
-      await api.stopSpeak();
-    } catch (err) {
-      console.warn("Failed to stop welcome speech:", err);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    if (isLocalBackend) {
+      try {
+        await api.stopSpeak();
+      } catch (err) {
+        console.warn("Failed to stop welcome speech:", err);
+      }
     }
     onDismiss();
-  }, [onDismiss]);
+  }, [onDismiss, isLocalBackend]);
 
   // Listen for spacebar key down to dismiss
   useEffect(() => {
