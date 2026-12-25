@@ -127,6 +127,11 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const femaleVoice = voices.find((v) =>
+          /female|zira|aria|jenny|neerja|heera|samantha|victoria|karen|hazel|susan|libby|sonia/i.test(v.name)
+        );
+        if (femaleVoice) utterance.voice = femaleVoice;
         const savedSpeed = parseFloat(localStorage.getItem('speech_speed') || '1.0');
         const savedVolume = parseFloat(localStorage.getItem('speech_volume') || '1.0');
         utterance.rate = Number.isFinite(savedSpeed) ? savedSpeed : 1.0;
