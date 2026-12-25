@@ -2,6 +2,7 @@
 FastAPI Application - Main Entry Point
 Blind Evaluator  Backend Server
 """
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -9,10 +10,22 @@ import uvicorn
 from datetime import datetime
 import os
 
-# Import routes (will create next)
 from backend.api.routes import router
 from backend.api.export_routes import router as export_router
 from backend.config import API_HOST, API_PORT
+from backend.db.database import Base, engine
+import backend.db.models  # noqa: F401  (register ORM tables before create_all)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Ensure all database tables exist on startup (works for SQLite & Supabase Postgres)."""
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as exc:
+        print(f"Warning: could not auto-create database tables on startup: {exc}")
+    yield
+
 
 # ============================================
 # CREATE FASTAPI APP
@@ -23,7 +36,8 @@ app = FastAPI(
     description="Voice-Controlled Evaluation System for Blind Teachers",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 # ============================================

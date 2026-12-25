@@ -9,7 +9,8 @@ python-multipart>=0.0.7  # Support for parsing multipart/form-data requests (e.g
 # ============================================
 # RELATIONAL DATABASE PERSISTENCE
 # ============================================
-sqlalchemy>=2.0.31       # SQL database toolkit and Object-Relational Mapper (ORM) for SQLite database
+sqlalchemy>=2.0.31       # SQL database toolkit and Object-Relational Mapper (ORM) for SQLite/PostgreSQL
+psycopg2-binary>=2.9.9   # PostgreSQL driver (used only when DATABASE_URL points to Supabase/Postgres)
 
 # ============================================
 # OFFLINE VOICE & AUDIO SPEECH PROCESSING

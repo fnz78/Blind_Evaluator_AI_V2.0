@@ -1,36 +1,40 @@
 # backend/db/database.py
 import os
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import sessionmaker, declarative_base
 
 # ============================================
-# Database Configuration
+# Database Configuration (SQLite locally, Postgres/Supabase via DATABASE_URL)
 # ============================================
 
-# Get the project root directory
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-# Database path - now in data folder
 db_path = os.path.join(BASE_DIR, "data", "blind_evaluator.db")
-DATABASE_URL = f"sqlite:///{db_path}"
 
-# Optional: Print for debugging
-print(f" Database URL: {DATABASE_URL}")
-print(f" Database exists: {os.path.exists(db_path)}")
+env_db_url = os.getenv("DATABASE_URL", "").strip()
 
-# Create engine
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False, "timeout": 30}
-)
+if env_db_url:
+    # SQLAlchemy 2.0 expects "postgresql://" rather than legacy "postgres://"
+    if env_db_url.startswith("postgres://"):
+        env_db_url = env_db_url.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = env_db_url
+    is_sqlite = False
+    print("Database backend: PostgreSQL (via DATABASE_URL)")
+else:
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    DATABASE_URL = f"sqlite:///{db_path}"
+    is_sqlite = True
+    print(f"Database backend: SQLite ({db_path}, exists={os.path.exists(db_path)})")
 
-# Create session factory
+engine_kwargs = {"pool_pre_ping": True}
+if is_sqlite:
+    engine_kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+
+engine = create_engine(DATABASE_URL, **engine_kwargs)
+
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
 
-# Base class for models
 Base = declarative_base()

@@ -199,6 +199,7 @@ Interactive REST API documentation is available automatically via Swagger UI at 
 | `API_HOST` | `<YOUR_HOST>` | Server bind host |
 | `API_PORT` | `<YOUR_PORT>` | Server bind port |
 | `ALLOWED_ORIGINS` | `<YOUR_ALLOWED_ORIGINS>` | Comma-separated CORS origins for production (e.g. `https://your-app.vercel.app`) |
+| `DATABASE_URL` | local SQLite | Optional PostgreSQL URI (e.g. Supabase Session Pooler) for persistent cloud storage |
 
 ### Frontend
 
@@ -222,11 +223,10 @@ SQLite database (`data/blind_evaluator.db`) managed via SQLAlchemy:
 
 ## Deployment Notes
 
-- **Frontend (Free HTTPS)**: Deploy `frontend/` to **Vercel** or **Netlify** (`npm run build`, output `dist`, set `VITE_API_BASE_URL`). HTTPS is required by browsers for microphone access (`getUserMedia`).
-- **Backend (Free Tier Considerations)**:
-  - **Faster-Whisper**: Loading `base` (`int8`) needs ~500 MB–1 GB RAM (plus FastAPI, pandas, PyMuPDF). **512 MB free tiers (like Render Free) are likely to OOM** unless you switch `MODEL_SIZE` to `"tiny"` or host on a **Hugging Face Space (Docker, 16 GB RAM CPU free tier)**.
-  - **SQLite**: Free-tier containers have ephemeral filesystems, so SQLite resets on redeploy/restart. For persistent cloud data, migrate to a free managed Postgres DB (e.g., Supabase or Neon) via `DATABASE_URL`.
-  - **Audio**: Browser mic capture + upload works over HTTPS on any deployed backend; `sounddevice` is lazy-loaded so Linux containers without PortAudio can still run. `pyttsx3` only speaks on local desktop hardware; the frontend automatically falls back to browser Web Speech API when connected to a remote backend.
+- **Frontend (Vercel — Free HTTPS)**: Deploy `frontend/` (`npm run build`, output `dist`, set `VITE_API_BASE_URL`). HTTPS is required by browsers for microphone access (`getUserMedia`).
+- **Backend (Hugging Face Spaces — Docker, Free 16 GB RAM)**: Deploy using the included `Dockerfile` (port `7860`, includes `ffmpeg` and non-root cache setup). Avoid 512 MB free tiers (such as Render Free) for Faster-Whisper `base` unless you switch `MODEL_SIZE` to `"tiny"`.
+- **Database (Supabase Free Postgres)**: Set `DATABASE_URL` to your Supabase Session Pooler URI (IPv4-compatible) so data persists across container restarts. Tables are created automatically on startup (`lifespan` in `backend/app.py`). Without `DATABASE_URL`, local SQLite is used automatically.
+- **Audio**: Browser mic capture + upload works over HTTPS on any deployed backend; `sounddevice` is lazy-loaded so Linux containers without PortAudio still run. `pyttsx3` only speaks on local desktop hardware; the frontend automatically falls back to browser Web Speech API when connected to a remote backend.
 
 ---
 

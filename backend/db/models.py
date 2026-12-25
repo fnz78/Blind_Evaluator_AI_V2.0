@@ -1,5 +1,6 @@
 from sqlalchemy import (
     Column,
+    Float,
     Integer,
     String
 )
@@ -111,7 +112,7 @@ class FinalResult(Base):
     )
 
     percentage = Column(
-        Integer
+        Float
     )
 
     grade = Column(

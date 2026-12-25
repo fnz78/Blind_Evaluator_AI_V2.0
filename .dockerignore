@@ -1,0 +1,16 @@
+venv/
+node_modules/
+frontend/
+docs/
+tests/
+scripts/
+.git/
+.gitignore
+.vscode/
+.env
+.env.*
+__pycache__/
+*.pyc
+*.db
+data/outputs/
+data/extracted_text/
